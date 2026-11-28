@@ -9227,37 +9227,54 @@
     }
     return out.length ? out : null;
   }
-  function clipUrl(h) { return "aud/" + h + ".webm"; }
-  fetch("aud/idx.txt").then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
-    t = (t || "").trim(); if (!t) return;
-    var s = new Set(); for (var i = 0; i + 12 <= t.length; i += 12) s.add(t.substr(i, 12));
-    clipIdx = s; clipIdxList = t;
-    setTimeout(clipPrecache, 4000);
+  // 25.562 file nhỏ được gom thành ~4.000 gói theo 3 ký tự đầu của mã; idx.txt ghi mã (12) + độ dài (4, cơ số 36)
+  var clipLoc = null, packMem = {}, packOrder = "";
+  function packUrl(p) { return "aud/p/" + p + ".bin"; }
+  function getPack(p) {
+    if (!packMem[p]) packMem[p] = fetch(packUrl(p)).then(function (r) { if (!r.ok) throw new Error("pack " + r.status); return r.arrayBuffer(); })
+      .catch(function (e) { delete packMem[p]; throw e; });
+    return packMem[p];
+  }
+  var clipIdxP = fetch("aud/idx.txt").then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+    t = (t || "").trim(); if (!t || t.charAt(0) === "<") return;
+    var s = new Set(), loc = new Map(), off = 0, last = "";
+    for (var i = 0; i + 16 <= t.length; i += 16) {
+      var h = t.substr(i, 12), len = parseInt(t.substr(i + 12, 4), 36), p = h.slice(0, 3);
+      if (p !== last) { off = 0; last = p; }
+      s.add(h); loc.set(h, [p, off, len]); off += len;
+    }
+    clipIdx = s; clipLoc = loc;
+    return fetch("aud/order.txt").then(function (r) { return r.ok ? r.text() : ""; }).then(function (o) { packOrder = (o || "").trim(); setTimeout(clipPrecache, 3000); });
   }).catch(function () {});
-  var clipIdxList = "";
-  // Tải sẵn toàn bộ giọng đọc về máy ở nền (từ vựng trước, câu ví dụ sau), lần sau dùng offline
+  // Tải sẵn toàn bộ gói giọng về máy ở nền (từ vựng trước), lần sau phát ngay kể cả khi không có mạng
   function clipPrecache() {
-    if (!window.caches || read("ielts_aud_full", "") === clipIdxList.length + "") return;
+    if (!window.caches || !packOrder || read("ielts_aud_full", "") === packOrder.length + "") return;
     var c0 = navigator.connection || {}; if (c0.saveData) return;
     caches.open(CLIP_CACHE).then(function (cache) {
       return cache.keys().then(function (ks) {
-        var have = new Set(ks.map(function (r) { var m = /aud\/([0-9a-f]{12})\.webm/.exec(r.url); return m ? m[1] : ""; }));
+        var have = new Set(ks.map(function (r) { var m = /aud\/p\/([0-9a-f]{3})\.bin/.exec(r.url); return m ? m[1] : ""; }));
         var todo = [], i;
-        for (i = 0; i + 12 <= clipIdxList.length; i += 12) { var h = clipIdxList.substr(i, 12); if (!have.has(h)) todo.push(h); }
-        var p = 0, act = 0, fails = 0;
+        for (i = 0; i + 3 <= packOrder.length; i += 3) { var p = packOrder.substr(i, 3); if (!have.has(p)) todo.push(p); }
+        var k = 0, act = 0, fails = 0;
         function pump() {
-          while (act < 4 && p < todo.length) {
-            var h = todo[p++]; act++;
-            fetch(clipUrl(h), { priority: "low" }).then(function (r) { if (r.ok) return cache.put(r.url, r); fails++; })
+          while (act < 3 && k < todo.length) {
+            var p = todo[k++]; act++;
+            fetch(packUrl(p), { priority: "low" }).then(function (r) { if (r.ok) return cache.put(r.url, r); fails++; })
               .catch(function () { fails++; })
-              .then(function () { act--; if (fails > 40) return; if (p < todo.length) setTimeout(pump, document.hidden ? 400 : 30); else if (!act && !fails) write("ielts_aud_full", clipIdxList.length + ""); });
+              .then(function () { act--; if (fails > 30) return; if (k < todo.length) setTimeout(pump, document.hidden ? 300 : 20); else if (!act && !fails) write("ielts_aud_full", packOrder.length + ""); });
           }
         }
         pump();
       });
     }).catch(function () {});
   }
+  var clipObjUrl = null;
   window.__clipSpeak = function (text, o, end, token) {
+    if (!clipLoc) {
+      if (o.el) o.el.classList.add("playing");
+      clipIdxP.then(function () { if (token !== speakToken) return; if (!(clipLoc && window.__clipSpeak(text, o, end, token))) window.__aiSpeakWait(text, o, end, token); });
+      return true;
+    }
     var list = clipPlan(text, !!o.alt); if (!list) return false;
     if (!list.length) { end(); return true; }
     if (o.el) o.el.classList.add("playing");
@@ -9267,16 +9284,22 @@
       if (failed || token !== speakToken) return; failed = true;
       if (window.__aiSpeakWait) window.__aiSpeakWait(text, o, end, token); else end();
     }
+    list.forEach(function (h) { var l = clipLoc.get(h); if (l) getPack(l[0]).catch(function () {}); });
     function next() {
       if (token !== speakToken) return;
       if (i >= list.length) { end(); return; }
-      var h = list[i++];
-      a.onended = function () { if (i < list.length) setTimeout(next, 150); else next(); };
-      a.onerror = fail;
-      a.src = clipUrl(h);
-      a.defaultPlaybackRate = rate; a.playbackRate = rate;
-      try { a.preservesPitch = true; } catch (e) {}
-      var pr = a.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "AbortError") return; fail(); });
+      var l = clipLoc.get(list[i++]); if (!l) { fail(); return; }
+      getPack(l[0]).then(function (buf) {
+        if (token !== speakToken) return;
+        if (clipObjUrl) { try { URL.revokeObjectURL(clipObjUrl); } catch (e) {} }
+        clipObjUrl = URL.createObjectURL(new Blob([buf.slice(l[1], l[1] + l[2])], { type: "audio/webm" }));
+        a.onended = function () { if (i < list.length) setTimeout(next, 150); else next(); };
+        a.onerror = fail;
+        a.src = clipObjUrl;
+        a.defaultPlaybackRate = rate; a.playbackRate = rate;
+        try { a.preservesPitch = true; } catch (e) {}
+        var pr = a.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "AbortError") return; fail(); });
+      }).catch(fail);
     }
     next();
     return true;
