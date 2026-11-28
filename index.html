@@ -9298,7 +9298,7 @@
         a.src = clipObjUrl;
         a.defaultPlaybackRate = rate; a.playbackRate = rate;
         try { a.preservesPitch = true; } catch (e) {}
-        var pr = a.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "AbortError") return; fail(); });
+        var pr = a.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "AbortError") return; if (e && e.name === "NotAllowedError") { failed = true; end(); return; } fail(); });
       }).catch(fail);
     }
     next();
