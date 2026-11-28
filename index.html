@@ -2239,11 +2239,13 @@
   }
   function stopSpeaking() {
     speakToken++;
-    try { window.speechSynthesis.cancel(); } catch (e) {}
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    if (window.__clipStop) window.__clipStop();
     if (window.__aiStop) window.__aiStop();
     curUtter = null;
     Array.prototype.forEach.call(document.querySelectorAll(".playing"), function (x) { x.classList.remove("playing"); });
   }
+  // Chỉ dùng giọng AI: file thu sẵn trong app (chạm là phát); thiếu file thì giọng AI chạy trong máy.
   function speak(text, o, cb) {
     o = o || {};
     var myToken = ++speakToken;
@@ -2252,25 +2254,11 @@
       if (cb && myToken === speakToken) cb();
     }
     if (!soundOn && !o.force) { if (cb) cb(); return false; }
-    if (!o.voice && !o.noai && window.__aiSpeak && (o.aiVoice || (vPrefs.engine === "ai" && vPrefs.ai))) {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-      if (window.__aiSpeak(text, o, end, myToken, cb)) return true;
-    }
-    if (!hasTTS) { if (cb) setTimeout(function () { if (myToken === speakToken) cb(); }, 1200); return false; }
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(text));
-      var v = o.voice || pickVoice(false);
-      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = "en-US"; }
-      u.rate = o.rate || (vPrefs.rate || 0.95);
-      u.pitch = o.pitch || vPrefs.pitch || 1;
-      u.volume = 1;
-      if (o.el) o.el.classList.add("playing");
-      u.onend = end; u.onerror = end;
-      curUtter = u;
-      window.speechSynthesis.speak(u);
-      return true;
-    } catch (e) { end(); return false; }
+    if (window.__clipStop) window.__clipStop();
+    if (window.__aiStop) window.__aiStop();
+    if (window.__clipSpeak && window.__clipSpeak(text, o, end, myToken)) return true;
+    if (window.__aiSpeakWait) { if (o.el) o.el.classList.add("playing"); window.__aiSpeakWait(text, o, end, myToken); return true; }
+    end(); return true;
   }
 
   /* ============ Nhận giọng nói ============ */
@@ -2284,46 +2272,28 @@
   // Nhờ vậy báo đúng nguyên nhân (bị chặn, bị app khác giữ, không có tín hiệu) thay vì một câu chung chung.
   var micOk = false, micSilent = false, micLastErr = "";
   function micPrep(cb) {
-    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-    if (micOk) { cb(null); return; }
-    var md = navigator.mediaDevices;
+    stopSpeaking();
+    // Không mở getUserMedia trước khi nghe: trên Chrome Android nó làm máy chuyển sang chế độ "gọi điện",
+    // giữ micro và làm bộ nhận giọng không thu được gì. Chỉ nhả hết âm thanh đang phát rồi chờ một nhịp.
+    setTimeout(function () { cb(null); }, 250);
+  }
+  // Chỉ chạy SAU khi nghe lỗi "no-speech": đo thử micro để báo đúng nguyên nhân.
+  function micDiag(cb) {
+    var md = navigator.mediaDevices, done = false, st = null, ac = null;
+    function fin(v) { if (done) return; done = true; try { if (st) st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} try { if (ac && ac.close) ac.close(); } catch (e) {} cb(v); }
     if (!md || !md.getUserMedia) { cb(null); return; }
-    var settled = false, stream = null, ac = null, to = null;
-    function finish(err) {
-      if (settled) return; settled = true; clearTimeout(to);
-      try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-      try { if (ac && ac.close) ac.close(); } catch (e) {}
-      micLastErr = err || "";
-      if (!err) micOk = true;
-      // chờ máy nhả micro hẳn rồi mới mở nhận giọng
-      setTimeout(function () { cb(err); }, 350);
-    }
-    to = setTimeout(function () { finish(null); }, 6000);
-    md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (st) {
-      stream = st;
-      var tracks = st.getAudioTracks();
-      if (!tracks.length || tracks[0].readyState !== "live") { finish("audio-capture"); return; }
-      if (tracks[0].muted) micSilent = true;
-      try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) { finish(null); return; }
-        ac = new AC(); var src = ac.createMediaStreamSource(st), an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an);
-        var buf = new Float32Array(an.fftSize), peak = 0, n = 0;
-        var iv = setInterval(function () {
-          an.getFloatTimeDomainData(buf);
-          for (var i = 0; i < buf.length; i++) { var a = Math.abs(buf[i]); if (a > peak) peak = a; }
-          if (++n >= 6) { clearInterval(iv); micSilent = peak < 0.0002; finish(null); }
-        }, 100);
-      } catch (e) { finish(null); }
-    }).catch(function (e) {
-      var nm = e && e.name;
-      finish(nm === "NotAllowedError" || nm === "SecurityError" ? "not-allowed" : nm === "NotFoundError" ? "audio-capture" : nm === "NotReadableError" || nm === "AbortError" ? "busy" : "start");
-    });
+    setTimeout(function () { fin(null); }, 2500);
+    md.getUserMedia({ audio: true }).then(function (s) {
+      st = s; var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { fin(null); return; }
+      ac = new AC(); var an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(s).connect(an);
+      var buf = new Float32Array(an.fftSize), peak = 0, n = 0;
+      var iv = setInterval(function () { an.getFloatTimeDomainData(buf); for (var i = 0; i < buf.length; i++) { var x = Math.abs(buf[i]); if (x > peak) peak = x; } if (++n >= 8) { clearInterval(iv); fin(peak < 0.0002 ? "silent" : "ok"); } }, 100);
+    }).catch(function (e) { fin(e && e.name === "NotReadableError" ? "busy" : null); });
   }
   function listenOnce(onInterim, cb) {
     if (!SR) { cb("no-sr"); return null; }
     if (curRec) { try { curRec.abort(); } catch (e) {} curRec = null; }
-    var r = new SR(), finished = false, hard = null, quiet = null, interim = "", finals = [], t0 = 0, tFirst = 0, tLast = 0, confs = [], retried = false;
+    var r = new SR(), finished = false, hard = null, quiet = null, interim = "", finals = [], t0 = 0, tFirst = 0, tLast = 0, confs = [], retried = false, audioOn = false;
     r.lang = (vPrefs.accent === "uk" ? "en-GB" : vPrefs.accent === "au" ? "en-AU" : "en-US");
     r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
     function done(err) {
@@ -2334,6 +2304,11 @@
       var alts = finals.length ? finals : (interim ? [interim] : []);
       var meta = { conf: confs.length ? confs.reduce(function (a, b) { return a + b; }, 0) / confs.length : 0,
         secs: tFirst && tLast ? Math.max(0.3, (tLast - tFirst) / 1000) : 0, waited: tFirst ? (tFirst - t0) / 1000 : 0, fromInterim: !finals.length && !!interim };
+      if (!alts.length && (err === "no-speech" || !err)) {
+        micSilent = false; micLastErr = audioOn ? "heard-nothing" : "no-audio";
+        micDiag(function (d) { if (d === "silent") micSilent = true; if (d === "busy") err = "busy"; cb(err || "no-speech", alts, meta); });
+        return;
+      }
       cb(alts.length ? null : err, alts, meta);
     }
     function armQuiet() {
@@ -2355,6 +2330,7 @@
       if (finals.length && !it) { setTimeout(function () { done(); }, 250); return; }
       armQuiet();
     };
+    r.onaudiostart = function () { audioOn = true; };
     r.onerror = function (e) {
       var er = e && e.error;
       // phiên trước chưa nhả micro: chờ rồi thử lại một lần
@@ -2398,6 +2374,7 @@
     }
     if (err === "aborted" || err === "start") return "Micro đang bận, đợi 1 giây rồi bấm lại nhé.";
     if (err === "busy") return "Micro đang bị app khác giữ (Zalo, Messenger, ghi màn hình…). Tắt app đó rồi bấm lại.";
+    if (err === "no-speech" && micLastErr === "no-audio" && !micSilent) return "Micro chưa mở được. Đóng app khác đang dùng micro (Zalo, Messenger, ghi màn hình), rồi bấm micro lại.";
     if (err === "no-speech") return micSilent ? "Micro không có tín hiệu. Kiểm tra micro có bị tắt hoặc app khác đang giữ, rồi thử lại." : "Không nghe thấy gì. Thử lại gần micro hơn nhé.";
     if (err === "audio-capture") return "Không tìm thấy micro.";
     if (err === "network") return "Mất mạng nên không chấm được giọng.";
@@ -3677,7 +3654,7 @@
 
   /* ============ Cài đặt chi tiết ============ */
   function voiceLabel() {
-    if (vPrefs.engine === "ai" && vPrefs.ai) return aiVoiceName(vPrefs.ai);
+    return "Giọng AI Heart";
     if (vPrefs.name) return vPrefs.name.replace(/^Microsoft |^Google /, "");
     var v = pickVoice(); return v ? v.name.replace(/^Microsoft |^Google /, "") : "Mặc định";
   }
@@ -6906,7 +6883,7 @@
     if (q.type === "fill") return q.question.replace("____", (q.answer || [""])[0]);
     if (q.type === "reorder") return (q.answer || [""])[0];
     if (q.type === "dict") return q.say || (q.answer || [""])[0];
-    if (q.type === "error") return q.fix ? q.question.replace(q.options[q.answer], q.fix) : q.question;
+    if (q.type === "error") return q.fix ? (/^\(/.test(q.fix) ? q.question.replace(q.options[q.answer] + " ", "") : q.question.replace(q.options[q.answer], q.fix)) : q.question;
     return q.question;
   }
   function ansText(q) {
@@ -8448,7 +8425,7 @@
 
   /* ===================== Giọng đọc: chuyển cài đặt cũ sang giọng gia sư mới ===================== */
   function voiceMigrate() {
-    if (!voices.length || vPrefs.v3) return;
+    return;
     // chuyển mọi người sang "Chị Google": một giọng, cao độ tự nhiên, đọc chậm vừa
     var g = TUTORS.filter(function (t) { return t.id === "g"; })[0];
     if (g && tutorVoice(g)) applyTutor(g); else { var t = currentTutor(); if (!t.manual) applyTutor(t); }
@@ -8916,17 +8893,9 @@
   function voiceSaveNow() { write("ielts_voice", vPrefs); }
 
   function renderVoicePanel(host) {
-    var sy = window.scrollY, ss = $("uiSheet").scrollTop;
     clear(host);
-    var useAI = !!vPrefs.ai;
-    vPrefs.engine = "ai"; if (!vPrefs.ai) vPrefs.ai = "af_heart";
-
     host.appendChild(mk("div", "cap", "Giọng đang dùng"));
-    var now = el("div", "vnow", "");
-    function nowTxt() { now.innerHTML = "<b>" + esc(aiVoiceName(vPrefs.ai)) + "</b><small>Giọng AI" + (ai.tts ? "" : " · đang chuẩn bị") + "</small>"; }
-    nowTxt(); host.appendChild(now);
-
-    // Tốc độ đọc: nghe thử ngay khi thả tay
+    host.appendChild(el("div", "vnow", "<b>Heart · Nữ Mỹ</b><small>Giọng AI có sẵn trong app, chạm là đọc. Người đối thoại dùng giọng nam Michael.</small>"));
     host.appendChild(el("label", "", "Tốc độ đọc"));
     var r = document.createElement("input");
     r.type = "range"; r.className = "range"; r.min = "0.6"; r.max = "1.3"; r.step = "0.05"; r.value = String(vPrefs.rate || 0.95);
@@ -8935,57 +8904,9 @@
     r.addEventListener("input", function () { vPrefs.rate = parseFloat(r.value) || 0.95; val.textContent = vPrefs.rate.toFixed(2) + "×"; voiceSaveNow(); });
     r.addEventListener("change", function () { sfx.tap(); speak(VOICE_SAMPLE, { force: true }); });
     host.appendChild(r); host.appendChild(rl);
-
-    host.appendChild(mk("div", "cap vcap", "Chọn giọng · " + AI_VOICES.length + " giọng AI"));
-    host.__prog = null;
-    if (ai.status === "ready") {
-      // Dựng một lần, đổi giọng chỉ đổi class (không dựng lại danh sách) nên mượt
-      var list = mk("div", "vlist"), rows = {};
-      AI_VOICES.forEach(function (v) {
-        var row = mk("div", "vrow"); row.setAttribute("role", "button"); row.tabIndex = 0;
-        var ico = mk("span", "vico", "🤖"); row.appendChild(ico);
-        var tx = mk("span", "vtx");
-        var nb = mk("b", "", v[1]); tx.appendChild(nb); tx.appendChild(mk("small", "", v[2] + " · " + v[3]));
-        row.appendChild(tx);
-        var play = mk("span", "vplay", "▶"); play.setAttribute("data-noi3", "1"); row.appendChild(play);
-        row.__v = v; row.__ico = ico; row.__nb = nb; rows[v[0]] = row; list.appendChild(row);
-      });
-      function mark() {
-        Object.keys(rows).forEach(function (id) {
-          var row = rows[id], on = vPrefs.ai === id;
-          row.classList.toggle("vsel", on); row.__ico.textContent = on ? "✅" : "🤖";
-          var t = row.__nb.querySelector(".tagnew");
-          if (on && !t) row.__nb.appendChild(mk("span", "tagnew", "ĐANG DÙNG")); else if (!on && t) t.remove();
-        });
-      }
-      mark();
-      list.addEventListener("click", function (e) {
-        var row = e.target.closest(".vrow"); if (!row) return;
-        var v = row.__v;
-        if (e.target.closest(".vplay")) { sfx.tap(); speak(VOICE_SAMPLE, { force: true, aiVoice: v[0], rate: vPrefs.rate, el: e.target.closest(".vplay") }); return; }
-        sfx.ok(); vPrefs.engine = "ai"; vPrefs.ai = v[0]; write("ielts_tutor", "f"); voiceSaveNow();
-        mark(); nowTxt(); toast("Đã chọn giọng " + v[1]);
-        speak("Great. I will read your lessons with this voice.", { force: true });
-      });
-      host.appendChild(list);
-    } else if (ai.status === "error") {
-      var ac = mk("div", "aicard");
-      ac.appendChild(el("div", "note", "Chưa tải được giọng AI: " + esc(ai.err || "lỗi mạng") + ". App sẽ tự thử lại khi có mạng."));
-      var ab = mk("button", "btn-primary", "Thử tải lại"); ab.type = "button";
-      ab.addEventListener("click", function () { aiLoad(); renderVoicePanel(host); });
-      ac.appendChild(ab); host.appendChild(ac);
-    } else {
-      if (ai.status === "idle") aiLoad();
-      var pbox = el("div", "aiprog", "<div class=\"aibar\"><i></i></div><small></small>");
-      host.appendChild(pbox); host.__prog = pbox;
-      var upd = function () { pbox.firstChild.firstChild.style.width = ai.pct + "%"; pbox.lastChild.textContent = "Đang tải sẵn giọng AI… " + ai.pct + "% · app tự tải ở nền, bạn cứ học bình thường"; };
-      upd(); host.__prog.__upd = upd;
-    }
-    window.__aiUi = function () {
-      if (!host.parentNode) return;
-      if (ai.status === "loading" && host.__prog && host.__prog.__upd) host.__prog.__upd(); else renderVoicePanel(host);
-    };
-    window.scrollTo(0, sy); $("uiSheet").scrollTop = ss;
+    var pb = mk("button", "btn-primary", "▶ Nghe thử"); pb.type = "button"; pb.style.marginTop = "12px";
+    pb.addEventListener("click", function () { sfx.tap(); speak(VOICE_SAMPLE, { force: true, el: pb }); });
+    host.appendChild(pb);
   }
 
   function openVoiceSheet() {
@@ -9129,8 +9050,12 @@
   function aiVoiceInfo(id) { return AI_VOICES.filter(function (v) { return v[0] === id; })[0] || null; }
   function aiVoiceName(id) { var v = aiVoiceInfo(id); return v ? v[1] + " · " + v[2] : ""; }
   function aiNotify() { try { if (window.__aiUi) window.__aiUi(); } catch (e) {} }
+  var aiNoticeAt = 0;
+  window.__aiNotReady = function () {
+    aiNoticeAt = Date.now();   // im lặng: tạm đọc bằng giọng máy, không hiện thông báo
+  };
   window.__aiStop = function () {
-    if (aiAudio) { try { aiAudio.onended = null; aiAudio.onerror = null; aiAudio.pause(); } catch (e) {} aiAudio = null; }
+    if (aiAudio) { try { aiAudio.onended = null; aiAudio.onerror = null; aiAudio.pause(); aiAudio.removeAttribute("src"); aiAudio.load(); } catch (e) {} aiAudio = null; }
     if (aiUrl) { try { URL.revokeObjectURL(aiUrl); } catch (e) {} aiUrl = null; }
   };
   function aiLoad(done) {
@@ -9143,7 +9068,7 @@
     function finish(err) {
       ai.loading = false; ai.status = err ? "error" : "ready"; ai.err = err ? String(err.message || err) : "";
       if (err) { try { if (ai.w) ai.w.terminate(); } catch (e) {} ai.w = null; }
-      else { ai.pct = 100; write("ielts_ai", 1); aiPrefetchVoices(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
+      else { ai.pct = 100; write("ielts_ai", 1); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
       var w = ai.waiters; ai.waiters = []; w.forEach(function (f) { try { f(err || null); } catch (e) {} });
       aiNotify();
     }
@@ -9211,18 +9136,19 @@
   }
   // Trả về true nếu giọng AI nhận việc đọc; false thì speak() dùng giọng của máy
   window.__aiSpeak = function (text, o, end, token, cb) {
-    if (!ai.tts) { if (ai.status !== "loading" && read("ielts_ai", 0)) aiLoad(); return false; }
-    var voice = o.aiVoice || vPrefs.ai, speed = Math.max(.6, Math.min(1.3, o.rate || vPrefs.rate || .95));
+    if (!ai.tts) return false;
+    var voice = o.aiVoice || vPrefs.ai;
+    if (o.alt && !o.aiVoice) { var fem = /^.f_/.test(voice), uk = /^b/.test(voice); voice = fem ? (uk ? "bm_daniel" : "am_michael") : (uk ? "bf_emma" : "af_heart"); }
+    var speed = Math.max(.6, Math.min(1.3, o.rate || vPrefs.rate || .95));
     var parts = aiChunks(text);
     if (!parts.length) { end(); return true; }
     if (o.el) o.el.classList.add("playing");
     var i = 0, failed = false;
     function fallback(e) {
       if (failed || token !== speakToken) return; failed = true;
-      console.error(e); toast("Giọng AI lỗi, tạm dùng giọng của máy.");
-      var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; }); o2.noai = true;
+      console.error(e); try { window.__aiStop(); } catch (x) {} 
       if (o.el) o.el.classList.remove("playing");
-      speak(text, o2, cb);
+      end();
     }
     function next() {
       if (token !== speakToken) return;
@@ -9235,6 +9161,7 @@
         var a = new Audio(aiUrl); aiAudio = a;
         a.onended = next; a.onerror = function () { fallback("audio"); };
         var pr = a.play(); if (pr && pr.catch) pr.catch(fallback);
+        // Android đôi khi nuốt âm thanh sau khi dùng micro: 2,5 giây chưa phát thì chuyển sang giọng máy
         if (cur + 1 < parts.length) aiGen(parts[cur + 1], voice, speed).catch(function () {});
       }).catch(fallback);
     }
@@ -9252,10 +9179,120 @@
     (function go() {
       aiLoad(function (err) {
         if (err) { if (++tries < 3) setTimeout(go, 45000 * tries); return; }
-        if (!read("ielts_ai_toast", 0)) { write("ielts_ai_toast", 1); toast("Giọng AI đã sẵn sàng 🎙️"); }
+
       });
     })();
   }
+  /* ============ Giọng AI thu sẵn: đóng gói trong app, chạm là phát ============ */
+  // Mỗi câu/từ đã được tạo sẵn bằng giọng AI (Heart, người đối thoại: Michael) thành file nhỏ trong thư mục aud/.
+  var CLIP_V = "af_heart", CLIP_ALT = "am_michael", CLIP_CACHE = "eielts-aud";
+  var clipIdx = null, clipAudio = null;
+  function sha1hex(s) {
+    var b = [], i, j;
+    for (i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c < 128) b.push(c); else { var u = unescape(encodeURIComponent(s.charAt(i))); for (j = 0; j < u.length; j++) b.push(u.charCodeAt(j)); } }
+    var l = b.length * 8; b.push(0x80); while (b.length % 64 !== 56) b.push(0);
+    for (i = 7; i >= 0; i--) b.push(i >= 4 ? 0 : (l >>> (i * 8)) & 255);
+    var h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0, w = new Array(80);
+    function rl(x, n) { return (x << n) | (x >>> (32 - n)); }
+    for (i = 0; i < b.length; i += 64) {
+      for (j = 0; j < 16; j++) w[j] = (b[i + j * 4] << 24) | (b[i + j * 4 + 1] << 16) | (b[i + j * 4 + 2] << 8) | b[i + j * 4 + 3];
+      for (j = 16; j < 80; j++) w[j] = rl(w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16], 1);
+      var a = h0, bb = h1, c2 = h2, d = h3, e = h4, f, k, t;
+      for (j = 0; j < 80; j++) {
+        if (j < 20) { f = (bb & c2) | (~bb & d); k = 0x5A827999; } else if (j < 40) { f = bb ^ c2 ^ d; k = 0x6ED9EBA1; }
+        else if (j < 60) { f = (bb & c2) | (bb & d) | (c2 & d); k = 0x8F1BBCDC; } else { f = bb ^ c2 ^ d; k = 0xCA62C1D6; }
+        t = (rl(a, 5) + f + e + k + w[j]) | 0; e = d; d = c2; c2 = rl(bb, 30); bb = a; a = t;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + bb) | 0; h2 = (h2 + c2) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0;
+    }
+    return [h0, h1, h2, h3, h4].map(function (x) { return ("00000000" + (x >>> 0).toString(16)).slice(-8); }).join("");
+  }
+  function clipKey(t) { return String(t || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim(); }
+  function clipFind(k, alt) {
+    var vs = alt ? [CLIP_ALT, CLIP_V] : [CLIP_V];
+    for (var i = 0; i < vs.length; i++) { var h = sha1hex(vs[i] + "|" + k).slice(0, 12); if (!clipIdx || clipIdx.has(h)) return h; }
+    return null;
+  }
+  var clipMiss = window.__clipMiss = [];
+  function clipPlan(text, alt) {
+    var r = clipPlan0(text, alt); if (r === null && clipIdx && clipMiss.length < 200) clipMiss.push(String(text).slice(0, 120)); return r;
+  }
+  function clipPlan0(text, alt) {
+    var k = clipKey(text); if (!k) return [];
+    var h = clipFind(k, alt); if (h) return [h];
+    var parts = String(text).replace(/\s+/g, " ").match(/[^.!?]+[.!?]*/g) || [], out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var pk = clipKey(parts[i]); if (!pk) continue;
+      var ph = clipFind(pk, alt); if (!ph) return null; out.push(ph);
+    }
+    return out.length ? out : null;
+  }
+  function clipUrl(h) { return "aud/" + h + ".webm"; }
+  fetch("aud/idx.txt").then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+    t = (t || "").trim(); if (!t) return;
+    var s = new Set(); for (var i = 0; i + 12 <= t.length; i += 12) s.add(t.substr(i, 12));
+    clipIdx = s; clipIdxList = t;
+    setTimeout(clipPrecache, 4000);
+  }).catch(function () {});
+  var clipIdxList = "";
+  // Tải sẵn toàn bộ giọng đọc về máy ở nền (từ vựng trước, câu ví dụ sau), lần sau dùng offline
+  function clipPrecache() {
+    if (!window.caches || read("ielts_aud_full", "") === clipIdxList.length + "") return;
+    var c0 = navigator.connection || {}; if (c0.saveData) return;
+    caches.open(CLIP_CACHE).then(function (cache) {
+      return cache.keys().then(function (ks) {
+        var have = new Set(ks.map(function (r) { var m = /aud\/([0-9a-f]{12})\.webm/.exec(r.url); return m ? m[1] : ""; }));
+        var todo = [], i;
+        for (i = 0; i + 12 <= clipIdxList.length; i += 12) { var h = clipIdxList.substr(i, 12); if (!have.has(h)) todo.push(h); }
+        var p = 0, act = 0, fails = 0;
+        function pump() {
+          while (act < 4 && p < todo.length) {
+            var h = todo[p++]; act++;
+            fetch(clipUrl(h), { priority: "low" }).then(function (r) { if (r.ok) return cache.put(r.url, r); fails++; })
+              .catch(function () { fails++; })
+              .then(function () { act--; if (fails > 40) return; if (p < todo.length) setTimeout(pump, document.hidden ? 400 : 30); else if (!act && !fails) write("ielts_aud_full", clipIdxList.length + ""); });
+          }
+        }
+        pump();
+      });
+    }).catch(function () {});
+  }
+  window.__clipSpeak = function (text, o, end, token) {
+    var list = clipPlan(text, !!o.alt); if (!list) return false;
+    if (!list.length) { end(); return true; }
+    if (o.el) o.el.classList.add("playing");
+    var rate = Math.max(.5, Math.min(1.6, (o.rate || vPrefs.rate || .95) / .95)), i = 0, failed = false;
+    var a = clipAudio || (clipAudio = new Audio());
+    function fail() {
+      if (failed || token !== speakToken) return; failed = true;
+      if (window.__aiSpeakWait) window.__aiSpeakWait(text, o, end, token); else end();
+    }
+    function next() {
+      if (token !== speakToken) return;
+      if (i >= list.length) { end(); return; }
+      var h = list[i++];
+      a.onended = function () { if (i < list.length) setTimeout(next, 150); else next(); };
+      a.onerror = fail;
+      a.src = clipUrl(h);
+      a.defaultPlaybackRate = rate; a.playbackRate = rate;
+      try { a.preservesPitch = true; } catch (e) {}
+      var pr = a.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "AbortError") return; fail(); });
+    }
+    next();
+    return true;
+  };
+  window.__clipStop = function () {
+    if (!clipAudio) return;
+    clipAudio.onended = clipAudio.onerror = null;
+    try { clipAudio.pause(); } catch (e) {}
+  };
+  // Không có file sẵn (từ bạn tự thêm): đọc bằng giọng AI chạy trong máy, không dùng giọng máy
+  window.__aiSpeakWait = function (text, o, end, token) {
+    var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; }); o2.aiVoice = o2.aiVoice || CLIP_V;
+    if (ai.tts) { if (!window.__aiSpeak(text, o2, end, token, null)) end(); return; }
+    aiLoad(function (err) { if (err || token !== speakToken) { end(); return; } if (!window.__aiSpeak(text, o2, end, token, null)) end(); });
+  };
+  window.__speak = speak; window.__clipPlan = clipPlan;
 
   function renderQuestion() {
     var q = state.list[state.index];
@@ -9828,8 +9865,10 @@
     $("bootStatus").style.display = "none";
     $("tabPanes").style.display = "block";
     if (!$("fab")) { initFab(); initVoiceBtn(); }
-    if (!vPrefs.engine) { vPrefs.engine = "ai"; vPrefs.ai = "af_heart"; write("ielts_voice", vPrefs); }
-    if (vPrefs.engine === "ai" && vPrefs.ai) setTimeout(function () { aiAuto(); }, 2500);
+    // Chạm là đọc ngay: mặc định dùng giọng của máy (không cần tải). Giọng AI chỉ dùng khi người học tự chọn.
+    if (!read("ielts_v49voice", 0)) { write("ielts_v49voice", 1); vPrefs.engine = "device"; write("ielts_voice", vPrefs); }
+    if (!vPrefs.engine) { vPrefs.engine = "device"; write("ielts_voice", vPrefs); }
+    vPrefs.ai = "af_heart";
     show("main");
     refreshTop();
     var s = getStats(), st = currentStreak();

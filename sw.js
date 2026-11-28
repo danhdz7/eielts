@@ -1,8 +1,8 @@
 // Service worker: chạy offline. Tăng số VERSION mỗi lần sửa app để máy cập nhật.
-var VERSION = "ielts-v50";
+var VERSION = "ielts-v51";
 var ICONS3D = ["./i-abc.webp", "./i-arts.webp", "./i-bell.webp", "./i-bolt.webp", "./i-book.webp", "./i-building.webp", "./i-business.webp", "./i-cards.webp", "./i-clothes.webp", "./i-coin.webp", "./i-comm.webp", "./i-compass.webp", "./i-crown.webp", "./i-development.webp", "./i-education.webp", "./i-energy.webp", "./i-environment.webp", "./i-family.webp", "./i-fire.webp", "./i-fit.webp", "./i-flag.webp", "./i-food.webp", "./i-friends.webp", "./i-furniture.webp", "./i-gem.webp", "./i-gift.webp", "./i-glasses.webp", "./i-globe.webp", "./i-grammar.webp", "./i-green.webp", "./i-growing.webp", "./i-h_bubble.webp", "./i-h_earth.webp", "./i-h_mascot.webp", "./i-h_ringed.webp", "./i-headphones.webp", "./i-health.webp", "./i-healthy.webp", "./i-history.webp", "./i-housing.webp", "./i-infotech.webp", "./i-law.webp", "./i-lifestyle.webp", "./i-lock.webp", "./i-lookup.webp", "./i-medal.webp", "./i-media.webp", "./i-medicine.webp", "./i-mega.webp", "./i-mic.webp", "./i-modern.webp", "./i-money.webp", "./i-natural.webp", "./i-notebook.webp", "./i-pairs.webp", "./i-pen.webp", "./i-phrases.webp", "./i-pie.webp", "./i-routine.webp", "./i-shield.webp", "./i-shopping.webp", "./i-space.webp", "./i-speak.webp", "./i-sports.webp", "./i-star.webp", "./i-student.webp", "./i-target.webp", "./i-task1.webp", "./i-technology.webp", "./i-tourism.webp", "./i-transport.webp", "./i-travel.webp", "./i-trophy.webp", "./i-urban.webp", "./i-verbs.webp", "./i-work.webp"];
 var SCENES = ["./sc-s1.webp", "./sc-s2.webp", "./sc-s3.webp", "./sc-s4.webp", "./sc-s5.webp", "./sc-s6.webp", "./sc-d1.webp", "./sc-d2.webp", "./sc-d3.webp", "./sc-d4.webp", "./sc-d5.webp", "./sc-d6.webp", "./sc-d7.webp", "./sc-d8.webp"];
-var SHELL = ["./", "./index.html", "./manifest.json", "./questions.json", "./words.json", "./dialogues.json", "./exam.json", "./scenarios.json", "./task1.json", "./grammar.json", "./cefr.json", "./ipa.json", "./lint.json", "./collocations.json", "./shadowing.json", "./ideas.json", "./i18n_en.json", "./fills.json", "./ban.json",
+var SHELL = ["./", "./index.html", "./manifest.json", "./questions.json", "./words.json", "./dialogues.json", "./exam.json", "./scenarios.json", "./task1.json", "./grammar.json", "./cefr.json", "./ipa.json", "./lint.json", "./collocations.json", "./shadowing.json", "./ideas.json", "./i18n_en.json", "./fills.json", "./ban.json", "./aud/idx.txt",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"].concat(ICONS3D).concat(SCENES);
 
 self.addEventListener("install", function (e) {
@@ -12,13 +12,22 @@ self.addEventListener("install", function (e) {
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== VERSION && /^ielts-/.test(k); }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 // Mạng trước nhưng chỉ chờ tối đa 4 giây: mạng yếu thì dùng bản đã lưu ngay, bản mới vẫn tải ngầm để lần sau có.
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  // Giọng đọc thu sẵn: lấy từ máy trước (phát ngay, dùng offline), chưa có thì tải rồi lưu lại
+  if (/\/aud\/[0-9a-f]{12}\.webm$/.test(new URL(req.url).pathname)) {
+    e.respondWith(caches.open("eielts-aud").then(function (c) {
+      return c.match(req.url).then(function (hit) {
+        return hit || fetch(req.url).then(function (res) { if (res && res.ok) c.put(req.url, res.clone()); return res; });
+      });
+    }));
+    return;
+  }
   e.respondWith(new Promise(function (resolve) {
     var done = false;
     function give(r) { if (!done && r) { done = true; resolve(r); return true; } return false; }
