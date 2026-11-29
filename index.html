@@ -2078,7 +2078,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     <div id="lisWave" style="text-align:center;padding:10px 0 4px;font-size:2.4rem">🎧</div>
     <p class="muted" id="lisNow" style="text-align:center;min-height:3em;line-height:1.5"></p>
     <div id="lisAudio"></div>
-    <div class="info">Nghe tối đa 2 lần như thi thật. Vừa nghe vừa trả lời được.</div>
+    <div class="info">Âm thanh tự phát và chỉ nghe 1 lần như thi thật. Vừa nghe vừa trả lời được.</div>
   </div>
   <h3 class="serif" style="font-size:1.35rem">Câu hỏi</h3>
   <div class="gaps" id="lisQs"></div>
@@ -3757,6 +3757,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     set.appendChild(setRow("🔔 Hiệu ứng âm thanh", soundOn ? "Bật" : "Tắt", function () {
       soundOn = !soundOn; write("ielts_sound", soundOn); updateSoundBtn(); renderProfile();
     }));
+    set.appendChild(setRow("⚡ Chấm giọng nhanh bằng AI (gửi âm thanh lên máy chủ)", read("ielts_cloudasr", true) !== false ? "Bật" : "Tắt", function () {
+      write("ielts_cloudasr", read("ielts_cloudasr", true) === false); renderProfile();
+    }));
     set.appendChild(setRow("🎯 Band mục tiêu", p.goalBand || "5.0", function () { openSettings("goal"); }));
     set.appendChild(setRow("⏱️ Mục tiêu mỗi ngày", (p.goalMin || 10) + " phút", function () { openSettings("goal"); }));
     set.appendChild(setRow("✏️ Đổi tên hiển thị", p.name || "Bạn", function () { openSettings("name"); }));
@@ -4469,6 +4472,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       title: "Kỹ năng Đọc", band: band, score: right + "/" + total,
       rows: [["Số câu đúng", right + "/" + total], ["Tỉ lệ", pct + "%"], ["Band ước lượng", band.toFixed(1)]],
       tips: smallSetNote(total).concat(readTips(pct)),
+      review: "read",
       again: startRead
     });
   }
@@ -4490,25 +4494,45 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     ls = { r: r, ans: {}, locked: false, plays: 0, idx: 0, playing: false };
     $("lisTitle").textContent = "Nghe";
     $("lisTag").textContent = r.topic || "Listening";
-    $("lisNow").textContent = "Bấm Nghe để bắt đầu. Bạn nghe được tối đa 2 lần.";
-    $("lisPlays").textContent = "0/2 lần";
+    $("lisNow").textContent = "Chuẩn bị nghe…";
+    $("lisPlays").textContent = "0/1 lần";
+    $("lisScript").style.display = "none";
     renderQs($("lisQs"), r.questions, ls);
     var ab = clear($("lisAudio"));
     ab.appendChild(audioRow(null, {
-      label: "Nghe đoạn hội thoại", sub: "Tối đa 2 lần như thi thật",
+      label: "Nghe đoạn hội thoại", sub: "Chỉ 1 lần như thi thật",
       onPlay: function (sp2) { playScript((vPrefs.rate || .95) * sp2); },
       onStop: function () { if (ls) ls.playing = false; stopSpeaking(); $("lisNow").textContent = "Đã dừng."; },
       isPlaying: function () { return !!(ls && ls.playing); }
     }));
     $("lisSubmit").style.display = "";
     show("listen"); startTimer();
+    try { if (window.__recUnlock) window.__recUnlock(); } catch (e) {}
+    // tự phát sau 3 giây, người dùng không phải bấm
+    var mine = ls, n = 3;
+    (function cd() {
+      if (ls !== mine || mine.playing || mine.plays > 0) return;
+      if (n <= 0) { playScript((vPrefs.rate || .95)); return; }
+      $("lisNow").textContent = "Sắp phát âm thanh… " + n + " (chỉ nghe 1 lần)";
+      n--; setTimeout(cd, 1000);
+    })();
   }
   function playScript(rate) {
     if (!ls || ls.playing) return;
-    if (ls.plays >= 2) { toast("Hết lượt nghe rồi. Cứ trả lời theo trí nhớ nhé."); return; }
+    if (ls.plays >= 1) { toast("Hết lượt nghe rồi. Cứ trả lời theo trí nhớ nhé."); return; }
     ls.plays++; ls.playing = true; ls.idx = 0;
-    $("lisPlays").textContent = ls.plays + "/2 lần";
-    var turns = ls.r.script;
+    $("lisPlays").textContent = ls.plays + "/1 lần";
+    var turns = ls.r.script, me = ls;
+    // bị cắt ngang (cuộc gọi, chuyển app) thì không tính lượt nghe
+    document.addEventListener("visibilitychange", function vh() {
+      if (ls !== me || !me.playing) { document.removeEventListener("visibilitychange", vh); return; }
+      if (document.hidden) {
+        document.removeEventListener("visibilitychange", vh);
+        me.playing = false; stopSpeaking(); me.plays = 0;
+        $("lisPlays").textContent = "0/1 lần";
+        $("lisNow").textContent = "Âm thanh bị gián đoạn nên bạn được nghe lại. Bấm Nghe để phát.";
+      }
+    });
     (function next() {
       if (!ls || !ls.playing || ls.idx >= turns.length) {
         if (ls) { ls.playing = false; $("lisNow").textContent = "Đã nghe xong. Trả lời câu hỏi bên dưới nhé."; }
@@ -4527,15 +4551,16 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     ls.playing = false; stopSpeaking();
     var right = gradeQs($("lisQs"), ls.r.questions, ls);
     var total = ls.r.questions.length, pct = Math.round(right / total * 100), band = pctToBand(pct);
-    $("lisSubmit").style.display = "none";
+    $("lisSubmit").style.display = "none"; $("lisScript").style.display = "";
     addProgress(right * 5);
     saveBand({ date: today(), kind: "listen", kindName: "Nghe", overall: band, detail: { right: right, total: total } });
     bandResult({
       title: "Kỹ năng Nghe", band: band, score: right + "/" + total,
       rows: [["Số câu đúng", right + "/" + total], ["Số lần nghe", ls.plays], ["Band ước lượng", band.toFixed(1)]],
       tips: smallSetNote(total).concat(pct >= 70
-        ? ["Nghe tốt rồi. Thử nghe 1 lần duy nhất để sát thi thật hơn.", "Tập ghi chú nhanh số, tên riêng và ngày tháng."]
+        ? ["Nghe tốt rồi. Tập ghi chú nhanh số, tên riêng và ngày tháng.", "Thử bài nghe dài hơn và nhiều giọng khác nhau."]
         : ["Nghe lại lời thoại và đọc theo, đó là cách vào tai nhanh nhất.", "Trước khi nghe, đọc trước câu hỏi để biết cần bắt thông tin gì."]),
+      review: "listen",
       again: startListen
     });
   }
@@ -4688,7 +4713,20 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var p2 = state.exam.speaking.p2[Math.floor(Math.random() * state.exam.speaking.p2.length)];
     st2 = { list: p1.map(function (q) { return { part: 1, q: q }; }).concat([{ part: 2, q: p2 }]), i: 0, res: [] };
     show("sptest"); startTimer();
+    try { if (window.__recUnlock) window.__recUnlock(); } catch (e) {}
     renderSpeakTest();
+  }
+  // giám khảo đọc câu hỏi, bíp, rồi micro tự mở (người dùng vẫn bấm micro được nếu muốn)
+  function autoAsk(idx) {
+    var it = st2 && st2.list[idx]; if (!it) return;
+    function openMic() {
+      if (!st2 || st2.i !== idx || $("spMic2").classList.contains("rec") || $("spNext2").style.display === "block") return;
+      if (document.hidden || !$("screen-sptest").classList.contains("active")) return;
+      sfx.tap(); $("spMic2").click();
+    }
+    if (it.part === 2) return;   // Part 2: mở micro sau khi hết giờ chuẩn bị
+    $("spHint2").textContent = "Giám khảo đang đọc câu hỏi…";
+    speak(it.q.q, { el: $("spHear2"), force: true }, function () { setTimeout(openMic, 250); });
   }
   var prepT = null, talkT = null;
   function stopPrep() { if (prepT) { clearInterval(prepT); prepT = null; } if (talkT) { clearInterval(talkT); talkT = null; } $("spPrep").style.display = "none"; }
@@ -4734,12 +4772,14 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     setupMic($("spMic2"), $("spHint2"));
     $("spHint2").textContent = it.part === 1 ? "Bấm micro rồi trả lời 2–3 câu" : "Bấm micro rồi nói liên tục, càng dài càng tốt";
     if (it.part === 2) {
+      var q2 = st2.i;
       startPrep(60, function () {
         $("spMic2").style.display = "";
-        $("spHint2").textContent = "Hết giờ chuẩn bị. Bấm micro và nói liên tục 1–2 phút.";
+        $("spHint2").textContent = "Hết giờ chuẩn bị. Nói liên tục 1–2 phút.";
         sfx.tap();
+        if (st2 && st2.i === q2 && !$("spMic2").classList.contains("rec")) $("spMic2").click();
       });
-    }
+    } else autoAsk(st2.i);
     retrigger($("spQ").parentNode, "enter");
     window.scrollTo(0, 0);
   }
@@ -4796,9 +4836,10 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         function (t) { $("spHeard2").textContent = "“" + segsTxt.concat([t]).join(" ").slice(-220) + "”"; },
         function (txt) { segsTxt.push(txt); $("spHeard2").textContent = "“" + segsTxt.join(" ").slice(-220) + "”"; },
         function (err) { finishAns(err); },
-        function () { if (!segsTxt.length) $("spHint2").textContent = "Chưa nghe thấy tiếng nói. Nói to, rõ hơn… (bấm micro để dừng)"; }
+        function () { if (!segsTxt.length) $("spHint2").textContent = "Chưa nghe thấy tiếng nói. Nói to, rõ hơn… (bấm micro để dừng)"; },
+        { tail: it.part === 1 ? 2200 : 4500 }
       );
-      if (it.part !== 2) $("spHint2").textContent = "Đang nghe… nói xong bấm micro để dừng";
+      if (it.part !== 2) $("spHint2").textContent = "Đang nghe… nói xong thì dừng lại, máy tự chấm";
       ctl = { stop: function () { if (lc) lc.stop(); if (lc && lc.async) { $("spHint2").textContent = "Đang chấm…"; return; } finishAns(); }, abort: function () { doneOnce = true; if (lc) lc.stop(); } };
       function onAns(err, alts) {
         $("spMic2").classList.remove("rec"); ctl = null;
@@ -4870,6 +4911,26 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
 
   /* ============ Màn kết quả band ============ */
+  var rvMode = null;
+  function openReview(scr) {
+    rvMode = scr;
+    var qs = $(scr === "read" ? "readQs" : "lisQs");
+    var bk = qs.parentNode.querySelector(".rvback");
+    if (!bk) {
+      bk = mk("button", "btn-primary rvback", "Về kết quả"); bk.type = "button";
+      bk.style.margin = "14px 0";
+      bk.addEventListener("click", function () { sfx.tap(); closeReview(); });
+      qs.parentNode.appendChild(bk);
+    }
+    bk.style.display = "";
+    show(scr);
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function closeReview() {
+    var scr = rvMode; rvMode = null;
+    var bk = document.querySelector(".rvback"); if (bk) bk.style.display = "none";
+    show("bandres");
+  }
   var brAgainFn = null;
   function bandResult(o) {
     $("brCap").textContent = o.title;
@@ -4895,6 +4956,12 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       sb.addEventListener("click", function () { sfx.tap(); showSample(o.sample, o.sampleTitle || "Bài mẫu"); });
       d.appendChild(sb);
     }
+    if (o.review) {
+      var rvb = mk("button", "btn-primary", "📋 Xem đáp án từng câu"); rvb.type = "button";
+      rvb.style.marginTop = "14px";
+      rvb.addEventListener("click", function () { sfx.tap(); openReview(o.review); });
+      d.appendChild(rvb);
+    }
     if (o.ai) aiGradeButton(d, o.ai);
     brAgainFn = o.again;
     stopTimer();
@@ -4906,9 +4973,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     $("bandEntry").addEventListener("click", function () { sfx.tap(); openBand(); });
     $("bandQuit").addEventListener("click", function () { sfx.tap(); backToMain(); });
     $("bandHistBtn").addEventListener("click", function () { sfx.tap(); state.profSeg = "prog"; backToMain(); selectTab("profile"); });
-    $("readQuit").addEventListener("click", function () { confirmQuit(function () { if (rd) rd.stop = true; rd = null; stopTimer(); openBand(); }); });
+    $("readQuit").addEventListener("click", function () { if (rvMode) { closeReview(); return; } confirmQuit(function () { if (rd) rd.stop = true; rd = null; stopTimer(); openBand(); }); });
     $("readSubmit").addEventListener("click", submitRead);
-    $("lisQuit").addEventListener("click", function () { confirmQuit(function () { if (ls) ls.playing = false; ls = null; stopSpeaking(); stopTimer(); openBand(); }); });
+    $("lisQuit").addEventListener("click", function () { if (rvMode) { closeReview(); return; } confirmQuit(function () { if (ls) ls.playing = false; ls = null; stopSpeaking(); stopTimer(); openBand(); }); });
     $("lisSubmit").addEventListener("click", submitListen);
 
     $("lisScript").addEventListener("click", function () {
@@ -7840,7 +7907,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       var prof = getProfile() || {};
       prof.name = acc.name; prof.email = acc.email; prof.provider = "eielts"; prof.joined = prof.joined || acc.created;
       setProfile(prof);
-      if (prof.goalBand) enterApp(); else finishAuth(prof);
+      welcomeCard({ provider: "eielts", name: prof.name, email: prof.email }, function () { if (prof.goalBand) enterApp(); else finishAuth(prof); });
     });
   }
 
@@ -7853,6 +7920,36 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function jwtPayload(t) {
     try { var p = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(atob(p)))); } catch (e) { return null; }
   }
+  /* Thẻ chào sau khi đăng nhập: tự chuyển sau 2 giây, hoặc bấm Tiếp tục */
+  function welcomeCard(info, next) {
+    try { closeSheet(); } catch (e) {}
+    var done = false, wrap = mk("div", "welcome");
+    wrap.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(8,12,40,.88);padding:24px";
+    var card = mk("div", "card"); card.style.cssText = "max-width:360px;width:100%;text-align:center;padding:30px 22px 22px";
+    var av = (read("ielts_avatar", null) || {}), img;
+    if (av.t === "photo" && av.src) {
+      img = document.createElement("img"); img.src = av.src; img.alt = ""; img.referrerPolicy = "no-referrer";
+      img.style.cssText = "width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.35);margin:0 auto 14px;display:block";
+    } else {
+      img = mk("div", "", String((info.name || "B").charAt(0)).toUpperCase());
+      img.style.cssText = "width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#8a7bff,#4d6bff);color:#fff;font:700 36px/84px system-ui;margin:0 auto 14px";
+    }
+    card.appendChild(img);
+    var h = mk("h2", "", "Xin chào"); h.style.cssText = "font-size:1.5rem;margin:0 0 4px";
+    var nm = mk("div", "", info.name || "bạn"); nm.setAttribute("data-noi3", "1"); nm.style.cssText = "font-size:1.35rem;font-weight:700;margin-bottom:8px";
+    var sub = mk("div", "muted", info.provider === "google" ? "Đăng nhập bằng Google thành công" : info.provider === "facebook" ? "Đăng nhập bằng Facebook thành công" : "Đăng nhập thành công");
+    card.appendChild(h); card.appendChild(nm); card.appendChild(sub);
+    if (info.email) { var em = mk("div", "muted", info.email); em.setAttribute("data-noi3", "1"); em.style.cssText = "font-size:.85rem;margin-top:2px;word-break:break-all"; card.appendChild(em); }
+    var bar = mk("div", ""); bar.style.cssText = "height:4px;border-radius:4px;background:rgba(255,255,255,.15);margin:18px 0 14px;overflow:hidden";
+    var fill = mk("i", ""); fill.style.cssText = "display:block;height:100%;width:0;background:#8a7bff;transition:width 2s linear";
+    bar.appendChild(fill); card.appendChild(bar);
+    var go = mk("button", "btn-primary", "Tiếp tục"); go.type = "button";
+    function proceed() { if (done) return; done = true; try { wrap.remove(); } catch (e) {} next(); }
+    go.addEventListener("click", function () { sfx.tap(); proceed(); });
+    card.appendChild(go); wrap.appendChild(card); document.body.appendChild(wrap);
+    setTimeout(function () { fill.style.width = "100%"; }, 30);
+    setTimeout(proceed, 2100);
+  }
   function socialDone(info) {
     var prof = getProfile() || {};
     prof.name = info.name || prof.name || "Bạn"; prof.email = info.email || ""; prof.provider = info.provider; prof.joined = prof.joined || today();
@@ -7863,8 +7960,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       write("ielts_avatar", { t: "photo", src: pic });
     }
     try { paintAllAvatars(); } catch (e) {}
-    sfx.ok(); toast("Đã đăng nhập bằng " + (info.provider === "google" ? "Google" : "Facebook") + ": " + (info.email || info.name));
-    if (prof.goalBand) enterApp(); else finishAuth(prof);
+    sfx.ok();
+    welcomeCard({ provider: info.provider, name: prof.name, email: info.email }, function () { if (prof.goalBand) enterApp(); else finishAuth(prof); });
   }
   function setupPending(which) {
     openSheet(function (box) {
@@ -9782,7 +9879,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     while (en > st && Math.abs(pcm[en]) < th) en--;
     var mg = Math.floor(sr * 0.15), a0 = Math.max(0, st - mg), a1 = Math.min(pcm.length, en + 1 + mg);
     if (a1 - a0 < sr * 0.3) { a0 = 0; a1 = pcm.length; }
-    var g = pk > 0.002 ? Math.min(20, 0.85 / pk) : 1, pad = Math.floor(sr * 0.25), out = new Float32Array(pad * 2 + (a1 - a0));
+    var g = pk > 0.002 ? Math.min(6, 0.85 / pk) : 1, pad = Math.floor(sr * 0.25), out = new Float32Array(pad * 2 + (a1 - a0));
     for (i = a0; i < a1; i++) out[pad + i - a0] = Math.max(-1, Math.min(1, pcm[i] * g));
     return { audio: out, peak: pk, rms: Math.sqrt(sq / Math.max(1, pcm.length)), gain: g, dur: out.length / sr };
   }
@@ -9805,64 +9902,103 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
   /* ---- ghi âm ---- */
   var myVoiceUrl = null, myVoiceAudio = null;
-  function toWav(pcm, sr) {
+  function toWav(pcm, sr, raw) {
     var n = pcm.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), i;
     function ws(o, s) { for (var k = 0; k < s.length; k++) v.setUint8(o + k, s.charCodeAt(k)); }
     ws(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
     v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, n * 2, true);
     var peak = 0; for (i = 0; i < n; i++) peak = Math.max(peak, Math.abs(pcm[i]));
-    var g = peak > 0.001 ? Math.min(8, 0.9 / peak) : 1;          // nâng âm lượng cho dễ nghe lại
+    var g = raw ? 1 : (peak > 0.001 ? Math.min(8, 0.9 / peak) : 1);          // nâng âm lượng cho dễ nghe lại
     for (i = 0; i < n; i++) { var s = Math.max(-1, Math.min(1, pcm[i] * g)); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
     return new Blob([buf], { type: "audio/wav" });
   }
-  // o: { auto: true (tự dừng khi ngừng nói), maxMs, onLevel(v), onVoice(), onSilent(), onEnd(err, pcm16k, info) }
+  // ---- bộ lọc số: bỏ dưới 100 Hz (ù quạt, gió) và trên 7 kHz (chống răng cưa trước khi hạ mẫu) ----
+  function makeBq(type, f, Q, fs) {
+    var w0 = 2 * Math.PI * f / fs, c = Math.cos(w0), al = Math.sin(w0) / (2 * Q), b0, b1, b2, a0 = 1 + al, a1 = -2 * c, a2 = 1 - al;
+    if (type === "lp") { b0 = (1 - c) / 2; b1 = 1 - c; b2 = b0; } else { b0 = (1 + c) / 2; b1 = -(1 + c); b2 = b0; }
+    b0 /= a0; b1 /= a0; b2 /= a0; a1 /= a0; a2 /= a0;
+    var x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    return function (x) { var y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; };
+  }
+  function joinChunks(list) {
+    var len = 0, off = 0, i; for (i = 0; i < list.length; i++) len += list[i].length;
+    var all = new Float32Array(len); for (i = 0; i < list.length; i++) { all.set(list[i], off); off += list[i].length; }
+    return all;
+  }
+  // hạ mẫu về 16 kHz (tín hiệu đã lọc trên 7 kHz nên không bị răng cưa)
+  function decim(all, sr) {
+    var ratio = sr / 16000, n = Math.floor(all.length / ratio), out = new Float32Array(n), i;
+    if (Math.abs(ratio - 1) < 1e-6) { for (i = 0; i < n; i++) out[i] = all[i]; return out; }
+    for (i = 0; i < n; i++) { var p = i * ratio, k = Math.floor(p), fr = p - k, a = all[k], b = k + 1 < all.length ? all[k + 1] : a; out[i] = a + (b - a) * fr; }
+    return out;
+  }
+  // o: { auto: true (tự dừng khi ngừng nói), maxMs, stream: true + onChunk(pcm16k, {voicedMs}) (cắt đoạn ở chỗ ngắt hơi để chép dần),
+  //      onLevel(v), onVoice(), onSilent(), onEnd(err, pcm16k, info) }
+  // iOS chỉ cho mở AudioContext khi đang chạm. Bài thi tự chạy (giám khảo đọc xong thì micro tự mở) nên mở khóa 1 lần ở lần chạm đầu rồi dùng lại.
+  var sharedAc = null;
+  window.__recUnlock = function () {
+    try {
+      var AC1 = window.AudioContext || window.webkitAudioContext; if (!AC1) return;
+      if (!sharedAc || sharedAc.state === "closed") sharedAc = new AC1();
+      if (sharedAc.resume) sharedAc.resume();
+    } catch (e) {}
+  };
   function recStart(o) {
     var stopped = false, stream = null, ac = null, proc = null, src = null, chunks = [], sr = 16000, t0 = Date.now();
     var rawPk = 0, floor = 0.004, nFloor = 0, voiced = false, voicedMs = 0, lastVoice = 0, firstVoice = 0, silentWarn = Date.now(), timer = null;
+    var cutIdx = 0, segVoiced = 0, segT = Date.now(), cuts = 0, hp = null, lp1 = null, lp2 = null;
     function finish(err) {
       if (stopped) return; stopped = true; clearTimeout(timer);
       try { if (proc) { proc.onaudioprocess = null; proc.disconnect(); } if (src) src.disconnect(); } catch (e) {}
       try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-      try { if (ac) ac.close(); } catch (e) {}
-      var len = 0; chunks.forEach(function (c) { len += c.length; });
-      var all = new Float32Array(len), off = 0; chunks.forEach(function (c) { all.set(c, off); off += c.length; });
-      // hạ mẫu về 16 kHz cho Whisper
-      var ratio = sr / 16000, outLen = Math.floor(all.length / ratio), pcm = new Float32Array(outLen);
-      for (var i = 0; i < outLen; i++) {
-        var a = Math.floor(i * ratio), b = Math.min(all.length, Math.floor((i + 1) * ratio)), s = 0;
-        for (var j = a; j < b; j++) s += all[j]; pcm[i] = b > a ? s / (b - a) : 0;
-      }
+      try { if (ac && ac !== sharedAc) ac.close(); } catch (e) {}
+      var pcm = decim(joinChunks(chunks), sr);
+      var tail = cuts ? decim(joinChunks(chunks.slice(cutIdx)), sr) : pcm;
       if (pcm.length > 1600) {
         if (myVoiceUrl) { try { URL.revokeObjectURL(myVoiceUrl); } catch (e) {} }
         myVoiceUrl = URL.createObjectURL(toWav(pcm, 16000));
       }
-      if (!voiced && !err && rawPk >= 0.015) { voiced = true; voicedMs = Math.max(voicedMs, 400); }   // tiếng nhỏ nhưng có thật: vẫn cho Whisper nghe
+      if (!voiced && !err && rawPk >= 0.015) { voiced = true; voicedMs = Math.max(voicedMs, 400); segVoiced = Math.max(segVoiced, 400); }   // tiếng nhỏ nhưng có thật
       if (dbg) dbg.sr = sr; else dbg = { sr: sr, dur: 0, peak: rawPk, gain: 1, raw: "…", wav: null };
-      o.onEnd(err || (voiced ? null : "no-speech"), pcm, { secs: voicedMs / 1000, waited: firstVoice ? (firstVoice - t0) / 1000 : 0, total: (Date.now() - t0) / 1000, voiced: voiced });
+      o.onEnd(err || (voiced ? null : "no-speech"), pcm, { secs: voicedMs / 1000, waited: firstVoice ? (firstVoice - t0) / 1000 : 0, total: (Date.now() - t0) / 1000, voiced: voiced, tail: tail, tailVoiced: segVoiced, cuts: cuts });
     }
     stopSpeaking();
     try { if (audioCtx && audioCtx.state === "running") audioCtx.suspend(); } catch (e) {}
     // iOS Safari: AudioContext phải tạo + resume ngay trong lúc chạm nút, nếu không sẽ im lặng ("micro không có tín hiệu")
-    try { var AC0 = window.AudioContext || window.webkitAudioContext; ac = new AC0(); if (ac.resume) ac.resume(); } catch (e) { ac = null; }
-    setTimeout(function () { if (stopped) return; navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (st) {
+    try { if (sharedAc && sharedAc.state !== "closed") ac = sharedAc; else { var AC0 = window.AudioContext || window.webkitAudioContext; ac = new AC0(); } if (ac.resume) ac.resume(); } catch (e) { ac = null; }
+    // tắt tự chỉnh âm lượng (AGC): nó kéo tiếng ồn xa lên to bằng giọng nói. Vẫn giữ khử ồn của trình duyệt.
+    setTimeout(function () { if (stopped) return; navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1 } }).then(function (st) {
       if (stopped || !ac) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = st;
       if (ac.state === "suspended" && ac.resume) ac.resume();
       sr = ac.sampleRate; src = ac.createMediaStreamSource(st);
+      hp = makeBq("hp", 100, 0.7071, sr);
+      if (sr > 16500) { lp1 = makeBq("lp", 7000, 0.5412, sr); lp2 = makeBq("lp", 7000, 1.3066, sr); }
       proc = ac.createScriptProcessor(4096, 1, 1);
       proc.onaudioprocess = function (e) {
         if (stopped) return;
         var d = e.inputBuffer.getChannelData(0), copy = new Float32Array(d.length), sum = 0;
-        for (var i = 0; i < d.length; i++) { copy[i] = d[i]; sum += d[i] * d[i]; if (d[i] > rawPk) rawPk = d[i]; else if (-d[i] > rawPk) rawPk = -d[i]; }
+        for (var i = 0; i < d.length; i++) {
+          var v = d[i];
+          if (v > rawPk) rawPk = v; else if (-v > rawPk) rawPk = -v;
+          v = hp(v); if (lp1) v = lp2(lp1(v));
+          copy[i] = v; sum += v * v;
+        }
         chunks.push(copy);
         var rms = Math.sqrt(sum / d.length), now = Date.now(), ms = d.length / sr * 1000;
-        if (now - t0 < 400) { floor = Math.max(0.002, (floor * nFloor + rms) / (++nFloor)); }
-        var th = Math.max(0.006, floor * 2.5);
+        if (now - t0 < 400 && rms < 0.03) { floor = Math.max(0.002, (floor * nFloor + rms) / (++nFloor)); }   // đo nền ồn; bỏ qua nếu đã nói ngay
+        var th = Math.max(0.006, Math.min(0.04, floor * 2.5));
         if (o.onLevel) o.onLevel(Math.min(1, rms / 0.15));
         if (rms > th) {
           if (!voiced && o.onVoice) o.onVoice();
-          voiced = true; voicedMs += ms; lastVoice = now; silentWarn = now; if (!firstVoice) firstVoice = now;
+          voiced = true; voicedMs += ms; segVoiced += ms; lastVoice = now; silentWarn = now; if (!firstVoice) firstVoice = now;
         } else if (o.onSilent && now - silentWarn > 7000) { silentWarn = now; o.onSilent(); }
+        // câu dài: cứ nói được ~9 giây thì cắt ở chỗ ngắt hơi và gửi chép ngay, lúc dừng chỉ còn đoạn cuối
+        if (o.stream && o.onChunk && ((segVoiced >= 9000 && now - lastVoice >= 350) || now - segT > 26000)) {
+          var seg = decim(joinChunks(chunks.slice(cutIdx)), sr), sv = segVoiced;
+          cutIdx = chunks.length; segVoiced = 0; segT = now; cuts++;
+          try { o.onChunk(seg, { voicedMs: sv }); } catch (e2) {}
+        }
         if (o.auto) {
           if (voiced && now - lastVoice > (o.tail || 1300) && voicedMs > 250) finish(null);
           else if (!voiced && now - t0 > 8000) finish("no-speech");
@@ -9879,10 +10015,50 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     document.addEventListener("visibilitychange", onHide);
     return { stop: function () { setTimeout(function () { finish(null); }, 300); }, abort: function () { o.onEnd = function () {}; finish("aborted"); } };
   }
+
+  /* ---- chép giọng: ưu tiên máy chủ (Whisper lớn, 1–2 giây), lỗi/offline thì quay về Whisper trong máy ---- */
+  var cloudDead = false;
+  function cloudOn() { return read("ielts_cloudasr", true) !== false && navigator.onLine !== false && !cloudDead; }
+  function prepCloud(pcm) {
+    var sr = 16000, i, pk = 0;
+    for (i = 0; i < pcm.length; i++) { var a = Math.abs(pcm[i]); if (a > pk) pk = a; }
+    if (pk < 0.004) return null;                                   // gần như im lặng: đừng gửi, khỏi để Whisper bịa
+    var th = Math.max(0.004, pk * 0.04), st = 0, en = pcm.length - 1;
+    while (st < pcm.length && Math.abs(pcm[st]) < th) st++;
+    while (en > st && Math.abs(pcm[en]) < th) en--;
+    var mg = Math.floor(sr * 0.25), a0 = Math.max(0, st - mg), a1 = Math.min(pcm.length, en + 1 + mg);
+    if (a1 - a0 < sr * 0.4) { a0 = 0; a1 = pcm.length; }
+    var g = pk < 0.5 ? Math.min(6, 0.7 / pk) : 1, out = new Float32Array(a1 - a0);
+    for (i = a0; i < a1; i++) out[i - a0] = Math.max(-1, Math.min(1, pcm[i] * g));
+    return out;
+  }
+  function cloudAsr(pcm) {
+    return new Promise(function (res, rej) {
+      if (!cloudOn()) { rej(new Error("off")); return; }
+      var pr = prepCloud(pcm); if (!pr) { res(""); return; }
+      var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
+      fetch("/api/transcribe", { method: "POST", headers: { "content-type": "audio/wav" }, body: toWav(pr, 16000, true), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }, function () { return { st: r.status, j: null }; }); })
+        .then(function (o) {
+          clearTimeout(to);
+          if (o.j && o.j.ok) { res(o.j.text || ""); return; }
+          if (o.st === 503 || o.st === 403 || o.st === 404 || o.st === 405) cloudDead = true;   // chưa cấu hình: khỏi thử lại trong phiên này
+          rej(new Error("cloud" + o.st));
+        })
+        .catch(function (e) { clearTimeout(to); rej(e); });
+    });
+  }
+  function asrRun(pcm) { return cloudAsr(pcm).catch(function () { return wspRun(pcm); }); }
+  // gộp câu bị lặp vòng ("I think it's a little bit strange" x30 -> 1 lần)
+  function collapseRepeats(t) {
+    t = String(t || "") + " ";
+    for (var n = 0, prev; n < 4; n++) { prev = t; t = t.replace(/((?:\S+\s+){1,12}?)\1{2,}/gi, "$1"); if (t === prev) break; }
+    return t.trim();
+  }
   function cleanAsr(t) {
     t = String(t || "").replace(/\[[^\]]*\]|\([^)]*\)/g, " ");
     if (/for watching|subscribe|subtitles by|amara\.org|^\W*(uh|um|hmm+|\.+)\W*$/i.test(t.trim())) return "";   // chữ rác Whisper hay bịa ra khi nghe tạp âm
-    return t
+    return collapseRepeats(t)
       .replace(/\b(\d{1,2})(:\d\d)?\s*([ap])\.?\s?m\b\.?/gi, "$1")     // "6am" -> "6" (chấm điểm coi 6 = six)
       .replace(/\s+/g, " ").trim();
   }
@@ -9898,7 +10074,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       if (finished) return;
       if (err) { micSilent = err === "no-speech"; micLastErr = err === "no-speech" ? "rec-silent" : ""; done(err); return; }
       if (typeof onInterim === "function") onInterim("Đang chấm…");
-      wspRun(pcm).then(function (t) {
+      asrRun(pcm).then(function (t) {
         t = cleanAsr(t);
         done(t ? null : "no-speech", t ? [t] : [], { conf: 0, secs: info.secs, waited: info.waited, fromInterim: false });
       }).catch(function () {
@@ -9908,20 +10084,40 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     } });
     return { stop: function () { rc.stop(); }, finish: function () { rc.stop(); }, abort: function () { finished = true; listening = false; rc.abort(); } };
   };
-  listenLong = function (onInterim, onSegment, onEnd, onSilent) {
+  listenLong = function (onInterim, onSegment, onEnd, onSilent, lopt) {
     if (!useRec()) return srListenLong(onInterim, onSegment, onEnd, onSilent);
-    var ended = false;
-    var rc = recStart({ auto: false, maxMs: 180000, onSilent: onSilent, onEnd: function (err, pcm, info) {
-      if (ended) return;
-      if (err && err !== "no-speech") { ended = true; onEnd(err); return; }
-      if (!info.voiced) { ended = true; micSilent = true; onEnd("no-speech"); return; }
-      if (onInterim) onInterim("Đang chấm…");
-      wspRun(pcm).then(function (t) {
-        t = cleanAsr(t); if (ended) return; ended = true;
-        if (t) onSegment(t, Date.now());
-        onEnd(t ? null : "no-speech");
-      }).catch(function () { if (!ended) { ended = true; onEnd("asr"); } });
-    } });
+    var ended = false, parts = [], texts = [], failed = false;
+    // mỗi đoạn ~9 giây được gửi chép ngay trong lúc nói; hiện chữ dần cho người dùng thấy máy đang nghe
+    function addPart(pcm, voicedMs) {
+      if (voicedMs < 400) return;
+      var idx = parts.length;
+      parts.push(cloudAsr(pcm).then(function (t) {
+        texts[idx] = cleanAsr(t);
+        if (onInterim && !ended) onInterim(texts.filter(Boolean).join(" "));
+      }).catch(function () { failed = true; }));
+    }
+    var rc = recStart({ auto: !!(lopt && lopt.tail), tail: lopt && lopt.tail, stream: true, maxMs: 180000, onSilent: onSilent,
+      onChunk: function (pcm, inf) { if (cloudOn()) addPart(pcm, inf.voicedMs); },
+      onEnd: function (err, pcm, info) {
+        if (ended) return;
+        if (err && err !== "no-speech") { ended = true; onEnd(err); return; }
+        if (!info.voiced || info.secs < 0.5) { ended = true; micSilent = true; onEnd("no-speech"); return; }
+        if (onInterim && !parts.length) onInterim("Đang chấm…");
+        function finishText(t) {
+          t = cleanAsr(t); if (ended) return; ended = true;
+          if (t) onSegment(t, Date.now());
+          onEnd(t ? null : "no-speech");
+        }
+        if (cloudOn() || parts.length) {
+          if (info.tailVoiced >= 400 || !parts.length) addPart(info.cuts ? info.tail : pcm, Math.max(info.tailVoiced, 400));
+          Promise.all(parts).then(function () {
+            if (failed) { wspRun(pcm).then(finishText).catch(function () { if (!ended) { ended = true; onEnd("asr"); } }); return; }
+            finishText(texts.filter(Boolean).join(" "));
+          });
+          return;
+        }
+        wspRun(pcm).then(finishText).catch(function () { if (!ended) { ended = true; onEnd("asr"); } });
+      } });
     return { stop: function () { rc.stop(); }, async: true };
   };
 
@@ -11419,7 +11615,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }
   } catch (e) {}
 
-  window.__ielts = { aiTutor: function (s) { aiTutor(s); }, stepRun: function (k) { stepRun(k); }, goalCheck: function () { goalCheck(); },
+  window.__ielts = { listenLong: listenLong, welcomeCard: typeof welcomeCard === 'function' ? welcomeCard : null, cleanAsr: typeof cleanAsr === 'function' ? cleanAsr : null, aiTutor: function (s) { aiTutor(s); }, stepRun: function (k) { stepRun(k); }, goalCheck: function () { goalCheck(); },
     attempt: attempt, listenOnce: listenOnce, startSpeakTest: startSpeakTest,
     coach: { lintText: lintText, colHome: colHome, shadowHome: shadowHome, ideaSheet: ideaSheet, todayPlan: typeof todayPlan === 'function' ? todayPlan : null, n: function () { return [LINT.length, COLS.length, SHADOW.length, IDEAS.length, LINT.filter(function (r) { return !r.re; }).length]; } },
     scoreSpeech: scoreSpeech, state: state, parseImport: parseImport, genMeaning: genMeaning,

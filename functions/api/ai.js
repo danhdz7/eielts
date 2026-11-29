@@ -27,8 +27,9 @@ const GEM = (m) => ({ id: "gemini:" + m, ok: (env) => !!env.GEMINI_API_KEY, run:
 const GROQ = { id: "groq", ok: (env) => !!env.GROQ_API_KEY, run: (env, a) => runGroq(env, a) };
 const CFAI = { id: "cf", ok: (env) => !!env.AI, run: (env, a) => runCf(env, a) };
 const CHAIN = {
-  grade: [GEM("gemini-3-flash-preview"), GROQ, GEM("gemini-3.1-flash-lite"), CFAI],
-  tutor: [GEM("gemini-3.1-flash-lite"), GROQ, GEM("gemini-3-flash-preview"), CFAI]
+  // Groq trước vì nhanh nhất (vài giây); Gemini làm dự phòng
+  grade: [GROQ, GEM("gemini-3-flash-preview"), GEM("gemini-3.1-flash-lite"), CFAI],
+  tutor: [GROQ, GEM("gemini-3.1-flash-lite"), GEM("gemini-3-flash-preview"), CFAI]
 };
 
 async function runGemini(env, m, a) {
@@ -61,7 +62,7 @@ async function runGroq(env, a) {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + env.GROQ_API_KEY },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(20000)
+    signal: AbortSignal.timeout(9000)
   });
   if (!r.ok) { const e = new Error("q"); e.status = r.status; throw e; }
   const d = await r.json();
