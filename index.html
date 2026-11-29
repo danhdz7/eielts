@@ -1488,6 +1488,87 @@
 .dsay{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(96,165,250,.15);color:inherit;font-size:16px;cursor:pointer}
 .dsay.playing{background:rgba(96,165,250,.45)}
 .vwtop .vipa{font-style:normal;opacity:.7;font-size:.82rem;margin-left:6px}
+
+  /* ===================== Nền ban ngày (nền sáng) ===================== */
+  .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+  html[data-theme="light"] .dayL{opacity:1;visibility:visible;transition:opacity .7s ease}
+  html[data-theme="dark"] .dayL *{animation-play-state:paused!important}
+  .sunglow{fill:#ffd88a;opacity:.45;filter:blur(30px)}
+  .suncore{fill:#ffe7a8;opacity:.95}
+  .ray{fill:#ffe2a0;opacity:.28}
+  .sunrays{transform-origin:330px 90px;animation:sunspin 80s linear infinite}
+  @keyframes sunspin{to{transform:rotate(360deg)}}
+  .sunL{animation:sunpulse 7s ease-in-out infinite}
+  @keyframes sunpulse{0%,100%{opacity:.9}50%{opacity:1}}
+  .clouds ellipse,.clouds circle{fill:#fff}
+  .cl{animation:cloudgo linear infinite}
+  @keyframes cloudgo{from{transform:translate3d(-140px,0,0)}to{transform:translate3d(540px,0,0)}}
+  .bk{fill:#a9c2ff;opacity:0;animation:bkup ease-in-out infinite}
+  .bk:nth-child(3n){fill:#ffc9a8}
+  .bk:nth-child(4n){fill:#c9b4ff}
+  @keyframes bkup{0%{opacity:0;transform:translate3d(0,30px,0)}25%{opacity:.55}75%{opacity:.4}100%{opacity:0;transform:translate3d(14px,-90px,0)}}
+  /* nền sáng: ẩn hành tinh lớn, sao thành đốm lấp lánh */
+  .drift,.drift2{transition:opacity .7s ease}
+  html[data-theme="light"] .drift{opacity:0!important}
+  html[data-theme="light"] .drift2{opacity:.35!important}
+  html[data-theme="light"] .star.tw,html[data-theme="light"] .star.tw2{fill:#9fb6ff}
+  /* tắt ảnh động nền */
+  html.nofx #bgfx *{animation-play-state:paused!important}
+  @media (prefers-reduced-motion:reduce){.cl,.bk,.sunrays,.sunL{animation:none}}
+
+  /* ===================== Chuyển sáng/tối mượt ===================== */
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:ease}
+  html.thx,html.thx body,html.thx .card,html.thx .panel,html.thx .tabbar,html.thx .topbar,html.thx button,html.thx input,html.thx select{
+    transition:background-color .55s ease,color .55s ease,border-color .55s ease,box-shadow .55s ease!important}
+
+  /* ===================== Màn chọn giao diện ===================== */
+  .thgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .thtile{border:2px solid transparent;border-radius:18px;padding:6px 6px 10px;background:rgba(255,255,255,.06);
+    color:inherit;font:inherit;cursor:pointer;transition:transform .2s ease,border-color .25s ease,background .25s ease;text-align:center}
+  .thtile:active{transform:scale(.96)}
+  .thtile.on{border-color:#4f8cff;background:rgba(79,140,255,.14)}
+  .thtile b{display:block;margin-top:8px;font-size:.95rem}
+  .thtile small{display:block;opacity:.7;font-size:.75rem;margin-top:2px}
+  .pv{position:relative;height:112px;border-radius:13px;overflow:hidden}
+  .pv i{position:absolute;display:block;border-radius:99px}
+  .pv.dk{background:linear-gradient(165deg,#0b1036,#2a1a5c 70%,#3b1f63)}
+  .pv.dk .s{width:3px;height:3px;background:#fff;animation:twk 2.6s ease-in-out infinite}
+  .pv.dk .p{width:34px;height:34px;right:8px;bottom:10px;background:radial-gradient(circle at 32% 28%,#8fb0ff,#2d3d99);animation:drift2 6s ease-in-out infinite alternate}
+  .pv.dk .m{width:30px;height:2px;top:20px;right:10px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(-32deg);animation:pvshoot 3.2s ease-in infinite;opacity:0}
+  @keyframes pvshoot{0%,70%{opacity:0;transform:translate(0,0) rotate(-32deg)}75%{opacity:1}100%{opacity:0;transform:translate(-50px,30px) rotate(-32deg)}}
+  .pv.lt{background:linear-gradient(170deg,#bcd4ff,#e9f0ff 60%,#fff3e4)}
+  .pv.lt .sun{width:30px;height:30px;right:12px;top:12px;background:#ffe39a;box-shadow:0 0 22px 8px rgba(255,214,120,.7);animation:sunpulse 3s ease-in-out infinite}
+  .pv.lt .c{width:46px;height:16px;background:#fff;left:-50px;animation:pvcloud linear infinite}
+  .pv.lt .c::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;left:8px;top:-10px}
+  .pv.lt .c::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;left:22px;top:-6px}
+  @keyframes pvcloud{to{transform:translateX(190px)}}
+  .pv.lt .b{width:8px;height:8px;background:#b9ccff;bottom:-10px;animation:pvbub 4s ease-in infinite}
+  @keyframes pvbub{0%{transform:translateY(0);opacity:0}30%{opacity:.8}100%{transform:translateY(-110px);opacity:0}}
+  .pv.sy{background:none}
+  .pv.sy .half{position:absolute;inset:0;border-radius:0}
+  .pv.sy .half.a{clip-path:polygon(0 0,100% 0,0 100%)}
+  .pv.sy .half.b{clip-path:polygon(100% 0,100% 100%,0 100%)}
+  .throw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+  .throw span{font-size:.95rem}
+  .throw small{display:block;opacity:.65;font-size:.8rem}
+  .sw{position:relative;width:50px;height:30px;border-radius:99px;background:rgba(127,140,180,.35);border:0;flex:none;cursor:pointer;transition:background .25s}
+  .sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s ease;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .sw.on{background:#4f8cff}
+  .sw.on::after{transform:translateX(20px)}
+  html[data-theme="light"] .thtile{background:rgba(255,255,255,.7)}
+  html[data-theme="light"] .thtile.on{background:rgba(79,140,255,.12)}
+  /* nền sáng: chữ trong thẻ hero (nền thẻ vẫn tối) luôn sáng màu */
+  html[data-theme="light"] .hh-txt h2,html[data-theme="light"] .hh-cap b,html[data-theme="light"] .tree .ttx b{color:#fff}
+  html[data-theme="light"] .hh-txt small{color:#b5c3ff}
+  html[data-theme="light"] .hh-txt p,html[data-theme="light"] .tree .ttx small{color:#d3dbfa}
+  html[data-theme="light"] .hh-cap small{color:#c6d1f7}
+  html[data-theme="light"] .card label{color:#4a5784}
+  /* nền sáng: lớp phủ nhẹ hơn để thấy trời, mây, nắng chuyển động */
+  html[data-theme="light"] #bgfx::after{
+    background:linear-gradient(180deg,rgba(233,240,255,0) 0%,rgba(233,240,255,.38) 40%,rgba(233,240,255,.55) 100%)}
+  html[data-theme="light"] .sk1{stop-color:#b9d2ff}
+  html[data-theme="light"] .sk2{stop-color:#dce8ff}
+  html[data-theme="light"] .sk3{stop-color:#f6f1ff}
 </style>
 </head>
 <body>
@@ -3685,6 +3766,7 @@
     var body = clear($("setBody"));
     $("setTitle").textContent = { tutor: "Giọng đọc", theme: "Giao diện", voice: "Giọng đọc", goal: "Mục tiêu" }[which] || "Tên hiển thị";
     if (which === "backup") { backupScreen(); return; }
+    if (which === "theme") { renderThemePanel(body); show("settings"); return; }
     if (which === "tutor" || which === "voice") {
       var vc = mk("div", "card vpanel");
       body.appendChild(vc);
@@ -5562,6 +5644,28 @@
     });
   }
 
+  /* ============ Lớp trời ban ngày (chỉ hiện ở nền sáng) ============ */
+  function dayLayer() {
+    function rnd(seed) { var t = Math.sin(seed * 9.13) * 24634.6345; return t - Math.floor(t); }
+    var rays = "", i;
+    for (i = 0; i < 12; i++) rays += '<path class="ray" d="M330 90 L' + (330 + Math.cos(i * Math.PI / 6 - .06) * 190).toFixed(1) + ' ' + (90 + Math.sin(i * Math.PI / 6 - .06) * 190).toFixed(1) + ' L' + (330 + Math.cos(i * Math.PI / 6 + .06) * 190).toFixed(1) + ' ' + (90 + Math.sin(i * Math.PI / 6 + .06) * 190).toFixed(1) + 'Z"/>';
+    function cloud(y, sc, dur, delay, op) {
+      return '<g class="cl" style="animation-duration:' + dur + 's;animation-delay:-' + delay + 's"><g transform="translate(0 ' + y + ') scale(' + sc + ')" opacity="' + op + '">' +
+        '<ellipse cx="0" cy="14" rx="62" ry="20"/><circle cx="-24" cy="4" r="22"/><circle cx="4" cy="-6" r="30"/><circle cx="32" cy="6" r="20"/></g></g>';
+    }
+    var bk = "";
+    for (i = 0; i < 16; i++) {
+      bk += '<circle class="bk" cx="' + (rnd(i + 1) * 400).toFixed(0) + '" cy="' + (180 + rnd(i + 40) * 700).toFixed(0) + '" r="' + (3 + rnd(i + 80) * 9).toFixed(1) +
+        '" style="animation-duration:' + (9 + rnd(i + 120) * 10).toFixed(1) + 's;animation-delay:-' + (rnd(i + 160) * 12).toFixed(1) + 's"/>';
+    }
+    return '<g class="dayL">' +
+      '<g class="px" data-k=".04"><g class="sunL"><circle class="sunglow" cx="330" cy="90" r="150"/><g class="sunrays">' + rays + '</g><circle class="suncore" cx="330" cy="90" r="38"/></g></g>' +
+      '<g class="px" data-k=".09"><g class="clouds">' +
+      cloud(150, 1.15, 60, 10, .95) + cloud(300, .8, 78, 45, .8) + cloud(560, 1.3, 92, 30, .7) + cloud(760, .9, 70, 55, .75) + '</g></g>' +
+      '<g class="bokeh">' + bk + '</g>' +
+      '</g>';
+  }
+
   /* ============ Nền vũ trụ ============ */
   function buildBackdrop() {
     var W = 400, H = 900, s = [], i, x, y, r, o;
@@ -5594,6 +5698,7 @@
       '<ellipse class="gx1" cx="200" cy="430" rx="310" ry="96" transform="rotate(-24 200 430)"/>' +
       '<ellipse class="gx2" cx="200" cy="430" rx="248" ry="54" transform="rotate(-24 200 430)"/>' +
       '</g></g>' +
+      dayLayer() +
       '<g class="px" data-k=".03">' + s.join("") + '</g>' +
       // hành tinh lớn có vành, góc dưới phải
       '<g class="px" data-k=".22"><g><g class="drift" opacity=".7">' +
@@ -9600,6 +9705,76 @@
   }
   window.__lookup = function (w) { openLookup(); lkGo(w); };
 
+  /* ============ Giao diện: chọn nền sáng / tối / theo máy ============ */
+  function fxOn() { return read("ielts_fx", true) !== false; }
+  function applyFx() { document.documentElement.classList.toggle("nofx", !fxOn()); }
+  applyFx();
+  function setThemeSmooth(m, after) {
+    var root = document.documentElement;
+    function go() { applyTheme(m); if (after) after(); }
+    if (document.startViewTransition && !reduced) {
+      try { document.startViewTransition(go); return; } catch (e) {}
+    }
+    root.classList.add("thx"); go();
+    setTimeout(function () { root.classList.remove("thx"); }, 650);
+  }
+  function themePreview(kind) {
+    var pv = mk("div", "pv " + kind), i, x;
+    if (kind === "dk") {
+      for (i = 0; i < 14; i++) {
+        x = mk("i", "s");
+        x.style.left = ((i * 37) % 96 + 2) + "%"; x.style.top = ((i * 53) % 84 + 4) + "%";
+        x.style.animationDelay = (-(i * .37) % 2.6).toFixed(2) + "s";
+        pv.appendChild(x);
+      }
+      pv.appendChild(mk("i", "p")); pv.appendChild(mk("i", "m"));
+    } else if (kind === "lt") {
+      pv.appendChild(mk("i", "sun"));
+      [[22, 7, 0], [58, 10, -5]].forEach(function (c) {
+        x = mk("i", "c"); x.style.top = c[0] + "px"; x.style.animationDuration = c[1] + "s"; x.style.animationDelay = c[2] + "s"; pv.appendChild(x);
+      });
+      for (i = 0; i < 5; i++) {
+        x = mk("i", "b"); x.style.left = (12 + i * 19) + "%"; x.style.animationDelay = (-i * .8) + "s"; pv.appendChild(x);
+      }
+    } else {
+      var a = themePreview("dk"), b = themePreview("lt");
+      a.className = "half a pv dk"; b.className = "half b pv lt";
+      pv.appendChild(b); pv.appendChild(a);
+    }
+    return pv;
+  }
+  function renderThemePanel(body) {
+    var card = mk("div", "card");
+    card.appendChild(el("label", "", "Chọn nền"));
+    var grid = mk("div", "thgrid");
+    var opts = [["dark", "dk", "Tối", "Vũ trụ đêm"], ["light", "lt", "Sáng", "Trời ban ngày"], ["system", "sy", "Theo máy", "Tự đổi"]];
+    var tiles = [];
+    opts.forEach(function (o) {
+      var t = mk("button", "thtile" + (themeMode() === o[0] ? " on" : "")); t.type = "button";
+      t.appendChild(themePreview(o[1]));
+      t.appendChild(el("b", "", o[2])); t.appendChild(el("small", "", o[3]));
+      t.addEventListener("click", function () {
+        if (themeMode() === o[0]) return;
+        tiles.forEach(function (x) { x.classList.toggle("on", x === t); });
+        setThemeSmooth(o[0]);
+        try { sfx.tap && sfx.tap(); } catch (e) {}
+      });
+      tiles.push(t); grid.appendChild(t);
+    });
+    card.appendChild(grid);
+    var row = mk("div", "throw");
+    var lab = mk("span"); lab.textContent = "Ảnh động trên nền";
+    lab.appendChild(el("small", "", "Tắt để tiết kiệm pin"));
+    var sw = mk("button", "sw" + (fxOn() ? " on" : "")); sw.type = "button";
+    sw.setAttribute("aria-label", "Bật tắt ảnh động trên nền");
+    sw.addEventListener("click", function () {
+      write("ielts_fx", !fxOn()); applyFx(); sw.classList.toggle("on", fxOn());
+    });
+    row.appendChild(lab); row.appendChild(sw);
+    card.appendChild(row);
+    body.appendChild(card);
+  }
+
   function renderQuestion() {
     var q = state.list[state.index];
     state.locked = false;
@@ -10259,7 +10434,7 @@
     scoreSpeech: scoreSpeech, state: state, parseImport: parseImport, genMeaning: genMeaning,
     analyseWriting: analyseWriting, pctToBand: pctToBand, scoreOpenSpeech: scoreOpenSpeech,
     buildUnits: buildUnits, lessonsFor: lessonsFor, enVoices: enVoices, voiceScore: voiceScore,
-    analyseSpeech: analyseSpeech, computeSkills: computeSkills, applyTheme: applyTheme, askDlg: askDlg,
+    analyseSpeech: analyseSpeech, computeSkills: computeSkills, applyTheme: applyTheme, askDlg: askDlg, openSettings: openSettings, backToMain: backToMain,
     exportProgress: exportProgress, importProgress: importProgress, startPlacement: startPlacement, gramSheet: gramSheet, startGramLesson: startGramLesson, startGramSkip: startGramSkip, notebookSheet: notebookSheet, deckSheet: deckSheet, treeStage: treeStage, chooseEntry: chooseEntry, startFullTest: startFullTest, weakWords: weakWords,
     speakTarget: function () { return sp && sp.target; }, PAIRS: PAIRS, startPairs: startPairs,
     selectTab: selectTab, startLesson: startLesson, openBand: openBand, startRead: startRead, startWrite: startWrite, STRESS_SETS: STRESS_SETS
