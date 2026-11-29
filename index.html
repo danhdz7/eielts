@@ -9009,6 +9009,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         var target = (x.examples[0] || {}).w; if (!target) return;
         if (ipaAud) { try { ipaAud.pause(); } catch (e) {} }
         res.textContent = "Đang nghe… đọc to từ “" + target + "”. Bấm lại để dừng.";
+        var tOn = 0;
         mic.textContent = "⏹ Dừng";
         micCtl = listenOnce(null, function (err, alts) {
           micCtl = null; mic.textContent = micLabel;
@@ -9862,7 +9863,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
           voiced = true; voicedMs += ms; lastVoice = now; silentWarn = now; if (!firstVoice) firstVoice = now;
         } else if (o.onSilent && now - silentWarn > 7000) { silentWarn = now; o.onSilent(); }
         if (o.auto) {
-          if (voiced && now - lastVoice > 1300 && voicedMs > 250) finish(null);
+          if (voiced && now - lastVoice > (o.tail || 1300) && voicedMs > 250) finish(null);
           else if (!voiced && now - t0 > 8000) finish("no-speech");
         }
       };
@@ -9892,7 +9893,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var finished = false;
     function done(err, alts, meta) { if (finished) return; finished = true; listening = false; lastRecEnd = Date.now(); cb(err, alts || [], meta || {}); }
     listening = true;
-    var rc = recStart({ auto: true, maxMs: 12000, onEnd: function (err, pcm, info) {
+    var rc = recStart({ auto: true, tail: 850, maxMs: 12000, onEnd: function (err, pcm, info) {
       if (finished) return;
       if (err) { micSilent = err === "no-speech"; micLastErr = err === "no-speech" ? "rec-silent" : ""; done(err); return; }
       if (typeof onInterim === "function") onInterim("Đang chấm…");
