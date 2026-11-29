@@ -8952,12 +8952,21 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       });
     });
   }
+  // Âm mẫu cho bảng phiên âm: file thu riêng, chất lượng cao, phát nguyên tốc độ (kéo chậm làm tiếng rè)
+  var ipaAud = null;
+  function speakIpa(w) {
+    w = String(w || "").toLowerCase();
+    if (window.__clipStop) window.__clipStop();
+    if (window.__aiStop) window.__aiStop();
+    try { if (!ipaAud) ipaAud = new Audio(); ipaAud.pause(); ipaAud.onerror = function () { ipaAud.onerror = null; speak(w, { force: true }); }; ipaAud.src = "ipa_aud/" + encodeURIComponent(w) + ".webm"; ipaAud.playbackRate = 1; var pr = ipaAud.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name !== "AbortError" && e.name !== "NotAllowedError") speak(w, { force: true }); }); }
+    catch (e) { speak(w, { force: true }); }
+  }
   function ipaDetail(x) {
     openSheet(function (box) {
       box.classList.add("ipasheet");
       var top = mk("div", "ipatop");
       var big = mk("button", "ipabig", x.ipa); big.type = "button"; big.setAttribute("data-noi18n", "1"); big.setAttribute("data-noi3", "1");
-      big.addEventListener("click", function () { speak((x.examples[0] || {}).w || "", { force: true, rate: .75 }); });
+      big.addEventListener("click", function () { speakIpa((x.examples[0] || {}).w || ""); });
       top.appendChild(big);
       var tt = mk("div");
       tt.appendChild(mk("div", "cap", (IPA_GROUPS.filter(function (g) { return g[0] === x.group; })[0] || [])[1] || ""));
@@ -8972,7 +8981,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         var t = mk("span", "tx");
         t.appendChild(mk("b", "", e.w)); t.appendChild(mk("i", "", e.ipa)); t.appendChild(mk("small", "", e.vi));
         r.appendChild(t);
-        r.addEventListener("click", function () { speak(e.w, { force: true, rate: .8 }); });
+        r.addEventListener("click", function () { speakIpa(e.w); });
         ex.appendChild(r);
       });
       box.appendChild(ex);
@@ -8986,7 +8995,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         var pr = mk("div", "ipapair");
         x.pair.forEach(function (w, i) {
           var b = mk("button", "btn-line", "🔊 " + w); b.type = "button"; b.setAttribute("data-noi18n", "1"); b.setAttribute("data-noi3", "1");
-          b.addEventListener("click", function () { speak(w, { force: true, rate: .75 }); });
+          b.addEventListener("click", function () { speakIpa(w); });
           pr.appendChild(b);
           if (!i) pr.appendChild(mk("span", "vs", "≠"));
         });
@@ -8994,10 +9003,15 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       }
       var mic = mk("button", "btn-primary", "🎤 Đọc thử: " + ((x.examples[0] || {}).w || "")); mic.type = "button"; mic.style.marginTop = "12px";
       var res = mk("div", "ipares");
+      var micCtl = null, micLabel = mic.textContent;
       mic.addEventListener("click", function () {
+        if (micCtl) { var c0 = micCtl; micCtl = null; mic.textContent = micLabel; res.textContent = "Đang chấm…"; try { (c0.finish || c0.stop)(); } catch (e) {} return; }   // bấm lần nữa để dừng nói
         var target = (x.examples[0] || {}).w; if (!target) return;
-        res.textContent = "Đang nghe… đọc to từ “" + target + "”";
-        listenOnce(null, function (err, alts) {
+        if (ipaAud) { try { ipaAud.pause(); } catch (e) {} }
+        res.textContent = "Đang nghe… đọc to từ “" + target + "”. Bấm lại để dừng.";
+        mic.textContent = "⏹ Dừng";
+        micCtl = listenOnce(null, function (err, alts) {
+          micCtl = null; mic.textContent = micLabel;
           if (err) { res.textContent = errMsg(err); return; }
           var best = null;
           (alts || []).forEach(function (a) { var r = scoreSpeech(target, a); if (!best || r.pct > best.pct) { best = r; best.said = a; } });
