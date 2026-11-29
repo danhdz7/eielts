@@ -1730,14 +1730,14 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         <button class="btn-line" id="ssoGuest" type="button">Dùng ngay, không cần tài khoản</button>
         <div id="authInstall" style="margin-top:10px"></div>
         <p class="dim polink" style="text-align:center;margin-top:10px;font-size:.85rem">Khi tiếp tục, bạn đồng ý với <a href="privacy.html" target="_blank" rel="noopener">Chính sách quyền riêng tư</a>.</p>
-        <p class="dim" style="text-align:center;margin-top:16px;line-height:1.5">Tài khoản và tiến độ được lưu trên chính máy này. Mật khẩu được mã hoá, không gửi đi đâu.</p>
+        <p class="dim" style="text-align:center;margin-top:16px;line-height:1.5">Tài khoản eIELTS đăng nhập được trên mọi thiết bị. Mật khẩu được mã hoá ngay trên máy bạn, chúng tôi không đọc được.</p>
       </div>
     </div>
 
     <div id="authStep2" style="display:none">
       <button class="xbtn" id="authBack" type="button" aria-label="Quay lại">‹</button>
       <h1 style="margin-top:14px">Tạo tài khoản eIELTS</h1>
-      <p class="muted">Dùng để đăng nhập lại và giữ tiến độ trên máy này.</p>
+      <p class="muted">Dùng để đăng nhập trên mọi thiết bị và giữ tiến độ học.</p>
       <label for="auName">Tên hiển thị</label>
       <input id="auName" type="text" autocomplete="name" placeholder="Ví dụ: Công Danh">
       <label for="auMail">Email</label>
@@ -1746,7 +1746,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       <input id="auPass" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự">
       <label for="auPass2">Nhập lại mật khẩu</label>
       <input id="auPass2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu">
-      <label class="agree"><input type="checkbox" id="auAgree"> Tôi hiểu tài khoản được lưu trên máy này (mật khẩu mã hoá). Đổi máy hoặc xoá dữ liệu trình duyệt thì cần sao lưu trước.</label>
+      <label class="agree"><input type="checkbox" id="auAgree"> Tôi đồng ý với Chính sách quyền riêng tư: tên, email và tiến độ học được lưu trên máy chủ eIELTS để đăng nhập trên nhiều thiết bị. Mật khẩu được mã hoá.</label>
       <div class="import-msg" id="auMsg" style="display:none"></div>
       <button class="btn-primary" id="auGo" type="button">Tạo tài khoản</button>
       <button class="lnk authlnk" id="toLogin" type="button">Đã có tài khoản? Đăng nhập</button>
@@ -1755,7 +1755,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     <div id="authStep4" style="display:none">
       <button class="xbtn" id="authBack2" type="button" aria-label="Quay lại">‹</button>
       <h1 style="margin-top:14px">Đăng nhập eIELTS</h1>
-      <p class="muted">Dùng email và mật khẩu bạn đã tạo trên máy này.</p>
+      <p class="muted">Dùng email và mật khẩu bạn đã tạo.</p>
       <label for="liMail">Email</label>
       <input id="liMail" type="email" autocomplete="email" placeholder="ban@email.com">
       <label for="liPass">Mật khẩu</label>
@@ -3612,7 +3612,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function bindAuth() {
     $("ssoGoogle").addEventListener("click", googleLogin);
     $("ssoFb").addEventListener("click", fbLogin);
-    $("ssoMail").addEventListener("click", function () { sfx.tap(); authShow(accList().length ? 4 : 2); });
+    if (!FB_APP_ID) $("ssoFb").style.display = "none";            // chưa có App ID của Meta thì ẩn nút, khỏi báo "đang thiết lập"
+    $("ssoMail").addEventListener("click", function () { sfx.tap(); authShow(4); });
     $("ssoNew").addEventListener("click", function () { sfx.tap(); authShow(2); });
     $("toLogin").addEventListener("click", function () { sfx.tap(); authShow(4); });
     $("toRegister").addEventListener("click", function () { sfx.tap(); authShow(2); });
@@ -3620,7 +3621,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     $("liGo").addEventListener("click", doLogin);
     $("liPass").addEventListener("keydown", function (e) { if (e.key === "Enter") doLogin(); });
     $("liForgot").addEventListener("click", function () {
-      askDlg({ title: "Quên mật khẩu", text: "eIELTS không có máy chủ nên không gửi email đặt lại mật khẩu được. Bạn có thể tạo tài khoản mới, tiến độ học trên máy này vẫn còn nguyên.", ok: "Tạo tài khoản mới", cancel: "Đóng", onOk: function () { authShow(2); } });
+      askDlg({ title: "Quên mật khẩu", text: "Hiện eIELTS chưa gửi được email đặt lại mật khẩu. Bạn có thể đăng nhập bằng Google, hoặc tạo tài khoản mới bằng một email khác.", ok: "Tạo tài khoản mới", cancel: "Đóng", onOk: function () { authShow(2); } });
     });
     $("ssoGuest").addEventListener("click", function () {
       sfx.tap(); finishAuth({ name: "Bạn", email: "", provider: "guest", joined: today() });
@@ -3774,9 +3775,13 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     set.appendChild(setRow("👋 Xem lại phần giới thiệu", "", function () { showIntro(true); }));
     var out = setRow("🚪 Đăng xuất", "", function () {
       askDlg({
-        title: "Đăng xuất?", text: "Tiến độ học vẫn được giữ trên máy này.",
+        title: "Đăng xuất?", text: srvTok() ? "Tiến độ đã lưu trong tài khoản, đăng nhập lại ở đâu cũng có." : "Tiến độ học vẫn được giữ trên máy này.",
         ok: "Ở lại", cancel: "Đăng xuất",
-        onCancel: function () { setProfile(null); authShow(1); }
+        onCancel: function () {
+          var go = function () { setProfile(null); authShow(1); };
+          if (srvTok()) { showLoading("Đang lưu tiến độ…", function () {}); srvLogout().then(function () { try { $("loadWrap").classList.remove("on"); } catch (e) {} go(); }); }
+          else go();
+        }
       });
     });
     out.style.borderBottom = "0";
@@ -3801,15 +3806,17 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var wipe = mk("button", "btn-line", "Xoá tài khoản và toàn bộ dữ liệu"); wipe.type = "button"; wipe.style.marginTop = "8px";
     wipe.addEventListener("click", function () {
       askDlg({
-        title: "Xoá tài khoản và mọi dữ liệu?", text: "Hồ sơ, tài khoản eIELTS trên máy này, ảnh đại diện và toàn bộ tiến độ sẽ bị xoá vĩnh viễn.",
+        title: "Xoá tài khoản và mọi dữ liệu?", text: "Hồ sơ, tài khoản eIELTS (cả trên máy chủ), ảnh đại diện và toàn bộ tiến độ sẽ bị xoá vĩnh viễn.",
         ok: "Giữ lại", cancel: "Xoá vĩnh viễn",
         onCancel: function () {
-          try {
-            Object.keys(localStorage).filter(function (k) { return k.indexOf("ielts_") === 0; })
-              .forEach(function (k) { localStorage.removeItem(k); });
-          } catch (e) {}
-          try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
-          location.reload();
+          srvDelete().then(function () {
+            try {
+              Object.keys(localStorage).filter(function (k) { return k.indexOf("ielts_") === 0; })
+                .forEach(function (k) { localStorage.removeItem(k); });
+            } catch (e) {}
+            try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
+            location.reload();
+          });
         }
       });
     });
@@ -7877,6 +7884,126 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function validEmail(m) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m); }
 
+  /* ---------- Máy chủ tài khoản (Cloudflare D1): đăng nhập mọi thiết bị + đồng bộ tiến độ ---------- */
+  function srvTok() { return read("ielts_tok", null); }
+  function srvSetTok(t) { if (t) write("ielts_tok", t); else try { localStorage.removeItem("ielts_tok"); } catch (e) {} }
+  // trả { off:true } khi chưa có máy chủ / mất mạng, để app quay về tài khoản lưu trên máy
+  function srvCall(body, tok) {
+    return new Promise(function (res) {
+      if (navigator.onLine === false) { res({ off: true }); return; }
+      var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+      var h = { "content-type": "application/json" }; if (tok) h.authorization = "Bearer " + tok;
+      fetch("/api/auth", { method: "POST", headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }, function () { return { st: r.status, j: null }; }); })
+        .then(function (o) { clearTimeout(to); res(!o.j || o.j.error === "not_configured" || o.st >= 500 ? { off: true } : o); })
+        .catch(function () { clearTimeout(to); res({ off: true }); });
+    });
+  }
+  // băm mật khẩu ngay trên máy (PBKDF2, salt theo email); máy chủ chỉ nhận bản băm, không bao giờ thấy mật khẩu
+  function srvHash(pass, email) {
+    return hashPass(pass, b64(new TextEncoder().encode("eielts|" + email))).then(function (h) { return h.hash; });
+  }
+  var SYNC_KEYS = ["ielts_steps", "ielts_lookup", "ielts_mydeck", "ielts_gskip", "ielts_stats", "ielts_srs", "ielts_best", "ielts_lessons", "ielts_bands",
+    "ielts_wrong", "ielts_saved", "ielts_notes", "ielts_spoken", "ielts_streakmax", "ielts_pron", "ielts_flu", "ielts_tipsread", "ielts_extra", "ielts_tutor", "ielts_weak", "ielts_level"];
+  var syncT = null, syncLast = "", syncBusy = false, syncAsked = false, syncRan = false;
+  function syncPack() {
+    var d = {}; SYNC_KEYS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v != null) d[k] = v; } catch (e) {} });
+    return JSON.stringify({ app: "eIELTS", v: 1, data: d });
+  }
+  function syncXp() { try { return Math.max(0, Math.round((getStats() || {}).xp || 0)); } catch (e) { return 0; } }
+  function syncApply(txt) {
+    var o; try { o = JSON.parse(txt); } catch (e) { return false; }
+    if (!o || !o.data) return false;
+    Object.keys(o.data).forEach(function (k) { if (SYNC_KEYS.indexOf(k) >= 0) { try { localStorage.setItem(k, o.data[k]); } catch (e) {} } });
+    try { refreshTop(); } catch (e) {} try { renderProfile(); } catch (e) {}
+    return true;
+  }
+  function syncPush(force) {
+    var tok = srvTok(); if (!tok || syncBusy) return Promise.resolve(false);
+    var pack = syncPack(); if (!force && pack === syncLast) return Promise.resolve(true);
+    syncBusy = true;
+    return srvCall({ action: "put", data: pack, xp: syncXp(), force: !!force }, tok).then(function (o) {
+      syncBusy = false;
+      if (o.off) return false;
+      if (o.j && o.j.ok) { syncLast = pack; return true; }
+      if (o.st === 401) { srvSetTok(null); return false; }
+      if (o.st === 409) { syncConflict(); return false; }
+      return false;
+    });
+  }
+  function syncConflict() {
+    if (syncAsked) return; syncAsked = true;
+    var tok = srvTok(); if (!tok) return;
+    srvCall({ action: "get" }, tok).then(function (o) {
+      if (!o.j || !o.j.ok || !o.j.data) return;
+      askDlg({
+        title: "Tiến độ khác nhau", text: "Tài khoản đang lưu " + (o.j.xp || 0) + " EXP, máy này có " + syncXp() + " EXP. Bạn muốn dùng bản nào?",
+        ok: "Dùng bản trên tài khoản", cancel: "Giữ bản trên máy này",
+        onOk: function () { if (syncApply(o.j.data)) { syncLast = syncPack(); toast("Đã tải tiến độ từ tài khoản."); } },
+        onCancel: function () { syncPush(true); }
+      });
+    });
+  }
+  function syncStart() {
+    var tok = srvTok(); if (!tok) return;
+    syncRan = true; syncAsked = false;
+    srvCall({ action: "get" }, tok).then(function (o) {
+      if (o.off) return;
+      if (o.st === 401) { srvSetTok(null); return; }                     // phiên hết hạn: đăng nhập lại là được
+      if (!o.j || !o.j.ok) return;
+      var srvXp = o.j.xp || 0, locXp = syncXp();
+      function run() { if (!syncT) { syncT = setInterval(function () { syncPush(false); }, 45000); document.addEventListener("visibilitychange", function () { if (document.hidden) syncPush(false); }); } }
+      if (!o.j.data || srvXp <= locXp) { syncPush(false).then(run); return; }
+      if (locXp === 0) { if (syncApply(o.j.data)) { syncLast = syncPack(); toast("Đã tải tiến độ từ tài khoản của bạn."); } run(); return; }
+      syncAsked = true;
+      askDlg({
+        title: "Tiến độ khác nhau", text: "Tài khoản đang lưu " + srvXp + " EXP, máy này có " + locXp + " EXP. Bạn muốn dùng bản nào?",
+        ok: "Dùng bản trên tài khoản", cancel: "Giữ bản trên máy này",
+        onOk: function () { if (syncApply(o.j.data)) { syncLast = syncPack(); toast("Đã tải tiến độ từ tài khoản."); } run(); },
+        onCancel: function () { syncPush(true).then(run); }
+      });
+    });
+  }
+  // đăng xuất: lưu lần cuối lên máy chủ, rồi xoá tiến độ khỏi máy này (không để lộ cho người dùng kế tiếp)
+  function srvLogout() {
+    var tok = srvTok(); if (!tok) return Promise.resolve();
+    if (syncT) { clearInterval(syncT); syncT = null; }
+    return syncPush(false).then(function (saved) {
+      return srvCall({ action: "logout" }, tok).then(function () {
+        srvSetTok(null);
+        if (saved) SYNC_KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      });
+    });
+  }
+  function srvDelete() {
+    var tok = srvTok(); if (!tok) return Promise.resolve();
+    return srvCall({ action: "delete" }, tok).then(function () { srvSetTok(null); });
+  }
+  setTimeout(function () { if (srvTok() && !syncRan) syncStart(); }, 5000);
+
+  function afterAuth(info, prof) {
+    welcomeCard({ provider: "eielts", name: prof.name, email: prof.email }, function () {
+      if (prof.goalBand) enterApp(); else finishAuth(prof);
+      syncStart();
+    });
+  }
+  function serverOk(j, h) {
+    srvSetTok(j.token);
+    var prof = getProfile() || {};
+    prof.name = j.user.name; prof.email = j.user.email; prof.provider = "eielts"; prof.server = true; prof.joined = prof.joined || today();
+    setProfile(prof); sfx.ok();
+    return prof;
+  }
+
+  function localRegister(n, m, p) {
+    if (!(window.crypto && crypto.subtle)) { $("auGo").disabled = false; return authMsg("auMsg", "Trình duyệt này không hỗ trợ mã hoá mật khẩu. Hãy mở bằng Chrome mới."); }
+    hashPass(p).then(function (h) {
+      var a = accList(); a.push({ email: m, name: n, salt: h.salt, hash: h.hash, created: today() }); accSave(a);
+      $("auGo").disabled = false; $("auPass").value = $("auPass2").value = "";
+      sfx.ok(); toast("Máy chủ đang bận nên tài khoản tạm lưu trên máy này.");
+      finishAuth({ name: n, email: m, provider: "eielts", joined: today() });
+    }).catch(function () { $("auGo").disabled = false; authMsg("auMsg", "Có lỗi khi tạo tài khoản, thử lại nhé."); });
+  }
   function doRegister() {
     var n = $("auName").value.trim(), m = $("auMail").value.trim().toLowerCase(),
       p = $("auPass").value, p2 = $("auPass2").value;
@@ -7884,21 +8011,21 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     if (!validEmail(m)) return authMsg("auMsg", "Email chưa đúng dạng.");
     if (p.length < 6) return authMsg("auMsg", "Mật khẩu cần ít nhất 6 ký tự.");
     if (p !== p2) return authMsg("auMsg", "Hai lần nhập mật khẩu chưa khớp.");
-    if (!$("auAgree").checked) return authMsg("auMsg", "Bạn cần đồng ý với cách lưu dữ liệu ở dưới.");
-    if (accList().some(function (a) { return a.email === m; })) return authMsg("auMsg", "Email này đã có tài khoản trên máy. Hãy đăng nhập.");
+    if (!$("auAgree").checked) return authMsg("auMsg", "Bạn cần đồng ý với chính sách quyền riêng tư ở dưới.");
     if (!(window.crypto && crypto.subtle)) return authMsg("auMsg", "Trình duyệt này không hỗ trợ mã hoá mật khẩu. Hãy mở bằng Chrome mới.");
+    authMsg("auMsg", "");
     $("auGo").disabled = true;
-    hashPass(p).then(function (h) {
-      var a = accList(); a.push({ email: m, name: n, salt: h.salt, hash: h.hash, created: today() }); accSave(a);
-      $("auGo").disabled = false; $("auPass").value = $("auPass2").value = "";
-      sfx.ok(); finishAuth({ name: n, email: m, provider: "eielts", joined: today() });
+    srvHash(p, m).then(function (h) { return srvCall({ action: "register", email: m, name: n, h: h }); }).then(function (o) {
+      if (o.off) { localRegister(n, m, p); return; }
+      $("auGo").disabled = false;
+      if (o.st === 409) { sfx.bad(); return authMsg("auMsg", "Email này đã có tài khoản. Hãy đăng nhập."); }
+      if (o.j && o.j.ok) { $("auPass").value = $("auPass2").value = ""; var prof = serverOk(o.j); finishAuth(prof); syncStart(); return; }
+      authMsg("auMsg", o.j && o.j.error === "bad_email" ? "Email chưa đúng dạng." : "Có lỗi khi tạo tài khoản, thử lại nhé.");
     }).catch(function () { $("auGo").disabled = false; authMsg("auMsg", "Có lỗi khi tạo tài khoản, thử lại nhé."); });
   }
-  function doLogin() {
-    var m = $("liMail").value.trim().toLowerCase(), p = $("liPass").value;
+  function localLogin(m, p) {
     var acc = accList().filter(function (a) { return a.email === m; })[0];
-    if (!acc) return authMsg("liMsg", "Chưa có tài khoản với email này trên máy. Hãy tạo tài khoản mới.");
-    if (!(window.crypto && crypto.subtle)) return authMsg("liMsg", "Trình duyệt này không hỗ trợ đăng nhập an toàn.");
+    if (!acc) return authMsg("liMsg", "Chưa có tài khoản với email này. Hãy tạo tài khoản mới (cần có mạng).");
     $("liGo").disabled = true;
     hashPass(p, acc.salt).then(function (h) {
       $("liGo").disabled = false;
@@ -7909,6 +8036,35 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       setProfile(prof);
       welcomeCard({ provider: "eielts", name: prof.name, email: prof.email }, function () { if (prof.goalBand) enterApp(); else finishAuth(prof); });
     });
+  }
+  function doLogin() {
+    var m = $("liMail").value.trim().toLowerCase(), p = $("liPass").value;
+    if (!validEmail(m)) return authMsg("liMsg", "Email chưa đúng dạng.");
+    if (!p) return authMsg("liMsg", "Nhập mật khẩu giúp mình nhé.");
+    if (!(window.crypto && crypto.subtle)) return authMsg("liMsg", "Trình duyệt này không hỗ trợ đăng nhập an toàn.");
+    authMsg("liMsg", "");
+    $("liGo").disabled = true;
+    srvHash(p, m).then(function (h) { return srvCall({ action: "login", email: m, h: h }).then(function (o) { return { o: o, h: h }; }); }).then(function (x) {
+      var o = x.o;
+      if (o.off) { $("liGo").disabled = false; localLogin(m, p); return; }
+      if (o.j && o.j.ok) { $("liGo").disabled = false; $("liPass").value = ""; afterAuth(null, serverOk(o.j)); return; }
+      if (o.st === 401) { $("liGo").disabled = false; sfx.bad(); return authMsg("liMsg", "Mật khẩu chưa đúng."); }
+      if (o.st === 429) { $("liGo").disabled = false; return authMsg("liMsg", "Bạn nhập sai nhiều lần. Đợi khoảng 15 phút rồi thử lại."); }
+      if (o.st === 404) {
+        // tài khoản cũ chỉ có trên máy này: kiểm tra mật khẩu trên máy rồi chuyển lên máy chủ
+        var acc = accList().filter(function (a) { return a.email === m; })[0];
+        if (!acc) { $("liGo").disabled = false; return authMsg("liMsg", "Chưa có tài khoản với email này. Hãy tạo tài khoản mới."); }
+        return hashPass(p, acc.salt).then(function (h2) {
+          if (h2.hash !== acc.hash) { $("liGo").disabled = false; sfx.bad(); return authMsg("liMsg", "Mật khẩu chưa đúng."); }
+          return srvCall({ action: "register", email: m, name: acc.name, h: x.h }).then(function (r) {
+            $("liGo").disabled = false;
+            if (r.j && r.j.ok) { $("liPass").value = ""; afterAuth(null, serverOk(r.j)); }
+            else localLogin(m, p);
+          });
+        });
+      }
+      $("liGo").disabled = false; authMsg("liMsg", "Có lỗi khi đăng nhập, thử lại nhé.");
+    }).catch(function () { $("liGo").disabled = false; authMsg("liMsg", "Có lỗi khi đăng nhập, thử lại nhé."); });
   }
 
   /* ---------- Google ---------- */
