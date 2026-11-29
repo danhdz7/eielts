@@ -115,6 +115,13 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: true, top: rows.map((r) => ({ n: String(r.name).trim(), xp: r.xp, av: r.av || "" })), me: { rank: rank, xp: me.xp, n: String(me.name).trim(), av: (await db.prepare("SELECT av FROM users WHERE id = ?").bind(me.id).first() || {}).av || "" } });
     }
 
+    if (act === "rename") {
+      const name = String(b.name || "").trim().slice(0, 40);
+      if (name.length < 2) return json({ error: "bad_name" }, 400);
+      await db.prepare("UPDATE users SET name = ? WHERE id = ?").bind(name, me.id).run();
+      return json({ ok: true });
+    }
+
     if (act === "logout") {
       const tok = request.headers.get("authorization").slice(7);
       await db.prepare("DELETE FROM sessions WHERE tok = ?").bind(await sha256(tok)).run();
