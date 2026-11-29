@@ -720,7 +720,7 @@
   .avview{position:fixed;inset:0;z-index:9999;background:rgba(5,7,20,.92);display:grid;place-items:center;padding:24px;animation:avfade .18s ease}
   .avview img{width:min(82vw,440px);max-height:78vh;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.25),0 10px 40px rgba(0,0,0,.6)}
   .avview img.ic{object-fit:contain;background:#1b2046;padding:40px;box-sizing:border-box}
-  .avview .avx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.2rem;cursor:pointer}
+  .avview .avx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;line-height:0}
   @keyframes avfade{from{opacity:0}to{opacity:1}}
 
   /* ===================== Nền vũ trụ ===================== */
@@ -6390,10 +6390,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     fr.onload = function () {
       var im = new Image();
       im.onload = function () {
-        var S = 192, c = document.createElement("canvas"); c.width = c.height = S;
         var m = Math.min(im.width, im.height), sx = (im.width - m) / 2, sy = (im.height - m) / 2;
-        c.getContext("2d").drawImage(im, sx, sy, m, m, 0, 0, S, S);
-        write("ielts_avatar", { t: "photo", src: c.toDataURL("image/jpeg", 0.86), at: Date.now() });
+        function sq(S, q) { var c = document.createElement("canvas"); c.width = c.height = S; var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, sx, sy, m, m, 0, 0, S, S); return c.toDataURL("image/jpeg", q); }
+        write("ielts_avatar", { t: "photo", src: sq(Math.min(512, m), 0.86), thumb: sq(Math.min(96, m), 0.8), at: Date.now() });
         paintAllAvatars(); closeSheet(); toast("Đã đổi ảnh đại diện.");
       };
       im.onerror = function () { toast("Không đọc được ảnh này."); };
@@ -6406,7 +6405,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var ov = mk("div", "avview"); ov.setAttribute("role", "dialog");
     var im = document.createElement("img"); im.src = a.src; im.alt = "Ảnh đại diện"; im.className = a.t === "photo" ? "ph" : "ic";
     ov.appendChild(im);
-    var x = mk("button", "avx", "✕"); x.type = "button"; x.setAttribute("aria-label", "Đóng"); x.setAttribute("data-noi3", "1"); ov.appendChild(x);
+    var x = mk("button", "avx"); x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.type = "button"; x.setAttribute("aria-label", "Đóng"); x.setAttribute("data-noi3", "1"); ov.appendChild(x);
     function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); document.removeEventListener("keydown", onKey); }
     function onKey(e) { if (e.key === "Escape") close(); }
     ov.addEventListener("click", close); document.addEventListener("keydown", onKey);
@@ -11415,7 +11414,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         return w;
       }
       var la = null; try { la = getAvatar(); } catch (e) {}
-      var localSrc = la && la.t !== "none" && la.src ? la.src : "";
+      var localSrc = la && la.t !== "none" && (la.thumb || la.src) ? (la.thumb || la.src) : "";
       var myFull = ""; try { myFull = (read("ielts_profile", {}) || {}).name || ""; } catch (e) {}
       var meName = d.me.n, medal = ["i-trophy.webp", "i-medal.webp", "i-crown.webp"];
       d.top.forEach(function (r, i) {

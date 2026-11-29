@@ -144,7 +144,7 @@ export async function onRequestPost({ request, env }) {
       let av = "";
       try {
         const a = JSON.parse(JSON.parse(data).data.ielts_avatar);
-        if (a && a.src && a.t !== "none" && String(a.src).length <= 14000 && /^(i-[a-z0-9_-]+\.webp|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(a.src)) av = a.src;
+        const pick = a && a.t !== "none" ? (String(a.src || "").length <= 14000 ? a.src : a.thumb) : ""; if (pick && String(pick).length <= 14000 && /^(i-[a-z0-9_-]+\.webp|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(pick)) av = pick;
       } catch (e) {}
       await db.prepare("UPDATE users SET data = ?, xp = ?, rev = ?, data_at = ?, av = ? WHERE id = ?").bind(data, xp, rev, Date.now(), av, me.id).run();
       return json({ ok: true, rev });
