@@ -27,11 +27,15 @@ async function callGemini(env, body) {
   const list = [env.GEMINI_MODEL, ...MODELS].filter(Boolean);
   let last = null;
   for (const m of list) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify(body)
-    });
+    let r;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(12000)
+      });
+    } catch (err) { last = { status: 504, model: m, err: String(err && err.name) }; continue; }
     if (r.ok) {
       const d = await r.json();
       const t = d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
@@ -39,10 +43,10 @@ async function callGemini(env, body) {
       last = { status: 502 };
       continue;
     }
-    last = { status: r.status };
+    last = { status: r.status, model: m, msg: (await r.text().catch(() => "")).slice(0, 160) };
     if (r.status !== 404 && r.status !== 429 && r.status < 500) break; // lỗi khóa hoặc yêu cầu, không thử tiếp
   }
-  const e = new Error("gemini"); e.status = last && last.status || 502; throw e;
+  const e = new Error("gemini"); e.status = last && last.status || 502; e.detail = last; throw e;
 }
 
 async function quota(env, request, kind) {
@@ -86,7 +90,7 @@ export async function onRequestPost({ request, env }) {
     });
     return json({ ok: true, reply: r.text });
   } catch (e) {
-    return json({ error: "upstream", status: e.status || 502 }, 502);
+    return json({ error: "upstream", status: e.status || 502, detail: e.detail || null }, 502);
   }
 }
 
