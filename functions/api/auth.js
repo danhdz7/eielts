@@ -35,6 +35,7 @@ async function ensure(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS sessions (tok TEXT PRIMARY KEY, uid TEXT NOT NULL, exp INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS attempts (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)")
   ]);
+  try { await db.prepare("ALTER TABLE users ADD COLUMN av TEXT").run(); } catch (e) {}
   ready = true;
 }
 
@@ -108,10 +109,10 @@ export async function onRequestPost({ request, env }) {
     if (act === "me") return json({ ok: true, user: { name: me.name, email: me.email }, xp: me.xp, rev: me.rev });
 
     if (act === "top") {
-      const rows = (await db.prepare("SELECT name, xp FROM users WHERE xp > 0 ORDER BY xp DESC, created ASC LIMIT 30").all()).results || [];
+      const rows = (await db.prepare("SELECT name, xp, av FROM users WHERE xp > 0 ORDER BY xp DESC, created ASC LIMIT 30").all()).results || [];
       const rank = (await db.prepare("SELECT COUNT(*) AS c FROM users WHERE xp > ?").bind(me.xp).first()).c + 1;
       const short = (n) => { const w = String(n).trim().split(/\s+/); return w.length > 1 ? w[w.length - 1] + " " + w[0][0] + "." : w[0]; };
-      return json({ ok: true, top: rows.map((r) => ({ n: short(r.name), xp: r.xp })), me: { rank: rank, xp: me.xp, n: short(me.name) } });
+      return json({ ok: true, top: rows.map((r) => ({ n: short(r.name), xp: r.xp, av: r.av || "" })), me: { rank: rank, xp: me.xp, n: short(me.name), av: (await db.prepare("SELECT av FROM users WHERE id = ?").bind(me.id).first() || {}).av || "" } });
     }
 
     if (act === "logout") {
@@ -140,7 +141,12 @@ export async function onRequestPost({ request, env }) {
       // không cho bản có ít EXP hơn đè lên bản đang lưu, trừ khi người dùng chủ động (force)
       if (!b.force && xp < me.xp) return json({ error: "stale", xp: me.xp, rev: me.rev }, 409);
       const rev = me.rev + 1;
-      await db.prepare("UPDATE users SET data = ?, xp = ?, rev = ?, data_at = ? WHERE id = ?").bind(data, xp, rev, Date.now(), me.id).run();
+      let av = "";
+      try {
+        const a = JSON.parse(JSON.parse(data).data.ielts_avatar);
+        if (a && a.src && a.t !== "none" && String(a.src).length <= 14000 && /^(i-[a-z0-9_-]+\.webp|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)$/.test(a.src)) av = a.src;
+      } catch (e) {}
+      await db.prepare("UPDATE users SET data = ?, xp = ?, rev = ?, data_at = ?, av = ? WHERE id = ?").bind(data, xp, rev, Date.now(), av, me.id).run();
       return json({ ok: true, rev });
     }
 

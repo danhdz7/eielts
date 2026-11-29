@@ -1541,6 +1541,8 @@ html[data-theme="light"] .avatar2.pic{background:#e9efff;border-color:rgba(20,30
 .instab.on{background:linear-gradient(135deg,#6f8bff,#8f74ff);color:#fff;font-weight:700}
 .wd .ring svg{transform:none!important;width:18px;height:18px}
 
+.rkav{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;background:#e8eefc;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#3b5bdb}.rkav img{width:100%;height:100%;object-fit:cover}
+
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
   html[data-theme="light"] .dayL{opacity:1;visibility:visible;transition:opacity .7s ease}
@@ -9711,7 +9713,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     clear(host);
     host.appendChild(mk("div", "cap", "Giọng đang dùng"));
     var cur = vPrefs.ai || "af_heart", ci = aiVoiceInfo(cur) || AI_VOICES[0];
-    host.appendChild(el("div", "vnow", "<b>" + ci[1] + " · " + ci[2] + "</b><small>Chạm một giọng để chọn và nghe thử. Người đối thoại tự dùng giọng khác giới.</small>"));
+    host.appendChild(el("div", "vnow", "<b>" + ci[1] + " · " + ci[2] + "</b><small>19 giọng Anh-Mỹ/Anh-Anh, người lớn (10 nữ, 9 nam). Lần đầu nghe giọng mới cần tải mô hình giọng, chờ vài giây.</small>"));
     var grid = mk("div", "vgrid");
     AI_VOICES.forEach(function (v) {
       var f = BOT_FACE[v[0]] || "heart";
@@ -10127,6 +10129,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       clipIdxP.then(function () { if (token !== speakToken) return; if (!(clipLoc && window.__clipSpeak(text, o, end, token))) window.__aiSpeakWait(text, o, end, token); });
       return true;
     }
+    if (!o.aiVoice && vPrefs.ai && vPrefs.ai !== CLIP_V) return false; // đã chọn giọng khác: bỏ file thu sẵn, dùng đúng giọng đã chọn
     var list = clipPlan(text, !!o.alt); if (!list) return false;
     if (!list.length) { end(); return true; }
     if (o.el) o.el.classList.add("playing");
@@ -10163,7 +10166,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   };
   // Không có file sẵn (từ bạn tự thêm): đọc bằng giọng AI chạy trong máy, không dùng giọng máy
   window.__aiSpeakWait = function (text, o, end, token) {
-    var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; }); o2.aiVoice = o2.aiVoice || CLIP_V;
+    var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; }); o2.aiVoice = o2.aiVoice || vPrefs.ai || CLIP_V;
     if (ai.tts) { if (!window.__aiSpeak(text, o2, end, token, null)) end(); return; }
     aiLoad(function (err) { if (err || token !== speakToken) { end(); return; } if (!window.__aiSpeak(text, o2, end, token, null)) end(); });
   };
@@ -11385,7 +11388,6 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var tok = srvTok();
     var head = mk("div", "rkhead");
     head.appendChild(econImg("i-trophy.webp")); head.appendChild(mk("h2", "", "Bảng xếp hạng"));
-    head.appendChild(mk("small", "", "Xếp theo tổng EXP. Chỉ hiện tên ngắn, không lộ email."));
     box.appendChild(head);
     if (!tok) {
       var c = mk("div", "rkcard");
@@ -11397,18 +11399,24 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var list = mk("div", "rklist"); box.appendChild(list);
     function paint(d) {
       clear(list);
+      function av(src, nm) {
+        var w = mk("span", "rkav");
+        if (src) { var im = new Image(); im.alt = ""; im.src = /^i-/.test(src) ? src : src; w.appendChild(im); }
+        else { w.textContent = (nm || "?").charAt(0).toUpperCase(); w.classList.add("ltr"); }
+        return w;
+      }
       var meName = d.me.n, medal = ["i-trophy.webp", "i-medal.webp", "i-crown.webp"];
       d.top.forEach(function (r, i) {
         var mine = r.n === meName && r.xp === d.me.xp;
         var row = mk("div", "rkrow" + (mine ? " me" : "") + (i < 3 ? " top" + (i + 1) : ""));
-        var rk = mk("span", "rkn"); rk.textContent = i + 1; row.appendChild(rk);
+        var rk = mk("span", "rkn"); rk.textContent = i + 1; row.appendChild(rk); row.appendChild(av(r.av, r.n));
         row.appendChild(mk("span", "rkname", r.n + (mine ? " (bạn)" : "")));
         row.appendChild(mk("b", "rkxp", r.xp.toLocaleString("vi-VN") + " EXP"));
         list.appendChild(row);
       });
       if (d.me.rank > d.top.length) {
         list.appendChild(mk("div", "rkgap", "• • •"));
-        var m = mk("div", "rkrow me"); var n = mk("span", "rkn"); n.textContent = d.me.rank; m.appendChild(n);
+        var m = mk("div", "rkrow me"); var n = mk("span", "rkn"); n.textContent = d.me.rank; m.appendChild(n); m.appendChild(av(d.me.av, d.me.n));
         m.appendChild(mk("span", "rkname", d.me.n + " (bạn)")); m.appendChild(mk("b", "rkxp", d.me.xp.toLocaleString("vi-VN") + " EXP"));
         list.appendChild(m);
       }
