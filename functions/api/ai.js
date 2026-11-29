@@ -64,6 +64,13 @@ export async function onRequestPost({ request, env }) {
   if (!env.GEMINI_API_KEY) return json({ error: "not_configured" }, 503);
   let b;
   try { b = await request.json(); } catch (e) { return json({ error: "bad_request" }, 400); }
+  if (b.mode === "ping") {
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=50", { headers: { "x-goog-api-key": env.GEMINI_API_KEY }, signal: AbortSignal.timeout(8000) });
+      const t = await r.text();
+      return json({ st: r.status, keyLen: env.GEMINI_API_KEY.length, names: (t.match(/models\/[a-z0-9.\-]+/g) || []).slice(0, 40), head: r.ok ? "" : t.slice(0, 200) });
+    } catch (e) { return json({ ping: "fail", name: String(e && e.name), msg: String(e && e.message).slice(0, 120) }); }
+  }
   const mode = b.mode === "grade" ? "grade" : "tutor";
   if (!(await quota(env, request, mode))) return json({ error: "quota" }, 429);
   try {
