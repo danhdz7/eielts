@@ -1489,6 +1489,26 @@
 .dsay.playing{background:rgba(96,165,250,.45)}
 .vwtop .vipa{font-style:normal;opacity:.7;font-size:.82rem;margin-left:6px}
 
+/* Ảnh đại diện trong hội thoại */
+.avatar2.pic{width:44px;height:44px;flex:0 0 44px;padding:0;overflow:hidden;background:linear-gradient(160deg,#2a3568,#1b2147);border:2px solid rgba(255,255,255,.2);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.avatar2.pic .avpic{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.avatar2.pic.ic .avpic{padding:12%;box-sizing:border-box;object-fit:contain}
+html[data-theme="light"] .avatar2.pic{background:#e9efff;border-color:rgba(20,30,70,.15)}
+.ecotop{display:flex;gap:10px;margin:8px 0}
+.ecobig{flex:1;text-align:center;padding:10px 6px;border-radius:16px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;gap:2px}
+.ecobig b{font-size:22px}.ecobig small{opacity:.7;font-size:12px}
+.ecoimg{width:40px;height:40px;object-fit:contain;flex:0 0 40px}
+.ecobig .ecoimg{width:48px;height:48px}
+.ecoh{margin:16px 0 6px;font-size:16px}
+.ecorow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:8px}
+.ecorow.off{opacity:.6}
+.ecot{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ecot small{opacity:.75;font-size:12.5px;line-height:1.35}
+.ecobtn{border:0;border-radius:12px;padding:8px 12px;font-weight:700;background:linear-gradient(135deg,#6f8bff,#8f74ff);color:#fff;white-space:nowrap}
+.ecorow.off .ecobtn{background:rgba(255,255,255,.15)}
+.ecoul{padding-left:18px;margin:0;font-size:14px;line-height:1.5}.ecoul li{margin-bottom:8px}
+#stStreak,#stXp,#stGem,#stBand{cursor:pointer}
+
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
   html[data-theme="light"] .dayL{opacity:1;visibility:visible;transition:opacity .7s ease}
@@ -1797,10 +1817,13 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       <span class="st" id="stStreak" title="Ngày liên tiếp">
         <img class="i3 gi" src="i-fire.webp" alt="">
         <b id="streakNum">0</b></span>
-      <span class="st" title="Điểm EXP">
-        <img class="i3 gi" src="i-gem.webp" alt="">
+      <span class="st" id="stXp" title="EXP nuôi cây">
+        <img class="i3 gi" src="i-growing.webp" alt="">
         <b id="xpNum">0</b></span>
-      <span class="st" title="Band gần nhất">
+      <span class="st" id="stGem" title="Kim cương">
+        <img class="i3 gi" src="i-gem.webp" alt="">
+        <b id="gemNum">0</b></span>
+      <span class="st" id="stBand" title="Band gần nhất">
         <img class="i3 gi" src="i-trophy.webp" alt="">
         <b id="bandNum">--</b></span>
     </div>
@@ -2341,14 +2364,67 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function today() { return dkey(); }
   function yesterday() { var d = new Date(); d.setDate(d.getDate() - 1); return dkey(d); }
   function getStats() { return read("ielts_stats", { xp: 0, streak: 0, last: "", days: {}, mins: 0, lessons: 0 }); }
-  function currentStreak() { var s = getStats(); return (s.last === today() || s.last === yesterday()) ? s.streak : 0; }
+  /* ============ Chuỗi ngày, EXP và kim cương ============ */
+  // EXP nuôi cây (không bao giờ giảm). Kim cương là tiền để tiêu: khiên giữ lửa, khôi phục chuỗi, bình tưới x2 EXP.
+  var GEM_CAP = 120, SHIELD_MAX = 2, SHIELD_COST = 100, REPAIR_COST = 250, BOOST_COST = 80, BOOST_MIN = 15;
+  var MILES = [[3, 20], [7, 50], [14, 100], [30, 250], [60, 300], [100, 500]];
+  var STAGE_GEMS = [0, 50, 100, 150, 200, 300];
+  function dayNum(k) { var p = String(k).split("-"); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
+  function gapOf(s) { return s.last ? dayNum(today()) - dayNum(s.last) : 99; }
+  function ymKey() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1); }
+  function currentStreak() {
+    var s = getStats(), g = gapOf(s);
+    if (g <= 1) return s.streak || 0;
+    return (g - 1 <= (s.shield || 0)) ? (s.streak || 0) : 0;
+  }
+  // Còn cơ hội khôi phục chuỗi vừa mất (bỏ lỡ tối đa 2 ngày)?
+  function repairInfo() {
+    var s = getStats(), g = gapOf(s), n = 0, ok = false, pending = false;
+    if (s.lost && s.lost.at && dayNum(today()) - dayNum(s.lost.at) <= 1) { n = s.lost.n; ok = true; }
+    else if (g >= 2 && g - 1 > (s.shield || 0) && g - 1 <= 2 && (s.streak || 0) >= 2) { n = s.streak; ok = true; pending = true; }
+    if (!ok) return null;
+    var used = s.repairYM === ymKey(), gems = s.gems || 0;
+    return { n: n, pending: pending, used: used, can: !used && gems >= REPAIR_COST };
+  }
   function addProgress(xp) {
-    var s = getStats();
-    if (s.last !== today()) { s.streak = (s.last === yesterday()) ? (s.streak || 0) + 1 : 1; s.last = today(); }
+    var s = getStats(), now = Date.now(), td = today(), msgs = [];
+    s.gems = s.gems || 0;
+    // Chỉnh lùi giờ máy thì không tính chuỗi và kim cương (EXP vẫn cộng)
+    var back = !!(s.ts && now < s.ts - 5 * 60000);
+    var before = treeStage(s.xp || 0).i, base = xp;
+    if (s.boostUntil && now < s.boostUntil) xp = xp * 2;
+    if (!back && s.last !== td) {
+      var g = gapOf(s);
+      if (g <= 1) s.streak = (s.streak || 0) + 1;
+      else if ((s.streak || 0) > 0 && g - 1 <= (s.shield || 0)) {
+        s.shield -= g - 1; s.streak = (s.streak || 0) + 1;
+        msgs.push("Khiên giữ lửa đã bảo vệ chuỗi của bạn");
+      } else {
+        if ((s.streak || 0) >= 2) s.lost = { n: s.streak, at: td };
+        s.streak = 1; s.mile = 0;
+      }
+      s.last = td;
+    }
     s.xp = (s.xp || 0) + xp;
-    s.days = s.days || {}; s.days[today()] = (s.days[today()] || 0) + xp;
+    s.days = s.days || {}; s.days[td] = (s.days[td] || 0) + xp;
     s.lessons = (s.lessons || 0) + 1;
+    if (!back) {
+      if (s.gday !== td) { s.gday = td; s.gtoday = 0; }
+      var gg = base > 0 ? Math.min(Math.max(1, Math.round(base / 2)), Math.max(0, GEM_CAP - (s.gtoday || 0))) : 0;
+      s.gtoday = (s.gtoday || 0) + gg; s.gems += gg;
+      if (s.goalDay !== td && (s.days[td] || 0) >= 50) { s.goalDay = td; s.gems += 15; msgs.push("Đạt mục tiêu ngày +15 💎"); }
+      MILES.forEach(function (m) {
+        if ((s.streak || 0) >= m[0] && (s.mile || 0) < m[0]) { s.mile = m[0]; s.gems += m[1]; msgs.push("Chuỗi " + m[0] + " ngày +" + m[1] + " 💎"); }
+      });
+      var after = treeStage(s.xp).i;
+      if (after > before) {
+        var b = 0; for (var i = before + 1; i <= after; i++) b += STAGE_GEMS[i] || 0;
+        s.gems += b; msgs.push("Cây lên giai đoạn mới +" + b + " 💎");
+      }
+    }
+    s.ts = now;
     write("ielts_stats", s);
+    if (msgs.length) setTimeout(function () { toast(msgs.join(" · ")); }, 400);
   }
 
   /* ============ Tiện ích DOM ============ */
@@ -3092,6 +3168,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     if (xp >= 10000) $("xpNum").textContent = (xp / 1000).toFixed(0) + "k";
     else if (xp >= 1000) $("xpNum").textContent = (xp / 1000).toFixed(1).replace(".0", "") + "k";
     else countUp($("xpNum"), xp, 600);
+    var gm = s.gems || 0;
+    $("gemNum").textContent = gm >= 10000 ? Math.round(gm / 1000) + "k" : gm >= 1000 ? (gm / 1000).toFixed(1).replace(".0", "") + "k" : gm;
+    $("stStreak").title = "Ngày liên tiếp" + (s.shield ? " · " + s.shield + " khiên" : "");
     var bands = getBands();
     $("bandNum").textContent = bands.length ? bands[bands.length - 1].overall.toFixed(1) : "--";
     $("stStreak").classList.toggle("hot", st > 0);
@@ -5679,9 +5758,32 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       box.appendChild(h);
     }
   }
+  // Ảnh đại diện trong hội thoại: người học dùng ảnh của mình, người đối thoại dùng chân dung 3D hợp giọng (nam/nữ, Mỹ/Anh)
+  var BOT_FACE = { af_heart: "heart", af_nicole: "heart", af_sarah: "heart", af_bella: "bella", af_sky: "bella", af_nova: "bella",
+    bf_emma: "emma", bf_isabella: "emma", bf_lily: "emma", bf_alice: "alice",
+    am_michael: "michael", am_liam: "michael", am_puck: "michael", am_adam: "adam", am_onyx: "adam",
+    bm_daniel: "daniel", bm_lewis: "daniel", bm_george: "george", bm_fable: "george" };
+  function botFace() {
+    var v = (typeof vPrefs !== "undefined" && vPrefs && vPrefs.ai) || "af_heart";
+    var fem = /^.f_/.test(v), uk = /^b/.test(v);
+    var alt = fem ? (uk ? "bm_daniel" : "am_michael") : (uk ? "bf_emma" : "af_heart");
+    return BOT_FACE[alt] || "michael";
+  }
+  function brAvatar(side) {
+    var av = mk("div", "avatar2"), src = "", ic = false;
+    if (side === "a") src = "bot-" + botFace() + ".webp";
+    else { var a = getAvatar(); if (a && a.src) { src = a.src; ic = a.t !== "photo"; } }
+    var fb = side === "b" ? "🙂" : "🧑‍💼";
+    if (!src) { av.textContent = fb; return av; }
+    av.classList.add("pic"); if (ic) av.classList.add("ic");
+    var im = document.createElement("img"); im.className = "avpic"; im.alt = ""; im.decoding = "async"; im.setAttribute("data-noi3", "1");
+    im.onerror = function () { if (im.parentNode) im.parentNode.removeChild(im); av.classList.remove("pic", "ic"); av.textContent = fb; };
+    im.src = src; av.appendChild(im);
+    return av;
+  }
   function brMsg(side, en, vi, cls) {
     var row = mk("div", "msg " + (side === "b" ? "b" : "a"));
-    row.appendChild(mk("div", "avatar2", side === "b" ? "🙂" : "🧑‍💼"));
+    row.appendChild(brAvatar(side));
     var bub = mk("div", "bubble2" + (cls ? " " + cls : ""));
     var line = mk("div", "", en);
     bub.appendChild(line);
@@ -11105,6 +11207,99 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       box.appendChild(cl);
     });
   }
+  /* ============ Cây và kim cương: cửa hàng, hướng dẫn, khôi phục chuỗi ============ */
+  function econFmt(n) { n = n || 0; return n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1).replace(".0", "") + "k" : String(n); }
+  function econImg(src) { var im = document.createElement("img"); im.src = src; im.alt = ""; im.className = "ecoimg"; im.setAttribute("data-noi3", "1"); return im; }
+  function econBuy(kind) {
+    var s = getStats(), g = s.gems || 0, now = Date.now();
+    function no(m) { sfx.tap(); toast(m); }
+    if (kind === "shield") {
+      if ((s.shield || 0) >= SHIELD_MAX) return no("Bạn đã có đủ " + SHIELD_MAX + " khiên.");
+      if (g < SHIELD_COST) return no("Chưa đủ kim cương (cần " + SHIELD_COST + ").");
+      s.gems = g - SHIELD_COST; s.shield = (s.shield || 0) + 1;
+    } else if (kind === "boost") {
+      if (s.boostUntil && now < s.boostUntil) return no("Bình tưới x2 đang chạy rồi.");
+      if (g < BOOST_COST) return no("Chưa đủ kim cương (cần " + BOOST_COST + ").");
+      s.gems = g - BOOST_COST; s.boostUntil = now + BOOST_MIN * 60000;
+    } else if (kind === "repair") {
+      var r = repairInfo();
+      if (!r) return no("Chưa có chuỗi nào cần khôi phục.");
+      if (r.used) return no("Mỗi tháng chỉ khôi phục được 1 lần.");
+      if (g < REPAIR_COST) return no("Chưa đủ kim cương (cần " + REPAIR_COST + ").");
+      s.gems = g - REPAIR_COST; s.repairYM = ymKey();
+      if (r.pending) { var y = new Date(); y.setDate(y.getDate() - 1); s.last = dkey(y); }
+      else { s.streak = (s.lost.n || 0) + (s.streak || 0); }
+      s.lost = null; s.ts = now;
+    } else return;
+    write("ielts_stats", s);
+    sfx.ok(); refreshTop(); econSheet();
+    toast(kind === "shield" ? "Đã mua khiên giữ lửa" : kind === "boost" ? "Bình tưới x2 EXP chạy 15 phút" : "Đã khôi phục chuỗi " + currentStreak() + " ngày");
+  }
+  function econRow(icon, name, desc, btnText, onClick, disabled) {
+    var r = mk("div", "ecorow" + (disabled ? " off" : ""));
+    r.appendChild(econImg(icon));
+    var t = mk("span", "ecot"); t.appendChild(mk("b", "", name)); t.appendChild(mk("small", "", desc)); r.appendChild(t);
+    if (btnText) {
+      var b = mk("button", "ecobtn", btnText); b.type = "button";
+      b.addEventListener("click", function () { onClick(); });
+      r.appendChild(b);
+    }
+    return r;
+  }
+  function econSheet() {
+    openSheet(function (box) {
+      var s = getStats(), now = Date.now();
+      box.appendChild(mk("div", "cap", "Cây và kim cương"));
+      var top = mk("div", "ecotop");
+      var a = mk("div", "ecobig"); a.appendChild(econImg("i-gem.webp")); a.appendChild(mk("b", "", (s.gems || 0).toLocaleString("vi-VN"))); a.appendChild(mk("small", "", "kim cương"));
+      var c = mk("div", "ecobig"); c.appendChild(econImg("i-growing.webp")); c.appendChild(mk("b", "", (s.xp || 0).toLocaleString("vi-VN"))); c.appendChild(mk("small", "", "EXP nuôi cây"));
+      top.appendChild(a); top.appendChild(c); box.appendChild(top);
+      box.appendChild(el("div", "", treeHTML()));
+
+      box.appendChild(mk("h3", "ecoh", "Cửa hàng"));
+      var sh = s.shield || 0;
+      box.appendChild(econRow("i-shield.webp", "Khiên giữ lửa", "Tự bảo vệ chuỗi nếu bạn lỡ bỏ 1 ngày. Đang có " + sh + "/" + SHIELD_MAX + ".",
+        SHIELD_COST + " 💎", function () { econBuy("shield"); }, sh >= SHIELD_MAX));
+      var r = repairInfo();
+      if (r) box.appendChild(econRow("i-fire.webp", "Khôi phục chuỗi " + r.n + " ngày", r.used ? "Tháng này bạn đã dùng 1 lần." : (r.can ? "Cứu lại chuỗi vừa mất, mỗi tháng 1 lần." : "Cần " + REPAIR_COST + " kim cương, học thêm để kiếm đủ."),
+        REPAIR_COST + " 💎", function () { econBuy("repair"); }, !r.can));
+      else box.appendChild(econRow("i-fire.webp", "Khôi phục chuỗi", "Dùng được khi bạn vừa bỏ lỡ tối đa 2 ngày. Hiện chưa cần.", "", null, true));
+      var on = s.boostUntil && now < s.boostUntil;
+      box.appendChild(econRow("i-bolt.webp", "Bình tưới x2 EXP", on ? "Đang chạy, còn " + Math.max(1, Math.ceil((s.boostUntil - now) / 60000)) + " phút." : "Nhân đôi EXP trong " + BOOST_MIN + " phút.",
+        BOOST_COST + " 💎", function () { econBuy("boost"); }, !!on));
+
+      box.appendChild(mk("h3", "ecoh", "Cách hoạt động"));
+      var ul = mk("ul", "ecoul");
+      [
+        "Hạt giống: hành trình của bạn bắt đầu từ một hạt giống (0 EXP). Học đều mỗi ngày để chăm sóc nó.",
+        "Cây lớn theo EXP: mỗi câu đúng và mỗi bài hoàn thành cộng EXP, cây lớn qua 6 giai đoạn, từ Nảy mầm (150 EXP) đến Kết trái (7.000 EXP). EXP không bao giờ bị trừ.",
+        "Kim cương đi cùng nỗ lực: bạn nhận kim cương khi hoàn thành bài, đạt mục tiêu ngày (50 EXP, +15), đạt mốc chuỗi 3, 7, 14, 30 ngày (+20, +50, +100, +250) và khi cây lên giai đoạn mới. Mỗi ngày nhận tối đa " + GEM_CAP + " kim cương từ bài học.",
+        "Dùng kim cương để hỗ trợ học: mua khiên giữ lửa (giữ tối đa " + SHIELD_MAX + "), bình tưới x2 EXP hoặc khôi phục chuỗi. Tiêu kim cương không làm giảm EXP hay cây.",
+        "Khiên giữ lửa tự bật: nếu bạn bỏ lỡ 1 ngày, khiên tự dùng để giữ nguyên chuỗi.",
+        "Khôi phục chuỗi: lỡ đứt chuỗi khi chưa có khiên, bạn vẫn cứu lại được nếu bỏ lỡ không quá 2 ngày (mỗi tháng 1 lần). Ngày tính theo giờ trên máy bạn, chỉnh lùi giờ máy sẽ không được tính chuỗi và kim cương."
+      ].forEach(function (t) { ul.appendChild(mk("li", "", t)); });
+      box.appendChild(ul);
+    });
+  }
+  // Hỏi khôi phục chuỗi một lần mỗi ngày khi mở app
+  function econBoot() {
+    var st = $("statRow");
+    if (st) Array.prototype.forEach.call(st.querySelectorAll(".st"), function (n) {
+      if (n.id === "stBand") return;
+      n.style.cursor = "pointer";
+      n.addEventListener("click", function () { sfx.tap(); econSheet(); });
+    });
+    setTimeout(function () {
+      try {
+        var r = repairInfo(); if (!r || !r.can || read("ielts_repair_ask", "") === today()) return;
+        if (document.querySelector(".dlg.on,#uiDialog.on,#uiSheet.on")) return;
+        write("ielts_repair_ask", today());
+        askDlg({ title: "Chuỗi " + r.n + " ngày sắp mất", text: "Bạn đã bỏ lỡ một ngày. Dùng " + REPAIR_COST + " kim cương để giữ lại chuỗi, hoặc học ngay hôm nay để bắt đầu chuỗi mới.",
+          ok: "Khôi phục (" + REPAIR_COST + " 💎)", cancel: "Để sau", onOk: function () { econBuy("repair"); } });
+      } catch (e) {}
+    }, 7000);
+  }
+  econBoot();
 
   function renderQuestion() {
     var q = state.list[state.index];
