@@ -1671,6 +1671,11 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   .stres b{display:block;font-size:2.4rem}
   .stres span{color:var(--mut)}
   .fabit .fl{background:rgba(16,22,70,.9);padding:2px 8px;border-radius:999px;text-shadow:none;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .stta{width:100%;box-sizing:border-box;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--surf);color:inherit;font:inherit;line-height:1.55;resize:vertical}
+  .stoutline{margin:6px 0 10px;padding-left:22px;line-height:1.6}
+  .stphr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .stchip{padding:5px 10px;border-radius:999px;background:var(--surf);border:1px solid var(--line);font-size:.88rem}
+  .stpassage p{margin:0 0 .7em}.stpassage p:last-child{margin:0}
 </style>
 </head>
 <body>
@@ -10165,7 +10170,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     wp: { ico: "📝", name: "Lắp đoạn văn 4 câu", sub: "Xếp câu chủ đề, ý chính, ví dụ, câu kết", pal: ["#b6f29b", "#2b5f17", "#7fd36a"], per: 4 },
     vg: { ico: "🛠️", name: "Sửa lỗi Vinglish", sub: "Chạm vào từ sai trong câu kiểu dịch từng chữ", pal: ["#ffb0c8", "#7a1c3e", "#ff6f9a"], per: 6 },
     rd: { ico: "📖", name: "Mini Reading", sub: "Bài đọc ngắn kèm True/False/Not Given và trắc nghiệm", pal: ["#c0b0ff", "#2d1a74", "#8f74ff"], per: 1 },
-    ls: { ico: "🎧", name: "Mini Listening", sub: "Nghe hội thoại ngắn rồi trả lời câu hỏi", pal: ["#8fe6ff", "#0f5068", "#3fc6ee"], per: 1 }
+    ls: { ico: "🎧", name: "Mini Listening", sub: "Nghe hội thoại ngắn rồi trả lời câu hỏi", pal: ["#8fe6ff", "#0f5068", "#3fc6ee"], per: 1 },
+    w2: { ico: "✍️", name: "Writing Task 2", sub: "Đề thật, dàn ý, tự viết rồi so với bài mẫu band 6.0", pal: ["#ffc9a0", "#7a3a0d", "#ff9a4d"], per: 1 }
   };
   function stepProg() { return read("ielts_steps", {}) || {}; }
   function stepDoneCount(kind) {
@@ -10179,7 +10185,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
   function stepsHome(group) {
     loadSteps(function () {
-      var kinds = group === "write" ? ["wc", "wt", "wp"] : ["vg", "rd", "ls"];
+      var kinds = group === "write" ? ["w2", "wc", "wt", "wp"] : ["vg", "rd", "ls"];
       openSheet(function (box) {
         box.appendChild(mk("div", "cap", group === "write" ? "Luyện viết từng bước" : "Luyện thêm"));
         var h = mk("h2", "", group === "write" ? "Từ câu ngắn đến đoạn văn" : "Bài luyện ngắn"); h.style.fontSize = "1.45rem"; box.appendChild(h);
@@ -10220,7 +10226,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       bar.firstChild.style.width = (i / items.length * 100) + "%";
       clear(stage);
       var it = items[i];
-      var R = { wc: renderWc, wt: renderWt, wp: renderWp, vg: renderVg, rd: renderRd, ls: renderLs }[kind];
+      var R = { wc: renderWc, wt: renderWt, wp: renderWp, vg: renderVg, rd: renderRd, ls: renderLs, w2: renderW2 }[kind];
       R(stage, it, function (ok, total, detail) {
         total = total || 1; rec.ok += ok; rec.total += total;
         var prog = stepProg(); prog[kind] = prog[kind] || {};
@@ -10439,8 +10445,10 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function renderRd(stage, it, answer) {
     stage.appendChild(el("h3", "sttitle", esc(it.title) + (it.vi_title ? ' <small>' + esc(it.vi_title) + "</small>" : "")));
-    stage.appendChild(mk("div", "stpassage", it.text));
-    stepSpeakBtn(stage, splitSent(it.text), "Nghe cả bài");
+    var ps = mk("div", "stpassage");
+    String(it.text).split("|").forEach(function (t) { ps.appendChild(mk("p", "", t.trim())); });
+    stage.appendChild(ps);
+    stepSpeakBtn(stage, splitSent(String(it.text).replace(/\|/g, " ")), "Nghe cả bài");
     stepQuestions(stage, it.questions || [], answer);
   }
 
@@ -10468,6 +10476,46 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       stage.appendChild(sc);
       answer(ok, total);
     });
+  }
+
+
+  /* --- 7. Writing Task 2: đề, dàn ý, tự viết, so bài mẫu --- */
+  function renderW2(stage, it, answer) {
+    var TY = { opinion: "Nêu quan điểm", discuss: "Thảo luận hai quan điểm", problem: "Vấn đề và giải pháp", twoquestions: "Hai câu hỏi", advantage: "Ưu và nhược điểm" };
+    stage.appendChild(el("h3", "sttitle", esc(it.topic || "") + ' <small>' + esc(TY[it.type] || "Task 2") + "</small>"));
+    stage.appendChild(mk("div", "stpassage", it.question));
+    stage.appendChild(mk("div", "cap", "Dàn ý gợi ý (4 đoạn)"));
+    var ol = mk("ol", "stoutline"); (it.outline || []).forEach(function (t) { ol.appendChild(mk("li", "", t)); }); stage.appendChild(ol);
+    stage.appendChild(mk("div", "cap", "Cụm từ nên dùng"));
+    var ph = mk("div", "stphr"); (it.phrases || []).forEach(function (t) { ph.appendChild(mk("span", "stchip", t)); }); stage.appendChild(ph);
+    stage.appendChild(mk("div", "cap", "Bài của bạn (tối thiểu 120 từ, mục tiêu 250 từ)"));
+    var ta = mk("textarea", "stta"); ta.rows = 10; ta.placeholder = "Viết bài vào đây rồi bấm Nộp để xem bài mẫu..."; stage.appendChild(ta);
+    var wcnt = mk("div", "muted", "0 từ"); stage.appendChild(wcnt);
+    var send = mk("button", "btn-primary", "Nộp và xem bài mẫu"); send.type = "button"; stage.appendChild(send);
+    var skip = mk("button", "lnk", "Chưa viết, xem bài mẫu trước"); skip.type = "button"; skip.style.marginTop = "8px"; stage.appendChild(skip);
+    var done = false;
+    ta.addEventListener("input", function () { wcnt.textContent = stepWords(ta.value).length + " từ"; });
+    function reveal(wrote) {
+      if (done) return; done = true;
+      var n = stepWords(ta.value).length, low = ta.value.toLowerCase(), hit = 0, miss = [];
+      (it.phrases || []).forEach(function (p) {
+        var key = p.toLowerCase().replace(/\.\.\./g, "").replace(/[^a-z' ]+/g, " ").replace(/\s+/g, " ").trim();
+        var kw = key.split(" ").slice(0, 3).join(" ");
+        if (kw && low.replace(/[^a-z' ]+/g, " ").replace(/\s+/g, " ").indexOf(kw) >= 0) hit++; else miss.push(p);
+      });
+      send.style.display = "none"; skip.style.display = "none"; ta.readOnly = true;
+      if (wrote) stage.appendChild(el("div", "stfb ok", "<b>" + n + " từ · dùng " + hit + "/" + (it.phrases || []).length + " cụm gợi ý</b><p class='dim'>" + (miss.length ? "Chưa dùng: " + esc(miss.slice(0, 4).join(" · ")) + ". Thử đưa vào bài lần sau." : "Bạn đã dùng đủ các cụm gợi ý.") + "</p>"));
+      stage.appendChild(mk("div", "cap", "Bài mẫu band 6.0"));
+      var m = mk("div", "stpassage"); String(it.model).split("|").forEach(function (t) { m.appendChild(mk("p", "", t.trim())); }); stage.appendChild(m);
+      stepSpeakBtn(stage, splitSent(String(it.model).replace(/\|/g, " ")), "Nghe bài mẫu");
+      if (it.vi_tip) stage.appendChild(el("div", "info", esc(it.vi_tip)));
+      answer(wrote ? 1 : 0, 1);
+    }
+    send.addEventListener("click", function () {
+      if (stepWords(ta.value).length < 120) { wcnt.textContent = stepWords(ta.value).length + " từ, cần ít nhất 120 từ"; return; }
+      sfx.tap(); reveal(true);
+    });
+    skip.addEventListener("click", function () { sfx.tap(); reveal(false); });
   }
 
   /* ============ Đạt mục tiêu ngày: thẻ tổng kết + nhắc sao lưu ============ */
