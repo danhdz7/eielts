@@ -2877,7 +2877,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
   /* ============ Nạp dữ liệu ============ */
   function isGrammar(t) { return /^grammar/i.test(t || ""); }
-  function shortTopic(t) { return String(t).replace(/^grammar\s*-\s*/i, ""); }
+  var SCEN_TITLES = {};
+  function shortTopic(t) { t = String(t); if (/^scen:/.test(t)) return "Hội thoại: " + (SCEN_TITLES[t.slice(5)] || t.slice(5)); return t.replace(/^grammar\s*-\s*/i, ""); }
 
   function normalize(raw) {
     var out = [];
@@ -5716,6 +5717,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         if (s && s.title && Array.isArray(s.turns) && s.turns.some(function (t) { return t.who === "B" && Array.isArray(t.choices) && t.choices.length; })) out.push(s);
       });
     }
+    out.forEach(function (x) { if (x && x.id) SCEN_TITLES[x.id] = x.title_vi || x.title; });
     return out;
   }
   function scenMax(s) {
