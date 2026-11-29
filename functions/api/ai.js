@@ -1,6 +1,6 @@
 // Gia sư AI và chấm Writing cho eIELTS. Chạy trên Cloudflare Pages Functions.
 // Biến môi trường: GEMINI_API_KEY (bắt buộc), GEMINI_MODEL (tùy chọn), KV tên RL (tùy chọn, để đếm lượt theo ngày).
-const MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const MODELS = ["gemini-2.5-flash-lite","gemini-2.5-flash","gemini-3.1-flash-lite"];
 const LIMIT = { grade: 8, tutor: 60 };
 
 const GRADE_SYS = `Bạn là giám khảo IELTS Writing giàu kinh nghiệm, chấm bài cho người Việt học band 5.0 đến 6.5.
@@ -32,8 +32,8 @@ async function callGemini(env, body) {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(12000)
+        body: JSON.stringify(m.startsWith("gemini-2.5") ? { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: { thinkingBudget: 0 } } } : body),
+        signal: AbortSignal.timeout(20000)
       });
     } catch (err) { last = { status: 504, model: m, err: String(err && err.name) }; continue; }
     if (r.ok) {
