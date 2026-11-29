@@ -36,6 +36,8 @@ async function ensure(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS attempts (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)")
   ]);
   try { await db.prepare("ALTER TABLE users ADD COLUMN av TEXT").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE users ADD COLUMN code TEXT").run(); } catch (e) {}
+  try { await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS users_code ON users(code)").run(); } catch (e) {}
   ready = true;
 }
 
@@ -103,6 +105,16 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: true, token: await newSession(db, u.id), user: { name: u.name, email: u.email } });
     }
 
+    if (act === "recover") {
+      const code = String(b.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) return json({ error: "bad_code" }, 400);
+      const key = "r:" + (request.headers.get("cf-connecting-ip") || "x");
+      if (await tooMany(db, key)) return json({ error: "too_many" }, 429);
+      const u = await db.prepare("SELECT id, name, xp FROM users WHERE code = ?").bind(code).first();
+      if (!u) { await fail(db, key); return json({ error: "no_code" }, 404); }
+      return json({ ok: true, token: await newSession(db, u.id), user: { name: u.name }, xp: u.xp });
+    }
+
     const me = await authUser(db, request);
     if (!me) return json({ error: "unauthorized" }, 401);
 
@@ -113,6 +125,20 @@ export async function onRequestPost({ request, env }) {
       const rank = (await db.prepare("SELECT COUNT(*) AS c FROM users WHERE xp > ?").bind(me.xp).first()).c + 1;
       const short = (n) => { const w = String(n).trim().split(/\s+/); return w.length > 1 ? w[w.length - 1] + " " + w[0][0] + "." : w[0]; };
       return json({ ok: true, top: rows.map((r) => ({ n: String(r.name).trim(), xp: r.xp, av: r.av || "" })), me: { rank: rank, xp: me.xp, n: String(me.name).trim(), av: (await db.prepare("SELECT av FROM users WHERE id = ?").bind(me.id).first() || {}).av || "" } });
+    }
+
+    if (act === "code") {
+      const r = await db.prepare("SELECT code FROM users WHERE id = ?").bind(me.id).first();
+      if (r && r.code) return json({ ok: true, code: r.code });
+      const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      for (let t = 0; t < 8; t++) {
+        const rb = crypto.getRandomValues(new Uint8Array(8));
+        const code = [...rb].map((x) => A[x % 32]).join("");
+        try { await db.prepare("UPDATE users SET code = ? WHERE id = ? AND code IS NULL").bind(code, me.id).run(); } catch (e) { continue; }
+        const c = await db.prepare("SELECT code FROM users WHERE id = ?").bind(me.id).first();
+        if (c && c.code) return json({ ok: true, code: c.code });
+      }
+      return json({ error: "server" }, 500);
     }
 
     if (act === "rename") {

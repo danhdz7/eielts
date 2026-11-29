@@ -1777,6 +1777,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         <div class="import-msg" id="auMsg" style="display:none"></div>
         <button class="btn-primary" id="auGo" type="button" style="margin-top:12px">Bắt đầu học</button>
         <p class="dim" style="text-align:center;margin-top:14px;line-height:1.5">Không cần tài khoản hay mật khẩu. Tiến độ học được lưu ngay trên máy này; tên và EXP của bạn hiện trên bảng xếp hạng.</p>
+        <button class="lnk authlnk" id="auRecover" type="button" style="display:block;margin:12px auto 0">Đã có mã sao lưu? Khôi phục</button>
         <div id="authInstall" style="margin-top:10px"></div>
         <p class="dim polink" style="text-align:center;margin-top:10px;font-size:.85rem"><a href="privacy.html" target="_blank" rel="noopener">Chính sách quyền riêng tư</a></p>
       </div>
@@ -3705,6 +3706,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       var old = getProfile() || {};
       finishAuth({ name: n, email: "", provider: "local", joined: old.joined || today(), goalBand: old.goalBand, goalMin: old.goalMin });
     }
+    $("auRecover").addEventListener("click", function () { sfx.tap(); backupCodeSheet(function () { enterApp(); }); });
     $("auGo").addEventListener("click", goName);
     $("auName").addEventListener("keydown", function (e) { if (e.key === "Enter") goName(); });
     $("goalGo").addEventListener("click", function () {
@@ -3837,6 +3839,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     set.appendChild(setRow("✏️ Đổi tên hiển thị", p.name || "Bạn", function () { openSettings("name"); }));
     set.appendChild(setRow("📚 Tài liệu học thêm miễn phí", "", function () { studyLinksSheet(); }));
     set.appendChild(setRow("✨ Thêm bài từ Gemini", "", function () { show("import"); importStat(); }));
+    set.appendChild(setRow("🔑 Mã sao lưu (đổi máy vẫn giữ tiến độ)", "", function () { backupCodeSheet(); }));
     set.appendChild(setRow("💾 Sao lưu & khôi phục", "", function () { backupScreen(); }));
     set.appendChild(setRow("🧭 Kiểm tra đầu vào", (read("ielts_level", null) || {}).k || "Chưa làm", function () { chooseEntry(); }));
     set.appendChild(setRow("📤 Chia sẻ tiến độ", "", function () { shareProgress(); }));
@@ -8041,8 +8044,17 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function ensureServer() {
     if (srvTok()) return Promise.resolve(true);
     if (anonBusy) return anonBusy;
-    var a, nm = srvName();
+    var a, nm = srvName(), sc = read("ielts_code", "");
     try { a = anonCreds(); } catch (e) { return Promise.resolve(false); }
+    if (sc) {
+      anonBusy = srvCall({ action: "recover", code: sc }).then(function (o) {
+        anonBusy = null;
+        if (o.j && o.j.ok && o.j.token) { srvSetTok(o.j.token); syncRan = false; syncStart(); return true; }
+        if (o.st === 404) { write("ielts_code", ""); return ensureServer(); }
+        return false;
+      });
+      return anonBusy;
+    }
     anonBusy = srvCall({ action: "register", email: a.email, name: nm, h: a.h }).then(function (o) {
       if (o.off) return null;
       if (o.j && o.j.ok) return o;
@@ -8066,6 +8078,66 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     else ensureServer();
   }
   setTimeout(srvBoot, 4000);
+
+  /* ---------- Mã sao lưu 8 ký tự: nhập ở máy mới để lấy lại tiến độ ---------- */
+  function backupCodeSheet(after) {
+    openSheet(function (box) {
+      box.appendChild(mk("h3", "vsheet-h", "🔑 Mã sao lưu"));
+      box.appendChild(mk("p", "muted", "Mã gồm 8 ký tự, giữ riêng cho bạn. Máy mới nhập mã này là lấy lại toàn bộ tiến độ, tên và avatar."));
+      var codeEl = mk("div", ""); codeEl.setAttribute("data-noi3", "1");
+      codeEl.style.cssText = "font:700 2rem/1.2 ui-monospace,monospace;letter-spacing:.25em;text-align:center;margin:14px 0;user-select:all";
+      codeEl.textContent = "…"; box.appendChild(codeEl);
+      var cp = mk("button", "btn-primary", "Chép mã"); cp.type = "button";
+      cp.addEventListener("click", function () {
+        sfx.tap(); var t = codeEl.textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast("Đã chép mã."); }, function () { toast("Chạm giữ vào mã để chép."); });
+      });
+      box.appendChild(cp);
+      ensureServer().then(function (ok) {
+        var tok = srvTok();
+        if (!ok || !tok) { codeEl.textContent = "?"; box.appendChild(mk("p", "muted", "Chưa kết nối được máy chủ. Kiểm tra mạng rồi mở lại.")); return; }
+        try { syncPush(true); } catch (e) {}
+        srvCall({ action: "code" }, tok).then(function (o) {
+          if (o.j && o.j.ok) { codeEl.textContent = o.j.code; write("ielts_code", o.j.code); }
+          else { codeEl.textContent = "?"; box.appendChild(mk("p", "muted", "Chưa lấy được mã, thử lại sau.")); }
+        });
+      });
+      box.appendChild(mk("div", "cap", "Đã có mã? Khôi phục"));
+      var inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 12; inp.placeholder = "Nhập mã 8 ký tự"; inp.autocapitalize = "characters";
+      inp.style.cssText = "text-transform:uppercase;letter-spacing:.2em;text-align:center"; box.appendChild(inp);
+      var msg = mk("p", "muted", ""); var go = mk("button", "btn-line", "Khôi phục tiến độ"); go.type = "button"; go.style.marginTop = "8px";
+      go.addEventListener("click", function () {
+        sfx.tap(); var c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (c.length !== 8) { msg.textContent = "Mã cần đủ 8 ký tự."; return; }
+        msg.textContent = "Đang kiểm tra…"; go.disabled = true;
+        srvCall({ action: "recover", code: c }).then(function (o) {
+          go.disabled = false;
+          if (o.off) { msg.textContent = "Chưa kết nối được máy chủ."; return; }
+          if (o.st === 429) { msg.textContent = "Nhập sai nhiều lần, đợi 15 phút rồi thử lại."; return; }
+          if (!(o.j && o.j.ok)) { sfx.bad(); msg.textContent = "Mã chưa đúng."; return; }
+          var newTok = o.j.token, srvXp = o.j.xp || 0, nm = o.j.user && o.j.user.name;
+          function apply() {
+            srvCall({ action: "get" }, newTok).then(function (g) {
+              if (!(g.j && g.j.ok)) { msg.textContent = "Không tải được dữ liệu, thử lại."; return; }
+              if (syncT) { clearInterval(syncT); syncT = null; }
+              srvSetTok(newTok); write("ielts_code", c);
+              if (g.j.data) syncApply(g.j.data);
+              var pr = getProfile() || { provider: "local", joined: today(), goalBand: "5", goalMin: 10 };
+              if (nm) pr.name = nm; if (!pr.goalBand) { pr.goalBand = "5"; pr.goalMin = pr.goalMin || 10; }
+              setProfile(pr); write("ielts_srvname", pr.name || "");
+              syncLast = syncPack(); syncRan = false; syncStart(); sfx.win();
+              try { closeSheet(); } catch (e) {}
+              toast("Đã khôi phục tiến độ.");
+              if (after) after(); else { try { refreshTop(); renderProfile(); } catch (e) {} }
+            });
+          }
+          if (syncXp() > 0) askDlg({ title: "Thay tiến độ trên máy này?", text: "Máy này đang có " + syncXp() + " EXP. Bản sao lưu có " + srvXp + " EXP. Khôi phục sẽ thay bằng bản sao lưu.", ok: "Khôi phục", cancel: "Huỷ", onOk: apply });
+          else apply();
+        });
+      });
+      box.appendChild(go); box.appendChild(msg);
+    });
+  }
   /* ================================================================
      Trợ giảng offline: rà soát lỗi Writing, cụm từ theo chủ đề,
      shadowing từng câu, kho ý tưởng Writing, nhận xét tuần.
