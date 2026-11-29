@@ -1543,6 +1543,8 @@ html[data-theme="light"] .avatar2.pic{background:#e9efff;border-color:rgba(20,30
 
 .rkav{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;background:#e8eefc;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#3b5bdb}.rkav img{width:100%;height:100%;object-fit:cover}
 
+.aibar{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;background:rgba(20,28,70,.95);color:#fff;border:1px solid #6d7cff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:92vw;text-align:center}
+
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
   html[data-theme="light"] .dayL{opacity:1;visibility:visible;transition:opacity .7s ease}
@@ -9888,6 +9890,16 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   var aiAudio = null, aiUrl = null;
   function aiVoiceInfo(id) { return AI_VOICES.filter(function (v) { return v[0] === id; })[0] || null; }
   function aiVoiceName(id) { var v = aiVoiceInfo(id); return v ? v[1] + " · " + v[2] : ""; }
+  window.__aiUi = function () {
+    var b = document.getElementById("aiBar");
+    if (ai.status === "loading" && ai.waiters.length) {
+      if (!b) { b = document.createElement("div"); b.id = "aiBar"; b.className = "aibar"; document.body.appendChild(b); }
+      b.textContent = "Đang tải giọng AI lần đầu… " + (ai.pct || 0) + "% (chỉ tải một lần)";
+    } else {
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+      if (ai.status === "error") { try { toast("Chưa tải được giọng AI. Kiểm tra mạng rồi bấm đọc lại."); } catch (e) {} }
+    }
+  };
   function aiNotify() { try { if (window.__aiUi) window.__aiUi(); } catch (e) {} }
   var aiNoticeAt = 0;
   window.__aiNotReady = function () {
@@ -11402,19 +11414,22 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         else { w.textContent = (nm || "?").charAt(0).toUpperCase(); w.classList.add("ltr"); }
         return w;
       }
+      var la = null; try { la = getAvatar(); } catch (e) {}
+      var localSrc = la && la.t !== "none" && la.src ? la.src : "";
+      var myFull = ""; try { myFull = (read("ielts_profile", {}) || {}).name || ""; } catch (e) {}
       var meName = d.me.n, medal = ["i-trophy.webp", "i-medal.webp", "i-crown.webp"];
       d.top.forEach(function (r, i) {
         var mine = r.n === meName && r.xp === d.me.xp;
         var row = mk("div", "rkrow" + (mine ? " me" : "") + (i < 3 ? " top" + (i + 1) : ""));
-        var rk = mk("span", "rkn"); rk.textContent = i + 1; row.appendChild(rk); row.appendChild(av(r.av, r.n));
-        row.appendChild(mk("span", "rkname", r.n + (mine ? " (bạn)" : "")));
+        var rk = mk("span", "rkn"); rk.textContent = i + 1; row.appendChild(rk); row.appendChild(av(mine && localSrc ? localSrc : r.av, mine && myFull ? myFull : r.n));
+        row.appendChild(mk("span", "rkname", (mine && myFull ? myFull : r.n) + (mine ? " (bạn)" : "")));
         row.appendChild(mk("b", "rkxp", r.xp.toLocaleString("vi-VN") + " EXP"));
         list.appendChild(row);
       });
       if (d.me.rank > d.top.length) {
         list.appendChild(mk("div", "rkgap", "• • •"));
-        var m = mk("div", "rkrow me"); var n = mk("span", "rkn"); n.textContent = d.me.rank; m.appendChild(n); m.appendChild(av(d.me.av, d.me.n));
-        m.appendChild(mk("span", "rkname", d.me.n + " (bạn)")); m.appendChild(mk("b", "rkxp", d.me.xp.toLocaleString("vi-VN") + " EXP"));
+        var m = mk("div", "rkrow me"); var n = mk("span", "rkn"); n.textContent = d.me.rank; m.appendChild(n); m.appendChild(av(localSrc || d.me.av, myFull || d.me.n));
+        m.appendChild(mk("span", "rkname", (myFull || d.me.n) + " (bạn)")); m.appendChild(mk("b", "rkxp", d.me.xp.toLocaleString("vi-VN") + " EXP"));
         list.appendChild(m);
       }
       if (!d.top.length) list.appendChild(mk("p", "muted", "Chưa có ai trên bảng. Học vài bài để lên đầu bảng."));
@@ -12015,6 +12030,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     // Chạm là đọc ngay: mặc định dùng giọng của máy (không cần tải). Giọng AI chỉ dùng khi người học tự chọn.
     if (!read("ielts_v49voice", 0)) { write("ielts_v49voice", 1); vPrefs.engine = "device"; write("ielts_voice", vPrefs); }
     if (!vPrefs.engine) { vPrefs.engine = "device"; write("ielts_voice", vPrefs); }
+    if (!read("ielts_v86heart", 0)) { write("ielts_v86heart", 1); vPrefs.ai = "af_heart"; vPrefs.engine = "ai"; write("ielts_voice", vPrefs); }
     if (!vPrefs.ai || !aiVoiceInfo(vPrefs.ai)) vPrefs.ai = "af_heart";
     var rs = RESUME0;
     show("main");

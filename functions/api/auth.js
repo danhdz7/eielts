@@ -112,7 +112,7 @@ export async function onRequestPost({ request, env }) {
       const rows = (await db.prepare("SELECT name, xp, av FROM users WHERE xp > 0 ORDER BY xp DESC, created ASC LIMIT 30").all()).results || [];
       const rank = (await db.prepare("SELECT COUNT(*) AS c FROM users WHERE xp > ?").bind(me.xp).first()).c + 1;
       const short = (n) => { const w = String(n).trim().split(/\s+/); return w.length > 1 ? w[w.length - 1] + " " + w[0][0] + "." : w[0]; };
-      return json({ ok: true, top: rows.map((r) => ({ n: short(r.name), xp: r.xp, av: r.av || "" })), me: { rank: rank, xp: me.xp, n: short(me.name), av: (await db.prepare("SELECT av FROM users WHERE id = ?").bind(me.id).first() || {}).av || "" } });
+      return json({ ok: true, top: rows.map((r) => ({ n: String(r.name).trim(), xp: r.xp, av: r.av || "" })), me: { rank: rank, xp: me.xp, n: String(me.name).trim(), av: (await db.prepare("SELECT av FROM users WHERE id = ?").bind(me.id).first() || {}).av || "" } });
     }
 
     if (act === "logout") {
