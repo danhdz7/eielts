@@ -1676,6 +1676,16 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   .stphr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
   .stchip{padding:5px 10px;border-radius:999px;background:var(--surf);border:1px solid var(--line);font-size:.88rem}
   .stpassage p{margin:0 0 .7em}.stpassage p:last-child{margin:0}
+  .aibody{margin-top:6px;line-height:1.6}
+  .aiband{display:flex;align-items:baseline;gap:8px;margin:6px 0}.aiband b{font-size:2.4rem}
+  .aicrit{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .aiul{margin:4px 0 8px;padding-left:20px}
+  .aifix{padding:8px 10px;border-radius:12px;background:var(--surf);border:1px solid var(--line);margin-bottom:8px}.aifix p{margin:2px 0}
+  .aio{color:#e5484d}.aib{color:#2e9e5b}
+  .aichat{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0}
+  .aimsg{padding:9px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap;line-height:1.5;background:var(--surf);border:1px solid var(--line)}
+  .aimsg.user{align-self:flex-end;background:var(--accent,#5b6cff);color:#fff;border-color:transparent}
+  .airow{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.airow .stta{flex:1}.airow .btn-primary{width:auto;padding:10px 16px}
 </style>
 </head>
 <body>
@@ -4653,6 +4663,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       rows: [["Số từ", a.n], ["Số đoạn", a.paras], ["Số câu", a.sents], ["Từ khác nhau", a.uniq + " (" + Math.round(a.lex * 100) + "%)"], ["Từ nối dùng được", a.lk], ["Band ước lượng", a.band.toFixed(1)]],
       tips: tips,
       note: "App chỉ đo được độ dài, bố cục, từ nối và vốn từ. Nó chưa chấm được ngữ pháp và chất lượng lập luận, nên điểm này tối đa là 6.5 và chỉ để bạn theo dõi tiến bộ.",
+      ai: { task: (wr && wr.task) || 2, prompt: (wr && wr.w && wr.w.prompt) || "", text: t },
       again: function () { startWrite((wr && wr.task) || 2); }
     });
     var nErr = lintReport(t);
@@ -4873,6 +4884,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       sb.addEventListener("click", function () { sfx.tap(); showSample(o.sample, o.sampleTitle || "Bài mẫu"); });
       d.appendChild(sb);
     }
+    if (o.ai) aiGradeButton(d, o.ai);
     brAgainFn = o.again;
     stopTimer();
     show("bandres");
@@ -7700,6 +7712,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     hd.appendChild(mk("p", "muted", "Công cụ hỗ trợ luyện thi, mỗi công cụ làm một việc."));
     body.appendChild(hd);
     var T = [
+      ["🤖", "Gia sư AI hỏi đáp", "Hỏi ngữ pháp, từ vựng, cách viết bằng tiếng Việt, miễn phí", ["#c9b8ff", "#35208a", "#9a7dff"], function () { aiTutor(); }],
       ["🪜", "Luyện viết từng bước", "Ghép câu, mô tả biểu đồ, lắp đoạn văn 4 câu", ["#ffd98f", "#7d5310", "#ffc247"], function () { stepsHome("write"); }],
       ["🛠️", "Sửa lỗi Vinglish", "Chạm vào từ sai trong câu dịch từng chữ", ["#ffb0c8", "#7a1c3e", "#ff6f9a"], function () { stepRun("vg"); }],
       ["📖", "Mini Reading", "Bài đọc ngắn kèm câu hỏi True/False/Not Given", ["#c0b0ff", "#2d1a74", "#8f74ff"], function () { stepRun("rd"); }],
@@ -10508,6 +10521,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       stage.appendChild(mk("div", "cap", "Bài mẫu band 6.0"));
       var m = mk("div", "stpassage"); String(it.model).split("|").forEach(function (t) { m.appendChild(mk("p", "", t.trim())); }); stage.appendChild(m);
       stepSpeakBtn(stage, splitSent(String(it.model).replace(/\|/g, " ")), "Nghe bài mẫu");
+      if (wrote) aiGradeButton(stage, { task: 2, prompt: it.question, text: ta.value });
       if (it.vi_tip) stage.appendChild(el("div", "info", esc(it.vi_tip)));
       answer(wrote ? 1 : 0, 1);
     }
@@ -10543,6 +10557,118 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         box.appendChild(ok);
       });
     } catch (e) {}
+  }
+  /* ================================================================
+     Gia sư AI (hỏi đáp) và chấm Writing bằng AI. Gọi /api/ai (Cloudflare).
+     Không có khóa hoặc hết lượt thì báo rõ, các phần khác của app vẫn chạy.
+     ================================================================ */
+  function aiErrMsg(e) {
+    var c = e && e.code;
+    if (c === "offline") return "Cần có mạng để dùng gia sư AI.";
+    if (c === "quota") return "Hôm nay bạn đã dùng hết lượt miễn phí. Mai quay lại nhé.";
+    if (c === "not_configured") return "Gia sư AI chưa được bật. Sẽ có trong bản cập nhật tới.";
+    if (c === "too_short") return "Bài còn quá ngắn để chấm. Viết thêm ít nhất 40 từ.";
+    return "Gia sư AI đang bận. Thử lại sau ít phút.";
+  }
+  function aiCall(payload) {
+    return new Promise(function (res, rej) {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) { rej({ code: "offline" }); return; }
+      var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+      fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+        .then(function (x) {
+          clearTimeout(tm);
+          if (x.d && x.d.ok) res(x.d); else rej({ code: (x.d && x.d.error) || (x.s === 404 ? "not_configured" : "upstream") });
+        })
+        .catch(function () { clearTimeout(tm); rej({ code: "offline" }); });
+    });
+  }
+
+  /* --- Chấm Writing --- */
+  function aiGradeSheet(o) {
+    openSheet(function (box) {
+      box.appendChild(mk("div", "cap", "Gia sư AI chấm bài"));
+      var body = mk("div", "aibody"); box.appendChild(body);
+      body.appendChild(mk("p", "muted", "Đang đọc bài của bạn… khoảng 10–20 giây."));
+      aiCall({ mode: "grade", task: o.task, prompt: o.prompt, text: o.text }).then(function (d) {
+        clear(body);
+        var r = d.result || {};
+        var hd = mk("div", "aiband");
+        hd.appendChild(el("b", "", (typeof r.band === "number" ? r.band.toFixed(1) : "--")));
+        hd.appendChild(mk("span", "", "band ước lượng"));
+        body.appendChild(hd);
+        var cr = mk("div", "aicrit");
+        [["Task Response", r.tr], ["Coherence", r.cc], ["Lexical", r.lr], ["Grammar", r.gra]].forEach(function (c) {
+          var s = mk("span", "stchip", c[0] + " " + (typeof c[1] === "number" ? c[1].toFixed(1) : "--")); cr.appendChild(s);
+        });
+        body.appendChild(cr);
+        if (r.summary) body.appendChild(mk("p", "", r.summary));
+        if (r.strengths && r.strengths.length) {
+          body.appendChild(mk("div", "cap", "Điểm tốt"));
+          var u1 = document.createElement("ul"); u1.className = "aiul"; r.strengths.forEach(function (t) { u1.appendChild(mk("li", "", t)); }); body.appendChild(u1);
+        }
+        if (r.fixes && r.fixes.length) {
+          body.appendChild(mk("div", "cap", "Câu nên sửa"));
+          r.fixes.forEach(function (f) {
+            var c = mk("div", "aifix");
+            c.appendChild(el("p", "aio", "✗ " + esc(f.orig || "")));
+            c.appendChild(el("p", "aib", "✓ " + esc(f.better || "")));
+            c.appendChild(el("p", "dim", esc(f.why || "")));
+            body.appendChild(c);
+          });
+        }
+        if (r.next && r.next.length) {
+          body.appendChild(mk("div", "cap", "Làm tiếp"));
+          var u2 = document.createElement("ul"); u2.className = "aiul"; r.next.forEach(function (t) { u2.appendChild(mk("li", "", t)); }); body.appendChild(u2);
+        }
+        body.appendChild(el("div", "info", "Band do AI ước lượng để tham khảo, không thay giám khảo thật. Bài của bạn được gửi tới Google Gemini để chấm, không lưu trong app."));
+        addProgress(15);
+      }).catch(function (e) { clear(body); body.appendChild(mk("p", "", aiErrMsg(e))); });
+      var cl = mk("button", "btn-ghost", "Đóng"); cl.type = "button"; cl.style.marginTop = "12px";
+      cl.addEventListener("click", function () { sfx.tap(); closeSheet(); });
+      box.appendChild(cl);
+    });
+  }
+  function aiGradeButton(parent, o) {
+    var b = mk("button", "btn-primary", "🤖 Nhờ gia sư AI chấm chi tiết"); b.type = "button"; b.style.marginTop = "12px";
+    b.addEventListener("click", function () { sfx.tap(); aiGradeSheet(o); });
+    parent.appendChild(b);
+  }
+
+  /* --- Gia sư hỏi đáp --- */
+  var AI_CHAT = [];
+  function aiTutor(seed) {
+    openSheet(function (box) {
+      box.appendChild(mk("div", "cap", "Gia sư AI IELTS"));
+      var log = mk("div", "aichat"); box.appendChild(log);
+      function bubble(role, text) {
+        var d = mk("div", "aimsg " + role); d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+      }
+      if (!AI_CHAT.length) bubble("model", "Chào bạn! Mình là gia sư IELTS. Bạn cứ hỏi về ngữ pháp, từ vựng, cách viết hoặc cách làm bài nhé.");
+      AI_CHAT.forEach(function (m) { bubble(m.role, m.text); });
+      var row = mk("div", "airow");
+      var ta = mk("textarea", "stta"); ta.rows = 2; ta.placeholder = "Ví dụ: Khi nào dùng since và for?"; ta.maxLength = 600;
+      var go = mk("button", "btn-primary", "Gửi"); go.type = "button";
+      row.appendChild(ta); row.appendChild(go); box.appendChild(row);
+      var busy = false;
+      function send() {
+        var t = ta.value.trim(); if (!t || busy) return;
+        busy = true; ta.value = "";
+        AI_CHAT.push({ role: "user", text: t }); bubble("user", t);
+        var wait = bubble("model", "…");
+        aiCall({ mode: "tutor", messages: AI_CHAT.slice(-8) }).then(function (d) {
+          wait.textContent = d.reply; AI_CHAT.push({ role: "model", text: d.reply }); addProgress(3);
+        }).catch(function (e) { wait.textContent = aiErrMsg(e); AI_CHAT.pop(); })
+          .then(function () { busy = false; log.scrollTop = log.scrollHeight; });
+      }
+      go.addEventListener("click", function () { sfx.tap(); send(); });
+      ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+      if (seed) { ta.value = seed; }
+      var cl = mk("button", "lnk", "Đóng"); cl.type = "button"; cl.style.marginTop = "8px";
+      cl.addEventListener("click", function () { sfx.tap(); closeSheet(); });
+      box.appendChild(cl);
+    });
   }
 
   function renderQuestion() {
@@ -11210,7 +11336,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }
   } catch (e) {}
 
-  window.__ielts = { stepRun: function (k) { stepRun(k); }, goalCheck: function () { goalCheck(); },
+  window.__ielts = { aiTutor: function (s) { aiTutor(s); }, stepRun: function (k) { stepRun(k); }, goalCheck: function () { goalCheck(); },
     attempt: attempt, listenOnce: listenOnce, startSpeakTest: startSpeakTest,
     coach: { lintText: lintText, colHome: colHome, shadowHome: shadowHome, ideaSheet: ideaSheet, todayPlan: typeof todayPlan === 'function' ? todayPlan : null, n: function () { return [LINT.length, COLS.length, SHADOW.length, IDEAS.length, LINT.filter(function (r) { return !r.re; }).length]; } },
     scoreSpeech: scoreSpeech, state: state, parseImport: parseImport, genMeaning: genMeaning,
