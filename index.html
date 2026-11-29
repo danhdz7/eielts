@@ -4028,16 +4028,14 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     });
     body.appendChild(bc);
 
-    var best = getBest(), ks = Object.keys(best).sort(function (a, b) { return best[b] - best[a]; }).slice(0, 10);
+    var best = getBest(), ks = Object.keys(best).sort(function (a, b) { return best[b] - best[a]; });
     var tc = mk("div", "card"); tc.style.marginTop = "12px";
-    tc.appendChild(mk("h2", "", "Điểm cao nhất theo chủ đề"));
-    if (!ks.length) tc.appendChild(mk("div", "empty", "Chưa có điểm nào."));
-    ks.forEach(function (k) {
-      var r = mk("div", "bandrow");
-      r.appendChild(mk("span", "bl", shortTopic(k)));
-      r.appendChild(mk("span", "bv", best[k] + "%"));
-      tc.appendChild(r);
-    });
+    tc.appendChild(mk("h2", "", "Điểm cao nhất"));
+    var topBand = 0; bands.forEach(function (b) { if (b.overall > topBand) topBand = b.overall; });
+    var r1 = mk("div", "bandrow"); r1.appendChild(mk("span", "bl", "Thi thử (band tổng)"));
+    r1.appendChild(mk("span", "bv", topBand ? topBand.toFixed(1) : "—")); tc.appendChild(r1);
+    var r2 = mk("div", "bandrow"); r2.appendChild(mk("span", "bl", ks.length ? "Bài làm tốt nhất: " + shortTopic(ks[0]) : "Bài làm tốt nhất"));
+    r2.appendChild(mk("span", "bv", ks.length ? best[ks[0]] + "%" : "—")); tc.appendChild(r2);
     body.appendChild(tc);
   }
 
@@ -5810,10 +5808,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }
   }
   // Ảnh đại diện trong hội thoại: người học dùng ảnh của mình, người đối thoại dùng chân dung 3D hợp giọng (nam/nữ, Mỹ/Anh)
-  var BOT_FACE = { af_heart: "heart", af_nicole: "heart", af_sarah: "heart", af_bella: "bella", af_sky: "bella", af_nova: "bella",
-    bf_emma: "emma", bf_isabella: "emma", bf_lily: "emma", bf_alice: "alice",
-    am_michael: "michael", am_liam: "michael", am_puck: "michael", am_adam: "adam", am_onyx: "adam",
-    bm_daniel: "daniel", bm_lewis: "daniel", bm_george: "george", bm_fable: "george" };
+  var BOT_FACE = { af_heart: "heart", af_bella: "bella", af_sky: "sky", af_nicole: "nicole", af_sarah: "sarah", af_nova: "nova", am_michael: "michael", am_liam: "liam", am_adam: "adam", am_onyx: "onyx", am_puck: "puck", bf_emma: "emma", bf_isabella: "isabella", bf_alice: "alice", bf_lily: "lily", bm_daniel: "daniel", bm_lewis: "lewis", bm_george: "george", bm_fable: "fable" };
   function botFace() {
     var v = (typeof vPrefs !== "undefined" && vPrefs && vPrefs.ai) || "af_heart";
     var fem = /^.f_/.test(v), uk = /^b/.test(v);
