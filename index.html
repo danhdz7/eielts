@@ -9826,10 +9826,11 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }
     stopSpeaking();
     try { if (audioCtx && audioCtx.state === "running") audioCtx.suspend(); } catch (e) {}
+    // iOS Safari: AudioContext phải tạo + resume ngay trong lúc chạm nút, nếu không sẽ im lặng ("micro không có tín hiệu")
+    try { var AC0 = window.AudioContext || window.webkitAudioContext; ac = new AC0(); if (ac.resume) ac.resume(); } catch (e) { ac = null; }
     setTimeout(function () { if (stopped) return; navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 } }).then(function (st) {
-      if (stopped) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+      if (stopped || !ac) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = st;
-      var AC = window.AudioContext || window.webkitAudioContext; ac = new AC();
       if (ac.state === "suspended" && ac.resume) ac.resume();
       sr = ac.sampleRate; src = ac.createMediaStreamSource(st);
       proc = ac.createScriptProcessor(4096, 1, 1);
