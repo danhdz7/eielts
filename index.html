@@ -3748,7 +3748,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     set.appendChild(mk("h2", "", "Cài đặt"));
     set.appendChild(setRow("🗣️ Giọng đọc", voiceLabel(), function () { openSettings("tutor"); }));
     set.appendChild(setRow("🎚️ Tốc độ đọc", (vPrefs.rate || .95).toFixed(2) + "×", function () { openSettings("voice"); }));
-    set.appendChild(setRow("🌐 Ngôn ngữ / Language", LANG === "en" ? "English" : "Tiếng Việt", function () { langSheet(); }));
+    set.appendChild(setRow(LANG === "en" ? "🌐 Language" : "🌐 Ngôn ngữ / Language", LANG === "en" ? "English" : "Tiếng Việt", function () { langSheet(); }));
     set.appendChild(setRow("🌓 Giao diện", themeMode() === "light" ? "Sáng" : themeMode() === "system" ? "Theo máy" : "Tối", function () { openSettings("theme"); }));
     set.appendChild(setRow("文A Hiện tiếng Việt", trOn() ? "Bật" : "Tắt", function () {
       write("ielts_tr", !trOn()); applyTr(); renderProfile();
@@ -3764,6 +3764,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     set.appendChild(setRow("💾 Sao lưu & khôi phục", "", function () { backupScreen(); }));
     set.appendChild(setRow("🧭 Kiểm tra đầu vào", (read("ielts_level", null) || {}).k || "Chưa làm", function () { chooseEntry(); }));
     set.appendChild(setRow("📤 Chia sẻ tiến độ", "", function () { shareProgress(); }));
+    set.appendChild(setRow("🔗 Chia sẻ app với bạn bè", "", function () { shareApp(); }));
     if (!isStandalone()) set.appendChild(setRow("📲 Tải app về máy", "", function () { doInstall(); }));
     set.appendChild(setRow("⭐ Đánh giá app", (rateState().stars ? rateState().stars + " sao" : ""), function () { rateSheet(true); }));
     set.appendChild(setRow("👋 Xem lại phần giới thiệu", "", function () { showIntro(true); }));
@@ -3815,6 +3816,15 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     body.appendChild(el("p", "dim", "eIELTS · lưu trên máy này. Nội dung: " + state.words.length + " từ · " + (state.all.length + state.genFill.length) + " câu · " + (state.scenarios || []).length + " tình huống."));
   }
 
+  function shareApp() {
+    var url = "https://eielts.id.vn", txt = "Mình đang học IELTS bằng eIELTS: miễn phí, có giọng đọc AI, luyện nói, viết và gia sư AI. Vào học thử nhé:";
+    sfx.tap();
+    if (navigator.share) { navigator.share({ title: "eIELTS", text: txt, url: url }).catch(function () {}); return; }
+    try {
+      navigator.clipboard.writeText(txt + " " + url).then(function () { toast("Đã chép link eIELTS, dán gửi cho bạn bè nhé."); },
+        function () { toast(url); });
+    } catch (e) { toast(url); }
+  }
   function shareProgress() {
     var s = getStats(), ctx = achContext();
     var txt = "Mình đang học IELTS trên eIELTS: " + (s.xp || 0) + " EXP, chuỗi " + currentStreak() +
@@ -5768,7 +5778,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       var b = mk("button", "artcard"); b.type = "button"; b.style.setProperty("--i", i);
       b.appendChild(mk("div", "ac", catName(t.cat) + (done[t.id] ? "  ·  ĐÃ ĐỌC" : "")));
       b.appendChild(mk("h4", "", t.title));
-      b.appendChild(mk("p", "", String(t.body || "").split("\n")[0].slice(0, 95) + "…"));
+      var fp = String(t.body || "").split("\n")[0]; if (LANG === "en") fp = i18nStr(fp);
+      b.appendChild(mk("p", "", fp.slice(0, 95) + "…"));
       b.appendChild(mk("div", "mt", (t.mins || 2) + " phút đọc"));
       b.addEventListener("click", function () { sfx.tap(); openTip(t); });
       box.appendChild(b);
@@ -8364,7 +8375,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function i18nNode(root) {
     if (LANG !== "en" || !I18N || !root) return;
     if (root.nodeType === 3) { i18nText(root); return; }
-    if (root.nodeType !== 1 || i18nSkip(root)) return;
+    if (root.nodeType !== 1) return;
+    if (i18nSkip(root)) { i18nAttrs(root); return; }
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
       acceptNode: function (n) {
         if (n.nodeType === 1) return n.matches(I18N_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
@@ -8386,7 +8398,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     if (nv !== v) { I18N_ORIG.set(t, v); t.nodeValue = nv; }
   }
   function i18nAttrs(e) {
-    if (i18nSkip(e)) return;
+    if (e.closest && e.closest("[data-noi18n]")) return;
     I18N_ATTR.forEach(function (a) {
       var v = e.getAttribute && e.getAttribute(a);
       if (v && /[^\x00-\x7F]/.test(v)) { var nv = i18nStr(v); if (nv !== v) e.setAttribute(a, nv); }
@@ -8444,7 +8456,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function langSheet() {
     openSheet(function (box) {
       box.appendChild(mk("div", "cap", "Cài đặt"));
-      var h = mk("h2", "", "Ngôn ngữ / Language"); h.style.fontSize = "1.4rem"; box.appendChild(h);
+      var h = mk("h2", "", LANG === "en" ? "Language" : "Ngôn ngữ / Language"); h.style.fontSize = "1.4rem"; box.appendChild(h);
       [["vi", "🇻🇳 Tiếng Việt"], ["en", "🇬🇧 English"]].forEach(function (x) {
         var b = mk("button", LANG === x[0] ? "btn-primary" : "btn-line", x[1]); b.type = "button"; b.style.marginTop = "10px";
         b.setAttribute("data-noi18n", "1");
@@ -9070,10 +9082,28 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     return "";
   }
   function vNorm(s) { return String(s || "").toLowerCase(); }
+  // Ô tìm kiếm hiểu cả band: "band 5", "band 3-4", "7+", "b1", "c2" lọc theo band hoặc bậc CEFR, phần còn lại tìm theo từ
+  function vParseQ(raw) {
+    var q = vNorm(raw).trim(), band = null, lvl = null, m;
+    if ((m = q.match(/(?:^|\s)band\s*(3\s*[-–]\s*4|[3-7]\+?)(?=\s|$)/))) {
+      var n = m[1].replace(/\s/g, "");
+      band = n.charAt(0) === "3" || n.charAt(0) === "4" ? "4" : n.charAt(0);
+      q = q.replace(m[0], " ").trim();
+    } else if ((m = q.match(/(?:^|\s)(a1|a2|b1|b2|c1|c2)(?=\s|$)/))) {
+      lvl = m[1].toUpperCase();
+      q = q.replace(m[0], " ").trim();
+    } else if (/^[3-7]\+?$/.test(q) || /^3\s*[-–]\s*4$/.test(q)) {
+      band = q.charAt(0) === "3" ? "4" : q.charAt(0); q = "";
+    }
+    if (band === "7" || band === "4" || band === "5" || band === "6") {} else if (band) band = null;
+    return { q: q.replace(/\s+/g, " "), band: band, lvl: lvl };
+  }
   function vFiltered() {
-    var q = vNorm(vstate.q).trim(), b = vstate.band;
+    var P = vParseQ(vstate.q), q = P.q, b = vstate.band;
     return state.words.filter(function (w) {
       if (b !== "all" && vBandOf(w) !== b) return false;
+      if (P.band && vBandOf(w) !== P.band) return false;
+      if (P.lvl && cefrOf(w) !== P.lvl) return false;
       if (q && vNorm(w.w).indexOf(q) < 0 && vNorm(w.vi).indexOf(q) < 0) return false;
       return true;
     });
@@ -9157,7 +9187,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
     // tìm kiếm
     var inp = document.createElement("input"); inp.type = "search"; inp.className = "tinput nbsearch";
-    inp.placeholder = "Tìm từ tiếng Anh hoặc nghĩa tiếng Việt…"; inp.value = vstate.q;
+    inp.placeholder = "Tìm từ, nghĩa tiếng Việt, hoặc band (vd: band 5, B1)…"; inp.value = vstate.q;
     var tmr = null;
     inp.addEventListener("input", function () {
       clearTimeout(tmr);
@@ -9191,6 +9221,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }
     body.appendChild(mk("p", "dim vcount", all.length.toLocaleString("vi-VN") + " từ đang hiển thị"));
 
+    var PQ = vParseQ(vstate.q);
+    if (PQ.band || PQ.lvl) { vstate.mode = vstate.mode === "az" ? "band" : vstate.mode; VBANDS.forEach(function (b) { if (!PQ.band || b.k === PQ.band) vstate.open["b" + b.k] = true; }); }
     if (vstate.mode === "band") {
       VBANDS.forEach(function (b) {
         var list = all.filter(function (w) { return vBandOf(w) === b.k; }).sort(vSort);
@@ -9721,7 +9753,11 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       wspLoad(function (err) {
         if (err) { rej(new Error(err)); return; }
         var id = ++wsp.seq; wsp.pending[id] = { res: res, rej: rej };
-        wsp.w.postMessage({ type: "asr", id: id, pcm: pcm }, [pcm.buffer]);
+        // chuẩn hóa âm lượng + thêm 0.3 s im lặng hai đầu: Whisper nghe rõ âm đầu/cuối, bớt chữ rác
+        var pk = 0, k, pad = 4800; for (k = 0; k < pcm.length; k++) { var av = Math.abs(pcm[k]); if (av > pk) pk = av; }
+        var g = pk > 0.003 ? Math.min(12, 0.8 / pk) : 1, x = new Float32Array(pcm.length + pad * 2);
+        for (k = 0; k < pcm.length; k++) x[pad + k] = pcm[k] * g;
+        wsp.w.postMessage({ type: "asr", id: id, pcm: x }, [x.buffer]);
       });
     });
   }
@@ -9765,7 +9801,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }
     stopSpeaking();
     try { if (audioCtx && audioCtx.state === "running") audioCtx.suspend(); } catch (e) {}
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (st) {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 } }).then(function (st) {
       if (stopped) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = st;
       var AC = window.AudioContext || window.webkitAudioContext; ac = new AC();
@@ -9799,7 +9835,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     return { stop: function () { finish(null); }, abort: function () { o.onEnd = function () {}; finish("aborted"); } };
   }
   function cleanAsr(t) {
-    return String(t || "").replace(/\[[^\]]*\]|\([^)]*\)/g, " ")
+    t = String(t || "").replace(/\[[^\]]*\]|\([^)]*\)/g, " ");
+    if (/^\W*(thank you( so much| very much)?|thanks( for watching)?|uh|um|hmm+|\.+)\W*$/i.test(t.trim())) return "";   // chữ rác Whisper hay bịa ra khi im lặng
+    return t
       .replace(/\b(\d{1,2})(:\d\d)?\s*([ap])\.?\s?m\b\.?/gi, "$1")     // "6am" -> "6" (chấm điểm coi 6 = six)
       .replace(/\s+/g, " ").trim();
   }
@@ -10907,7 +10945,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     $("spkTag").textContent = q.topic || "Luyện nói";
     renderWords($("spkSentence"), sp.toks, null);
     var mc = $("spkMeaning");
-    mc.textContent = q.meaning ? "Từ cần nhớ: " + q.options[q.answer] + " = " + q.meaning : "";
+    mc.textContent = q.meaning ? (LANG === "en" ? "Key word: " + q.options[q.answer] : "Từ cần nhớ: " + q.options[q.answer] + " = " + q.meaning) : "";
     mc.style.display = q.meaning ? "inline-block" : "none";
     $("spkResult").className = "spk-result"; $("spkResult").innerHTML = "";
     $("spkNext").style.display = "none";
