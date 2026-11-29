@@ -82,7 +82,7 @@ async function callLLM(env, kind, a) {
       const text = await p.run(env, a);
       if (!text) { tried.push(p.id + ":empty"); continue; }
       if (a.json) { try { JSON.parse(text); } catch (e) { tried.push(p.id + ":parse"); continue; } }
-      return { text, via: p.id };
+      return { text, via: p.id, tried };
     } catch (e) { tried.push(p.id + ":" + (e.status || (e.name === "TimeoutError" ? "timeout" : "err"))); }
   }
   const e = new Error("llm"); e.tried = tried; throw e;
@@ -115,12 +115,12 @@ export async function onRequestPost({ request, env }) {
       const user = `Loại bài: IELTS Writing Task ${task}. Yêu cầu tối thiểu: ${task === 1 ? 150 : 250} từ. Bài có ${words} từ.\n\nĐỀ BÀI:\n${prompt}\n\nBÀI LÀM:\n${essay}`;
       
       const r = await callLLM(env, "grade", { sys: GRADE_SYS, msgs: [{ role: "user", text: user }], temp: 0.3, max: 2200, json: true });
-      return json({ ok: true, result: JSON.parse(r.text), via: r.via });
+      return json({ ok: true, result: JSON.parse(r.text), via: r.via, tried: r.tried });
     }
     const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-8).map(m => ({ role: m.role === "model" ? "model" : "user", text: String(m.text || "").slice(0, 900) }));
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "bad_request" }, 400);
     const r = await callLLM(env, "tutor", { sys: TUTOR_SYS, msgs, temp: 0.5, max: 700 });
-    return json({ ok: true, reply: r.text, via: r.via });
+    return json({ ok: true, reply: r.text, via: r.via, tried: r.tried });
   } catch (e) {
     return json({ error: "upstream", tried: e.tried || null }, 502);
   }
