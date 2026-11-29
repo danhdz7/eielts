@@ -1569,6 +1569,33 @@
   html[data-theme="light"] .sk1{stop-color:#b9d2ff}
   html[data-theme="light"] .sk2{stop-color:#dce8ff}
   html[data-theme="light"] .sk3{stop-color:#f6f1ff}
+  .chip-btn.go{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important;font-weight:800}
+
+  /* ===================== Shadowing: IPA dưới từng từ, mục tiêu, nút ===================== */
+  .shen.stack{display:flex;flex-wrap:wrap;gap:4px 8px;line-height:1.2}
+  .shen.stack .shw{display:inline-flex;flex-direction:column;align-items:center;padding:3px 4px}
+  .shw .si{font-family:ui-monospace,Menlo,monospace;font-size:.72rem;font-weight:500;color:#b8c4ff;margin-top:2px;letter-spacing:0}
+  .shw.ok .si{color:#9de8bd} .shw.bad .si{color:#ffb3bd}
+  .shgoal{color:#ffd84a}
+  .shdots{display:flex;gap:5px;flex-wrap:wrap;margin:-2px 0 10px}
+  .shdots i{width:18px;height:6px;border-radius:99px;background:rgba(140,155,210,.35)}
+  .shdots i.ok{background:#34d399} .shdots i.bad{background:#fb7185} .shdots i.cur{outline:2px solid #60a5fa;outline-offset:1px}
+  .shtip{margin-top:6px;font-size:.84rem;opacity:.9;line-height:1.45}
+  .shact{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}
+  .shact:empty{display:none}
+  .shsum{display:flex;align-items:center;gap:12px}
+  .shsum b{font-size:2rem}
+  html[data-theme="light"] .shw .si{color:#4b5fae}
+  html[data-theme="light"] .shw.ok .si{color:#0f8a52} html[data-theme="light"] .shw.bad .si{color:#c2334d}
+  html[data-theme="light"] .shw.ok{color:#0f9d58} html[data-theme="light"] .shw.bad{color:#d6334f}
+  html[data-theme="light"] .shipa{color:#4b5fae}
+  html[data-theme="light"] .shvi{color:#4a5784}
+  html[data-theme="light"] .shgoal{color:#b7791f}
+  html[data-theme="light"] .shres b.good{color:#0f9d58} html[data-theme="light"] .shres b.mid{color:#b7791f} html[data-theme="light"] .shres b.low{color:#d6334f}
+  html[data-theme="light"] .lkipa,html[data-theme="light"] .vipa{color:#4b5fae!important}
+  html[data-theme="light"] label{color:#4a5784}
+  html[data-theme="light"] .shnav,html[data-theme="light"] .shbtn{background:#fff;color:#1e3a8a!important;box-shadow:0 2px 8px rgba(30,50,110,.12)}
+  html[data-theme="light"] .shdots i{background:rgba(30,50,110,.14)}
 </style>
 </head>
 <body>
@@ -2044,7 +2071,7 @@
     <div class="card" style="text-align:center">
       <div style="font-size:3rem;margin-bottom:6px">🎙️</div>
       <h2 style="margin-bottom:4px">Nói tự do rồi xem mình nói thế nào</h2>
-      <p class="muted" style="margin-bottom:0">Chọn một chủ đề, bấm micro và nói 30–90 giây. App sẽ đo tốc độ, đếm từ đệm, ước lượng band.</p>
+      <p class="muted" style="margin-bottom:0">Chọn một chủ đề, bấm micro và nói thoải mái, dài ngắn tùy bạn. App sẽ đo tốc độ, đếm từ đệm, ước lượng band.</p>
     </div>
     <div class="panel">
       <label for="anTopic">Chủ đề để nói</label>
@@ -2057,7 +2084,7 @@
       <div class="mic-hint" id="anHint">Bấm để bắt đầu nói</div>
       <div class="heard" id="anLive"></div>
     </div>
-    <div class="info aninfo">App không ghi âm. Chrome dùng dịch vụ nhận diện giọng nói của Google để chuyển lời bạn nói thành chữ. Cần Chrome và cho phép micro.</div>
+    <div class="info aninfo">Nói bao lâu tùy bạn, bấm micro lần nữa để dừng. Giọng được chấm ngay trên máy, không gửi đi đâu. Chỉ cần cho phép micro.</div>
   </div>
   <div id="anResult" style="display:none"></div>
 </section>
@@ -5146,7 +5173,7 @@
       '<div class="gv"><b>' + label + '</b><small>' + sub + '</small></div></div>';
   }
 
-  function renderAnalysis(a) {
+  function renderAnalysis(a, shortTalk) {
     var box = clear($("anResult"));
     $("anIntro").style.display = "none";
     box.style.display = "block";
@@ -5155,6 +5182,7 @@
     top.appendChild(mk("div", "cap", "Band ước lượng cho phần nói này"));
     top.appendChild(mk("div", "bandbig", a.band.toFixed(1)));
     top.appendChild(el("p", "muted", "Nói " + a.sec + " giây · " + a.n + " từ · " + a.u + " từ khác nhau"));
+    if (shortTalk) top.appendChild(el("p", "muted", "Bài nói ngắn nên band chỉ để tham khảo. Nói dài hơn (khoảng 1 phút) thì kết quả sát hơn."));
     box.appendChild(top);
 
     var g = mk("div", "card"); g.style.marginTop = "12px";
@@ -5264,12 +5292,8 @@
   function afterRec(ms, err) {
     try { if (window.__myVoice) window.__myVoice($("anHint")); } catch (e) {}
     if (!an.segs.length) { $("anHint").textContent = errMsg(err || "no-speech"); return; }
-    if (ms < 8000) {
-      $("anHint").textContent = "Mới " + Math.round(ms / 1000) + " giây. Hãy nói ít nhất 30 giây rồi dừng, bảng phân tích mới có ý nghĩa.";
-      an.segs = [];
-      return;
-    }
-    showLoading("Đang phân tích…", function () { renderAnalysis(analyseSpeech(an.segs, ms)); });
+    var shortTalk = ms < 20000;
+    showLoading("Đang phân tích…", function () { renderAnalysis(analyseSpeech(an.segs, ms), shortTalk); });
   }
   function bindAnalyzer() {
     $("anTopic").addEventListener("change", function () { $("anPrompt").textContent = AN_TOPICS[+this.value].p; });
@@ -5518,19 +5542,16 @@
     card.appendChild(skip);
     box.appendChild(card);
     setupMic(mic, hint);
+    var tried = null; // lần đọc tốt nhất của câu này
     function done(sc, note) {
       if (!bs || bs.locked) return;
       bs.locked = true;
       mic.disabled = true; skip.disabled = true;
       bs.score += sc; bs.answered++;
       brHearts();
-      if (sc >= 3) { sfx.ok(); buzz(15); } else { sfx.bad(); }
       if (sc < 3) bs.review.push({ q: best.en, a: note, extras: [best.vi || ""] });
       brMsg("b", best.en, best.vi);
-      setTimeout(function () {
-        if (!bs) return;
-        bs.locked = false; bs.i++; clear($("brChoices")); brStep();
-      }, 1200);
+      bs.locked = false; bs.i++; clear($("brChoices")); brStep();
     }
     mic.addEventListener("click", function () {
       if (bs.locked) return;
@@ -5539,14 +5560,19 @@
         if (r.manual) { done(3, ""); return; }
         noteSkill("pron", r.score);
         var sc = r.score >= 75 ? 3 : r.score >= 55 ? 2 : 1;
-        hint.textContent = r.score + "% " + (sc === 3 ? "nghe rõ rồi" : sc === 2 ? "tạm được" : "chưa rõ, nghe lại rồi đọc chậm hơn");
-        done(sc, "Máy chỉ nghe được " + r.score + "%" + (r.heard ? ", nghe thành: " + r.heard : ""));
+        if (!tried || r.score > tried.score) tried = { score: r.score, sc: sc, heard: r.heard };
+        if (sc >= 3) { sfx.ok(); buzz(15); } else { sfx.bad(); }
+        hint.textContent = r.score + "% " + (sc === 3 ? "nghe rõ rồi!" : sc === 2 ? "tạm được" : "chưa rõ") +
+          (sc === 3 ? " Bấm Tiếp tục khi bạn xem xong." : " · Mục tiêu 75%. Nghe mẫu rồi bấm micro đọc lại, hoặc bấm Tiếp tục.");
+        skip.textContent = "Tiếp tục ›";
+        skip.className = "btn-primary";
       });
     });
     skip.addEventListener("click", function () {
       if (bs.locked) return;
       sfx.tap();
-      done(1, "Bỏ qua, chưa đọc câu này");
+      if (tried) done(tried.sc, "Máy chỉ nghe được " + tried.score + "%" + (tried.heard ? ", nghe thành: " + tried.heard : ""));
+      else done(1, "Bỏ qua, chưa đọc câu này");
     });
   }
   function brPick(t, c, btn, wrap) {
@@ -5565,10 +5591,15 @@
     }
     brMsg("b", c.en, c.vi, c.score >= 3 ? "" : "");
     speak(c.en, { force: true });
-    setTimeout(function () {
+    var nx = mk("button", "btn-primary brnext", "Tiếp tục ›"); nx.type = "button";
+    nx.style.marginTop = "12px";
+    nx.addEventListener("click", function () {
       if (!bs) return;
+      sfx.tap(); stopSpeaking();
       bs.locked = false; bs.i++; clear($("brChoices")); brStep();
-    }, 1500);
+    });
+    wrap.parentNode.appendChild(nx);
+    setTimeout(function () { try { nx.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }, 60);
   }
   function brFinish() {
     clearTimeout(bs.tm); stopTimer();
@@ -7959,14 +7990,14 @@
   }
 
   /* ============ Shadowing từng câu ============ */
-  var sh = null;
+  var sh = null, SH_PASS = 80;
   function shadowHome() {
     if (!SHADOW.length) { toast("Bài shadowing chưa tải xong."); return; }
     var done = read("ielts_shadow", {}) || {};
     openSheet(function (box) {
       box.appendChild(mk("div", "cap", "Shadowing · nghe rồi nói lại từng câu"));
       var h = mk("h2", "", "Luyện nói theo câu mẫu"); h.style.fontSize = "1.4rem"; box.appendChild(h);
-      box.appendChild(el("p", "muted", "Mỗi câu có phiên âm IPA và bản dịch. Bấm vào một từ để xem nghĩa và lưu. Bấm micro để nói lại, app tô xanh từ đúng, đỏ từ sai."));
+      box.appendChild(el("p", "muted", "Cách học: <b>1.</b> Nghe câu mẫu (🔁, 🐢 nghe chậm). <b>2.</b> Bấm 🎤 nói lại. <b>3.</b> Đạt từ <b>" + SH_PASS + "%</b> là qua câu, chưa đạt thì thử lại hoặc bỏ qua. Bấm vào từ để xem nghĩa, phiên âm."));
       [1, 2].forEach(function (part) {
         box.appendChild(mk("div", "cap", "Speaking Part " + part));
         SHADOW.filter(function (s) { return Number(s.part) === part; }).forEach(function (s) {
@@ -7994,9 +8025,11 @@
       var h = mk("h2", "", s.title); h.style.fontSize = "1.3rem"; box.appendChild(h);
       if (s.question) box.appendChild(el("p", "muted", "Giám khảo: <i>" + esc(s.question) + "</i>"));
       var prog = mk("div", "shprog"); box.appendChild(prog);
+      var dots = mk("div", "shdots"); box.appendChild(dots);
       var card = mk("div", "shcard"); box.appendChild(card);
       var pop = mk("div", "shpop"); pop.style.display = "none"; box.appendChild(pop);
       var res = mk("div", "shres"); box.appendChild(res);
+      var act = mk("div", "shact"); box.appendChild(act);
       var ctl = mk("div", "shctl");
       function btn(lbl, cls, fn) { var b = mk("button", cls, lbl); b.type = "button"; b.setAttribute("data-noi3", "1"); b.addEventListener("click", fn); ctl.appendChild(b); return b; }
       btn("‹", "shnav", function () { if (sh.i > 0) { sh.i--; paint(); } });
@@ -8009,18 +8042,28 @@
       box.appendChild(tr);
       tr.querySelector("input").addEventListener("change", function (e) { card.classList.toggle("novi", !e.target.checked); });
       function cur() { return s.sentences[sh.i]; }
+      function ipaToks(c, n) {
+        if (!c.ipa) return null;
+        var t = c.ipa.replace(/^\/|\/$/g, "").trim().split(/\s+/);
+        return t.length === n ? t : null;
+      }
       function paint(marks) {
         var c = cur();
-        prog.textContent = "Câu " + (sh.i + 1) + " / " + s.sentences.length;
-        var toks = c.en.split(/\s+/), keys = (c.keys || []).join(" ").toLowerCase();
+        prog.innerHTML = "Câu " + (sh.i + 1) + " / " + s.sentences.length + ' · <span class="shgoal">Mục tiêu ' + SH_PASS + "%</span>";
+        clear(dots);
+        s.sentences.forEach(function (x, i) {
+          var sc = sh.scores[i], d = mk("i", (i === sh.i ? "cur " : "") + (sc == null ? "" : sc >= SH_PASS ? "ok" : "bad"));
+          dots.appendChild(d);
+        });
+        var toks = c.en.split(/\s+/), keys = (c.keys || []).join(" ").toLowerCase(), it = ipaToks(c, toks.length);
         var html = toks.map(function (t, i) {
           var clean = t.toLowerCase().replace(/[^a-z'-]/g, "");
           var cls = "shw" + (keys.indexOf(clean) >= 0 && clean.length > 2 ? " key" : "") + (marks ? (marks[i] ? " ok" : " bad") : "");
-          return '<span class="' + cls + '" data-w="' + esc(t) + '">' + esc(t) + "</span>";
+          return '<span class="' + cls + '" data-w="' + esc(t) + '"><span class="sww">' + esc(t) + "</span>" + (it ? '<span class="si">' + esc(it[i]) + "</span>" : "") + "</span>";
         }).join(" ");
-        card.innerHTML = '<div class="shen">' + html + "</div>" + (c.ipa ? '<div class="shipa">' + esc(c.ipa) + "</div>" : "") + '<div class="shvi">' + esc(c.vi || "") + "</div>";
+        card.innerHTML = '<div class="shen' + (it ? " stack" : "") + '">' + html + "</div>" + (c.ipa && !it ? '<div class="shipa">' + esc(c.ipa) + "</div>" : "") + '<div class="shvi">' + esc(c.vi || "") + "</div>";
         pop.style.display = "none";
-        if (!marks) clear(res);
+        if (!marks) { clear(res); clear(act); }
       }
       card.addEventListener("click", function (e) {
         var w = e.target.closest && e.target.closest(".shw"); if (!w) return;
@@ -8052,8 +8095,28 @@
           if (!best) { res.textContent = "Chưa nghe rõ, thử lại nhé."; return; }
           sh.scores[sh.i] = Math.max(sh.scores[sh.i] || 0, best.pct);
           paint(best.marks);
-          res.innerHTML = '<b class="' + (best.pct >= 80 ? "good" : best.pct >= 50 ? "mid" : "low") + '">' + best.pct + "%</b> · " + best.ok + "/" + best.total + " từ đúng" + (best.pct >= 80 ? " · Tốt lắm!" : " · Nghe lại rồi thử thêm lần nữa");
-          (best.pct >= 80 ? sfx.ok : sfx.bad)();
+          var pass = best.pct >= SH_PASS;
+          var miss = cur().en.split(/\s+/).filter(function (w, i) { return best.marks && best.marks[i] === false; }).map(function (w) { return w.replace(/[^A-Za-z']/g, ""); }).filter(Boolean);
+          res.innerHTML = '<b class="' + (pass ? "good" : best.pct >= 50 ? "mid" : "low") + '">' + best.pct + "%</b> · " + best.ok + "/" + best.total + " từ đúng · " +
+            (pass ? "<b class=\"good\">Đạt ✓</b>" : "Chưa đạt (cần " + SH_PASS + "%)") +
+            (!pass && miss.length ? '<div class="shtip">Từ đọc chưa đúng: <b>' + esc(miss.slice(0, 6).join(", ")) + "</b>. Bấm vào từ đỏ để nghe riêng, bấm 🐢 nghe chậm cả câu rồi đọc lại.</div>" : "");
+          clear(act);
+          var last = sh.i >= s.sentences.length - 1;
+          if (pass) {
+            sfx.ok(); buzz(15);
+            var nx = mk("button", "btn-primary", last ? "Hoàn thành bài ›" : "Câu tiếp ›"); nx.type = "button"; nx.setAttribute("data-noi3", "1");
+            nx.addEventListener("click", function () { sfx.tap(); if (last) finish(); else { sh.i++; paint(); setTimeout(function () { speak(cur().en, { force: true }); }, 300); } });
+            act.appendChild(nx);
+            var ag = mk("button", "btn-ghost", "Đọc lại cho hay hơn"); ag.type = "button"; ag.setAttribute("data-noi3", "1");
+            ag.addEventListener("click", function () { record(); }); act.appendChild(ag);
+          } else {
+            sfx.bad();
+            var rt = mk("button", "btn-primary", "🎤 Thử lại"); rt.type = "button"; rt.setAttribute("data-noi3", "1");
+            rt.addEventListener("click", function () { record(); }); act.appendChild(rt);
+            var sk = mk("button", "btn-ghost", last ? "Bỏ qua, xem kết quả" : "Bỏ qua câu này ›"); sk.type = "button"; sk.setAttribute("data-noi3", "1");
+            sk.addEventListener("click", function () { sfx.tap(); if (last) finish(); else { sh.i++; paint(); setTimeout(function () { speak(cur().en, { force: true }); }, 300); } });
+            act.appendChild(sk);
+          }
         });
       }
       var ctlRef = null;
@@ -8062,7 +8125,21 @@
         var avg = vals.length ? Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / s.sentences.length) : 0;
         var d = read("ielts_shadow", {}) || {}; d[s.id] = Math.max(d[s.id] || 0, avg); write("ielts_shadow", d);
         addProgress(10 + vals.length * 3);
-        closeSheet(); toast("Xong bài shadowing · điểm trung bình " + avg + "%"); confetti(24);
+        var passed = Object.keys(sh.scores).filter(function (k) { return sh.scores[k] >= SH_PASS; }).length;
+        var failIdx = s.sentences.map(function (x, i) { return i; }).filter(function (i) { return !(sh.scores[i] >= SH_PASS); });
+        clear(act); clear(res);
+        res.innerHTML = '<div class="shsum"><b class="' + (avg >= SH_PASS ? "good" : avg >= 50 ? "mid" : "low") + '">' + avg + "%</b><span>Điểm trung bình · đạt " + passed + "/" + s.sentences.length + " câu</span></div>" +
+          (failIdx.length ? '<div class="shtip">Còn ' + failIdx.length + " câu chưa đạt " + SH_PASS + "%. Luyện lại các câu đó để thuộc bài.</div>" : '<div class="shtip">Bạn đạt hết các câu. Giỏi lắm!</div>');
+        if (failIdx.length) {
+          var again = mk("button", "btn-primary", "Luyện lại câu chưa đạt"); again.type = "button"; again.setAttribute("data-noi3", "1");
+          again.addEventListener("click", function () { sh.i = failIdx[0]; paint(); setTimeout(function () { speak(cur().en, { force: true }); }, 300); });
+          act.appendChild(again);
+        }
+        var ok = mk("button", failIdx.length ? "btn-ghost" : "btn-primary", "Xong"); ok.type = "button"; ok.setAttribute("data-noi3", "1");
+        ok.addEventListener("click", function () { closeSheet(); });
+        act.appendChild(ok);
+        if (avg >= SH_PASS) confetti(24);
+        try { res.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
       }
       paint();
       setTimeout(function () { speak(cur().en, { force: true }); }, 500);
@@ -10259,8 +10336,17 @@
   $("turnHear").addEventListener("click", function () {
     if (tk && tk.cur && !speak(tk.cur.t.en, { el: $("turnHear") })) toast("Thiết bị này chưa hỗ trợ đọc giọng nói.");
   });
+  function turnSkipReset() { var b = $("turnSkip"); b.textContent = "⏭ Bỏ qua"; b.className = "chip-btn"; }
   $("turnSkip").addEventListener("click", function () {
-    if (tk && tk.cur) { stopListening(); completeTurn(0, null, "", true); }
+    if (!tk || !tk.cur) return;
+    stopListening();
+    var c = tk.cur;
+    turnSkipReset();
+    if (c.best) {
+      if (c.best.score >= 70) { sfx.ok(); buzz(15); } else sfx.bad();
+      noteSkill("pron", c.best.score);
+      completeTurn(c.best.score, c.best.marks, c.best.heard, false);
+    } else completeTurn(0, null, "", true);
   });
   $("turnMic").addEventListener("click", function () {
     if (!tk || !tk.cur) return;
@@ -10270,14 +10356,11 @@
       c.tries++;
       if (r.manual) { completeTurn(r.score, null, "", false); return; }
       if (tk.hard) renderWords($("turnSentence"), c.toks, r.marks);
-      if (r.score < 50 && c.tries < 2) {
-        $("turnHint").textContent = "Chưa rõ lắm (" + r.score + "%). Nghe mẫu rồi thử thêm một lần nhé.";
-        sfx.bad();
-        return;
-      }
-      if (r.score >= 70) { sfx.ok(); buzz(15); } else sfx.bad();
-      noteSkill("pron", r.score);
-      completeTurn(r.score, r.marks, r.heard, false);
+      if (!c.best || r.score > c.best.score) c.best = { score: r.score, marks: r.marks, heard: r.heard };
+      renderWords($("turnSentence"), c.toks, r.marks);
+      if (r.score >= 70) sfx.ok(); else sfx.bad();
+      $("turnHint").textContent = r.score + "% · " + (r.score >= 70 ? "Đạt rồi! Xem lại rồi bấm Tiếp tục." : "Mục tiêu 70%. Nghe mẫu, bấm micro đọc lại, hoặc bấm Tiếp tục.");
+      var nb = $("turnSkip"); nb.textContent = "Tiếp tục ›"; nb.className = "chip-btn go";
     });
   });
   function finishTalk() {
@@ -10434,7 +10517,7 @@
     scoreSpeech: scoreSpeech, state: state, parseImport: parseImport, genMeaning: genMeaning,
     analyseWriting: analyseWriting, pctToBand: pctToBand, scoreOpenSpeech: scoreOpenSpeech,
     buildUnits: buildUnits, lessonsFor: lessonsFor, enVoices: enVoices, voiceScore: voiceScore,
-    analyseSpeech: analyseSpeech, computeSkills: computeSkills, applyTheme: applyTheme, askDlg: askDlg, openSettings: openSettings, backToMain: backToMain,
+    analyseSpeech: analyseSpeech, computeSkills: computeSkills, applyTheme: applyTheme, askDlg: askDlg, openSettings: openSettings, backToMain: backToMain, openAnalyzer: openAnalyzer, startBranch: startBranch,
     exportProgress: exportProgress, importProgress: importProgress, startPlacement: startPlacement, gramSheet: gramSheet, startGramLesson: startGramLesson, startGramSkip: startGramSkip, notebookSheet: notebookSheet, deckSheet: deckSheet, treeStage: treeStage, chooseEntry: chooseEntry, startFullTest: startFullTest, weakWords: weakWords,
     speakTarget: function () { return sp && sp.target; }, PAIRS: PAIRS, startPairs: startPairs,
     selectTab: selectTab, startLesson: startLesson, openBand: openBand, startRead: startRead, startWrite: startWrite, STRESS_SETS: STRESS_SETS
