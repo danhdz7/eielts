@@ -125,7 +125,7 @@
 
   /* ===================== thanh tab dưới ===================== */
   .tabbar{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:540px;z-index:40;
-    display:grid;grid-template-columns:repeat(5,1fr);
+    display:grid;grid-template-columns:repeat(6,1fr);
     padding:9px 4px calc(9px + env(safe-area-inset-bottom));
     background:rgba(10,13,42,.90);backdrop-filter:blur(18px);border-top:1px solid var(--line);
     transition:transform .32s var(--ez)}
@@ -1508,6 +1508,38 @@ html[data-theme="light"] .avatar2.pic{background:#e9efff;border-color:rgba(20,30
 .ecorow.off .ecobtn{background:rgba(255,255,255,.15)}
 .ecoul{padding-left:18px;margin:0;font-size:14px;line-height:1.5}.ecoul li{margin-bottom:8px}
 #stStreak,#stXp,#stGem,#stBand{cursor:pointer}
+.rkhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 12px}
+.rkhead img{width:44px;height:44px}.rkhead h2{margin:0;font-size:20px}.rkhead small{flex-basis:100%;opacity:.7}
+.rkcard{padding:16px;border-radius:16px;background:rgba(255,255,255,.07)}
+.rklist{display:flex;flex-direction:column;gap:8px}
+.rkrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.rkrow.me{border:1.5px solid #8f74ff;background:rgba(143,116,255,.16)}
+.rkn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:rgba(255,255,255,.12)}
+.rkrow.top1 .rkn{background:linear-gradient(135deg,#ffd76a,#ff9d2e);color:#3a2600}
+.rkrow.top2 .rkn{background:linear-gradient(135deg,#e6ecf5,#9fb0c8);color:#1c2840}
+.rkrow.top3 .rkn{background:linear-gradient(135deg,#f0b48a,#c4743a);color:#3a1d08}
+.rkname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkxp{font-size:14px}.rkgap{text-align:center;opacity:.5}
+.tab span{font-size:10.5px}
+.ecoguide{display:flex;flex-direction:column;gap:6px}
+.ecog{display:flex;align-items:center;gap:10px;font-size:13.5px;line-height:1.35}
+.ecog .ecoimg{width:30px;height:30px;flex-basis:30px}
+.wd.done .ring{background:radial-gradient(circle at 35% 30%,#ffd36b,#ff7a1a 62%,#e8420e);border:2px solid #ffe3a3;box-shadow:0 0 0 3px rgba(255,150,40,.28),0 0 18px rgba(255,120,30,.75)}
+.wd.done .ring svg{width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(120,30,0,.5))}
+.wd.done .ring svg path{stroke:#fff;stroke-width:3}
+.wd.frozen .ring{background:radial-gradient(circle at 35% 30%,#e9f6ff,#8fc8f4 70%,#5e9fd8);border:2px solid #cfeaff;color:#fff;font-size:16px;box-shadow:0 0 14px rgba(120,190,255,.55)}
+.wd.frozen small{color:#8fc8f4}
+.wd.today:not(.done) .ring{border-style:dashed;animation:wdp 1.6s ease-in-out infinite}
+@keyframes wdp{50%{box-shadow:0 0 0 7px rgba(156,192,255,.22)}}
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.vcard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.06);border:2px solid transparent;color:inherit}
+.vcard img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#1d2547}
+.vcard small{opacity:.7;font-size:11px}
+.vcard.on{border-color:#8f74ff;background:rgba(143,116,255,.18);box-shadow:0 0 14px rgba(143,116,255,.45)}
+.instabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.instab{border:0;border-radius:999px;padding:7px 12px;font-size:13px;background:rgba(255,255,255,.1);color:inherit}
+.instab.on{background:linear-gradient(135deg,#6f8bff,#8f74ff);color:#fff;font-weight:700}
+.wd .ring svg{transform:none!important;width:18px;height:18px}
 
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -1901,6 +1933,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     </div>
 
     <!-- ---------- Tab Hồ sơ ---------- -->
+    <div class="pane" id="pane-rank"><div id="rankBox"></div></div>
+
     <div class="pane" id="pane-profile">
       <div class="seg" id="profSeg">
         <button type="button" class="on" data-p="me">Hồ sơ</button>
@@ -1918,6 +1952,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     <button class="tab" type="button" data-tab="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg><span>Luyện tập</span></button>
     <button class="tab" type="button" data-tab="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H9.5L4 20z"/><path d="M8 9.3h8M8 12.4h5"/></svg><span>Nói</span></button>
     <button class="tab" type="button" data-tab="discover"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z"/></svg><span>Khám phá</span></button>
+    <button class="tab" type="button" data-tab="rank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a2 2 0 0 0 2 4M16 6h3a2 2 0 0 1-2 4"/><path d="M12 13v4M9 20h6M10 17h4"/></svg><span>Xếp hạng</span></button>
     <button class="tab" type="button" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2a7.6 7.6 0 0 1 14.8 0"/></svg><span>Hồ sơ</span></button>
   </nav>
 </section>
@@ -2813,6 +2848,12 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     SCREENS.forEach(function (n) { $("screen-" + n).classList.toggle("active", n === name); });
     if (name !== "analyzer") document.body.classList.remove("an-rec");
     document.body.classList.toggle("in-lesson", !!LESSON_SCREENS[name]);
+    try {
+      if (name === "main") localStorage.removeItem("ielts_resume");
+      else if ((name === "quiz" || name === "speak" || name === "talk" || name === "cards") && state.lesson && state.lesson.kind !== "redo-now")
+        localStorage.setItem("ielts_resume", JSON.stringify({ l: state.lesson, at: Date.now() }));
+      else if (name === "result") localStorage.removeItem("ielts_resume");
+    } catch (e) {}
     document.body.setAttribute("data-scr", name);
     if (window.__fabClose) window.__fabClose();
     document.body.classList.toggle("scr-bandres", name === "bandres");
@@ -3131,8 +3172,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   ];
 
   /* ============ Vỏ giao diện ============ */
-  var TAB_TITLES = { learn: "Học", practice: "Luyện tập", talk: "Nói", discover: "Khám phá", profile: "Hồ sơ" };
-  var TABS = ["learn", "practice", "talk", "discover", "profile"];
+  var TAB_TITLES = { learn: "Học", practice: "Luyện tập", talk: "Nói", discover: "Khám phá", rank: "Hạng", profile: "Hồ sơ" };
+  var TABS = ["learn", "practice", "talk", "discover", "rank", "profile"];
 
   function selectTab(name, noAnim) {
     var from = TABS.indexOf(state.tab), to = TABS.indexOf(name);
@@ -3153,11 +3194,13 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     renderTab(name);
   }
   function renderTab(n) {
+    try { write("ielts_nav", { l: state.learnMode, d: state.discSeg, p: state.profSeg }); } catch (e) {}
     try {
       if (n === "learn") renderLearn();
       else if (n === "practice") renderPractice();
       else if (n === "talk") renderTalkTab();
       else if (n === "discover") renderDiscover();
+      else if (n === "rank") renderRank();
       else if (n === "profile") renderProfile();
     } catch (e) { console.error(e); }
   }
@@ -3185,13 +3228,17 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function renderWeek() {
     var wk = clear($("weekRow")), s = getStats(), days = s.days || {};
     var names = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-    var now = new Date(), dow = (now.getDay() + 6) % 7;
+    var now = new Date(), dow = (now.getDay() + 6) % 7, first = 1e9;
+    Object.keys(days).forEach(function (k) { if (days[k] > 0) first = Math.min(first, dayNum(k)); });
     for (var i = 0; i < 7; i++) {
       var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow + i);
       var done = (days[dkey(d)] || 0) > 0;
-      var c = mk("div", "wd" + (done ? " done" : "") + (i === dow ? " today" : ""));
+      var frozen = !done && i < dow && dayNum(dkey(d)) > first;   // ngày đã qua, từng học trước đó mà bỏ lỡ
+      var c = mk("div", "wd" + (done ? " done" : "") + (frozen ? " frozen" : "") + (i === dow ? " today" : ""));
       c.style.setProperty("--i", i);
-      c.appendChild(el("span", "ring", DROP));
+      var ring = el("span", "ring", done ? DROP : (frozen ? "❄" : ""));
+      if (frozen) ring.setAttribute("data-noi3", "1");
+      c.appendChild(ring);
       c.appendChild(mk("small", "", names[i]));
       wk.appendChild(c);
     }
@@ -6345,7 +6392,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         var S = 192, c = document.createElement("canvas"); c.width = c.height = S;
         var m = Math.min(im.width, im.height), sx = (im.width - m) / 2, sy = (im.height - m) / 2;
         c.getContext("2d").drawImage(im, sx, sy, m, m, 0, 0, S, S);
-        write("ielts_avatar", { t: "photo", src: c.toDataURL("image/jpeg", 0.86) });
+        write("ielts_avatar", { t: "photo", src: c.toDataURL("image/jpeg", 0.86), at: Date.now() });
         paintAllAvatars(); closeSheet(); toast("Đã đổi ảnh đại diện.");
       };
       im.onerror = function () { toast("Không đọc được ảnh này."); };
@@ -6392,13 +6439,13 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         var b = mk("button", "avopt"); b.type = "button";
         var im = document.createElement("img"); im.src = "i-" + k + ".webp"; im.alt = ""; im.setAttribute("data-noi3", "1");
         b.appendChild(im);
-        b.addEventListener("click", function () { sfx.tap(); write("ielts_avatar", { t: "icon", src: "i-" + k + ".webp" }); paintAllAvatars(); closeSheet(); });
+        b.addEventListener("click", function () { sfx.tap(); write("ielts_avatar", { t: "icon", src: "i-" + k + ".webp", at: Date.now() }); paintAllAvatars(); closeSheet(); });
         g.appendChild(b);
       });
       box.appendChild(g);
       if (getAvatar()) {
         var rm = mk("button", "btn-ghost", "Dùng chữ cái đầu của tên"); rm.type = "button"; rm.style.marginTop = "14px";
-        rm.addEventListener("click", function () { sfx.tap(); write("ielts_avatar", null); paintAllAvatars(); closeSheet(); });
+        rm.addEventListener("click", function () { sfx.tap(); write("ielts_avatar", { t: "none", src: "", at: Date.now() }); paintAllAvatars(); closeSheet(); });
         box.appendChild(rm);
       }
     });
@@ -7826,7 +7873,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       var s = getStats(), t = treeStage(s.xp || 0);
       box.appendChild(mk("div", "cap", "Cây học tập"));
       var h = mk("h2", "", t.name); h.style.fontSize = "1.45rem"; box.appendChild(h);
-      box.appendChild(el("p", "muted", "Mỗi câu đúng, mỗi bài hoàn thành đều cộng EXP cho cây. Cây lớn dần qua 6 giai đoạn."));
+      box.appendChild(el("p", "muted", "Học đúng thì có EXP, cây lớn qua 6 giai đoạn."));
       var g = mk("div", "treegrid");
       TREE.forEach(function (x, i) {
         var c = mk("div", "treecell" + (i <= t.i ? " on" : "") + (i === t.i ? " cur" : ""));
@@ -8006,7 +8053,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     return hashPass(pass, b64(new TextEncoder().encode("eielts|" + email))).then(function (h) { return h.hash; });
   }
   var SYNC_KEYS = ["ielts_steps", "ielts_lookup", "ielts_mydeck", "ielts_gskip", "ielts_stats", "ielts_srs", "ielts_best", "ielts_lessons", "ielts_bands",
-    "ielts_wrong", "ielts_saved", "ielts_notes", "ielts_spoken", "ielts_streakmax", "ielts_pron", "ielts_flu", "ielts_tipsread", "ielts_extra", "ielts_tutor", "ielts_weak", "ielts_level"];
+    "ielts_wrong", "ielts_saved", "ielts_notes", "ielts_spoken", "ielts_streakmax", "ielts_pron", "ielts_flu", "ielts_tipsread", "ielts_extra", "ielts_tutor", "ielts_weak", "ielts_level", "ielts_avatar"];
   var syncT = null, syncLast = "", syncBusy = false, syncAsked = false, syncRan = false;
   function syncPack() {
     var d = {}; SYNC_KEYS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v != null) d[k] = v; } catch (e) {} });
@@ -8055,6 +8102,10 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       if (!o.j || !o.j.ok) return;
       var srvXp = o.j.xp || 0, locXp = syncXp();
       function run() { if (!syncT) { syncT = setInterval(function () { syncPush(false); }, 45000); document.addEventListener("visibilitychange", function () { if (document.hidden) syncPush(false); }); } }
+      if (o.j.data && srvXp <= locXp) { try {
+        var sd = JSON.parse(o.j.data).data || {}, sa = sd.ielts_avatar ? JSON.parse(sd.ielts_avatar) : null, la = read("ielts_avatar", null);
+        if (sa && sa.at && (!la || (la.at || 0) < sa.at)) { localStorage.setItem("ielts_avatar", sd.ielts_avatar); try { paintAllAvatars(); refreshTop(); } catch (e) {} }
+      } catch (e) {} }
       if (!o.j.data || srvXp <= locXp) { syncPush(false).then(run); return; }
       if (locXp === 0) { if (syncApply(o.j.data)) { syncLast = syncPack(); toast("Đã tải tiến độ từ tài khoản của bạn."); } run(); return; }
       syncAsked = true;
@@ -8895,18 +8946,27 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     });
   }
   function installHelp() {
-    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var ua = navigator.userAgent, plat = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : /android/i.test(ua) ? "and" : "pc";
+    var G = {
+      ios: ["iPhone / iPad", ["Mở eielts.id.vn bằng Safari (nên dùng Safari).", "Bấm nút Chia sẻ (ô vuông có mũi tên lên) ở thanh dưới.", "Kéo xuống, chọn “Thêm vào MH chính”, rồi bấm Thêm.", "Mở eIELTS từ biểu tượng mới trên màn hình chính."]],
+      and: ["Android", ["Bấm nút ⋮ ở góc trên bên phải Chrome.", "Chọn “Thêm vào màn hình chính”.", "Chọn “Cài đặt” (không chọn “Tạo lối tắt”), rồi bấm Cài đặt lần nữa."]],
+      pc: ["Laptop / máy tính", ["Mở eielts.id.vn bằng Chrome hoặc Edge.", "Bấm biểu tượng cài đặt (màn hình có mũi tên) bên phải thanh địa chỉ, hoặc menu ⋮ chọn “Cài đặt eIELTS”.", "Bấm Cài đặt. App mở thành cửa sổ riêng, có lối tắt trên máy."]]
+    };
     openSheet(function (box) {
       box.appendChild(mk("div", "cap", "Tải app"));
-      var h = mk("h2", "", "Cài eIELTS vào màn hình chính"); h.style.fontSize = "1.35rem"; box.appendChild(h);
-      var steps = ios
-        ? ["Mở trang này bằng Safari.", "Bấm nút Chia sẻ (ô vuông có mũi tên lên) ở thanh dưới.", "Chọn “Thêm vào MH chính”, rồi bấm Thêm."]
-        : ["Bấm nút ⋮ ở góc trên bên phải Chrome.", "Chọn “Thêm vào màn hình chính”.", "Chọn “Cài đặt” (không chọn “Tạo lối tắt”), rồi bấm Cài đặt lần nữa."];
-      var ol = mk("ol", "insteps");
-      steps.forEach(function (s) { ol.appendChild(mk("li", "", s)); });
-      box.appendChild(ol);
-      box.appendChild(el("p", "muted", "Cài xong, eIELTS mở như một app riêng và học được cả khi không có mạng."));
-      if (!ios) box.appendChild(el("p", "dim", "Nếu menu không có mục cài đặt: có thể máy đã cài eIELTS rồi (tìm biểu tượng hành tinh trên màn hình chính), hoặc bạn đang mở trong trình duyệt của Facebook/Zalo — hãy bấm ⋮ → Mở bằng Chrome."));
+      var h = mk("h2", "", "Cài eIELTS vào máy"); h.style.fontSize = "1.35rem"; box.appendChild(h);
+      var tabs = mk("div", "instabs"), body = mk("div", "");
+      function show(k) {
+        clear(body);
+        Array.prototype.forEach.call(tabs.children, function (t) { t.classList.toggle("on", t.dataset.k === k); });
+        var ol = mk("ol", "insteps"); G[k][1].forEach(function (x) { ol.appendChild(mk("li", "", x)); }); body.appendChild(ol);
+        body.appendChild(el("p", "muted", "Cài xong, eIELTS mở như app riêng và học được cả khi không có mạng."));
+      }
+      [plat].concat(["ios", "and", "pc"].filter(function (k) { return k !== plat; })).forEach(function (k) {
+        var t = mk("button", "instab", G[k][0]); t.type = "button"; t.dataset.k = k;
+        t.addEventListener("click", function () { sfx.tap(); show(k); }); tabs.appendChild(t);
+      });
+      box.appendChild(tabs); box.appendChild(body); show(plat);
     });
   }
   function installButton(cls) {
@@ -9650,7 +9710,23 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function renderVoicePanel(host) {
     clear(host);
     host.appendChild(mk("div", "cap", "Giọng đang dùng"));
-    host.appendChild(el("div", "vnow", "<b>Heart · Nữ Mỹ</b><small>Giọng AI có sẵn trong app, chạm là đọc. Người đối thoại dùng giọng nam Michael.</small>"));
+    var cur = vPrefs.ai || "af_heart", ci = aiVoiceInfo(cur) || AI_VOICES[0];
+    host.appendChild(el("div", "vnow", "<b>" + ci[1] + " · " + ci[2] + "</b><small>Chạm một giọng để chọn và nghe thử. Người đối thoại tự dùng giọng khác giới.</small>"));
+    var grid = mk("div", "vgrid");
+    AI_VOICES.forEach(function (v) {
+      var f = BOT_FACE[v[0]] || "heart";
+      var c = mk("button", "vcard" + (v[0] === cur ? " on" : "")); c.type = "button";
+      var im = document.createElement("img"); im.src = "bot-" + f + ".webp"; im.alt = ""; im.setAttribute("data-noi3", "1"); im.loading = "lazy";
+      c.appendChild(im); c.appendChild(mk("b", "", v[1])); c.appendChild(mk("small", "", v[2]));
+      c.addEventListener("click", function () {
+        sfx.tap(); vPrefs.ai = v[0]; vPrefs.engine = "ai"; voiceSaveNow();
+        Array.prototype.forEach.call(grid.children, function (x) { x.classList.remove("on"); }); c.classList.add("on");
+        var nb = host.querySelector(".vnow b"); if (nb) nb.textContent = v[1] + " · " + v[2];
+        speak(VOICE_SAMPLE, { force: true });
+      });
+      grid.appendChild(c);
+    });
+    host.appendChild(grid);
     host.appendChild(el("label", "", "Tốc độ đọc"));
     var r = document.createElement("input");
     r.type = "range"; r.className = "range"; r.min = "0.6"; r.max = "1.3"; r.step = "0.05"; r.value = String(vPrefs.rate || 0.95);
@@ -10225,16 +10301,21 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     // iOS Safari: AudioContext phải tạo + resume ngay trong lúc chạm nút, nếu không sẽ im lặng ("micro không có tín hiệu")
     try { if (sharedAc && sharedAc.state !== "closed") ac = sharedAc; else { var AC0 = window.AudioContext || window.webkitAudioContext; ac = new AC0(); } if (ac.resume) ac.resume(); } catch (e) { ac = null; }
     // tắt tự chỉnh âm lượng (AGC): nó kéo tiếng ồn xa lên to bằng giọng nói. Vẫn giữ khử ồn của trình duyệt.
-    setTimeout(function () { if (stopped) return; navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1 } }).then(function (st) {
+    var gum = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1 } });   // gọi ngay lúc chạm: iOS chỉ hiện hộp xin quyền khi đang có thao tác chạm
+    setTimeout(function () { if (stopped) { gum.then(function (st0) { st0.getTracks().forEach(function (t) { t.stop(); }); }, function () {}); return; } gum.then(function (st) {
       if (stopped || !ac) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = st;
-      if (ac.state === "suspended" && ac.resume) ac.resume();
+      t0 = Date.now(); silentWarn = t0;   // thời gian chờ xin quyền micro không tính vào lượt nói
+      if (ac.state !== "running" && ac.resume) ac.resume();   // iOS có thể để "interrupted" sau hộp xin quyền
+      var gotAudio = 0;
+      setTimeout(function () { if (!stopped && !gotAudio && ac && ac.resume) { try { ac.resume(); } catch (e) {} } }, 900);
+      setTimeout(function () { if (!stopped && !gotAudio) finish("busy"); }, 4000);
       sr = ac.sampleRate; src = ac.createMediaStreamSource(st);
       hp = makeBq("hp", 100, 0.7071, sr);
       if (sr > 16500) { lp1 = makeBq("lp", 7000, 0.5412, sr); lp2 = makeBq("lp", 7000, 1.3066, sr); }
       proc = ac.createScriptProcessor(4096, 1, 1);
       proc.onaudioprocess = function (e) {
-        if (stopped) return;
+        if (stopped) return; gotAudio = 1;
         var d = e.inputBuffer.getChannelData(0), copy = new Float32Array(d.length), sum = 0;
         for (var i = 0; i < d.length; i++) {
           var v = d[i];
@@ -11269,16 +11350,13 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         BOOST_COST + " 💎", function () { econBuy("boost"); }, !!on));
 
       box.appendChild(mk("h3", "ecoh", "Cách hoạt động"));
-      var ul = mk("ul", "ecoul");
-      [
-        "Hạt giống: hành trình của bạn bắt đầu từ một hạt giống (0 EXP). Học đều mỗi ngày để chăm sóc nó.",
-        "Cây lớn theo EXP: mỗi câu đúng và mỗi bài hoàn thành cộng EXP, cây lớn qua 6 giai đoạn, từ Nảy mầm (150 EXP) đến Kết trái (7.000 EXP). EXP không bao giờ bị trừ.",
-        "Kim cương đi cùng nỗ lực: bạn nhận kim cương khi hoàn thành bài, đạt mục tiêu ngày (50 EXP, +15), đạt mốc chuỗi 3, 7, 14, 30 ngày (+20, +50, +100, +250) và khi cây lên giai đoạn mới. Mỗi ngày nhận tối đa " + GEM_CAP + " kim cương từ bài học.",
-        "Dùng kim cương để hỗ trợ học: mua khiên giữ lửa (giữ tối đa " + SHIELD_MAX + "), bình tưới x2 EXP hoặc khôi phục chuỗi. Tiêu kim cương không làm giảm EXP hay cây.",
-        "Khiên giữ lửa tự bật: nếu bạn bỏ lỡ 1 ngày, khiên tự dùng để giữ nguyên chuỗi.",
-        "Khôi phục chuỗi: lỡ đứt chuỗi khi chưa có khiên, bạn vẫn cứu lại được nếu bỏ lỡ không quá 2 ngày (mỗi tháng 1 lần). Ngày tính theo giờ trên máy bạn, chỉnh lùi giờ máy sẽ không được tính chuỗi và kim cương."
-      ].forEach(function (t) { ul.appendChild(mk("li", "", t)); });
-      box.appendChild(ul);
+      var gl = mk("div", "ecoguide");
+      [["i-growing.webp", "Học đều, EXP tăng thì cây lớn. EXP không bao giờ mất."],
+       ["i-gem.webp", "Làm bài, đạt mục tiêu ngày, giữ chuỗi: nhận 💎 (tối đa " + GEM_CAP + "/ngày)."],
+       ["i-shield.webp", "Khiên: lỡ 1 ngày vẫn giữ chuỗi."],
+       ["i-fire.webp", "Khôi phục: cứu chuỗi vừa mất (tối đa 2 ngày, 1 lần/tháng)."]
+      ].forEach(function (r) { var d = mk("div", "ecog"); d.appendChild(econImg(r[0])); d.appendChild(mk("span", "", r[1])); gl.appendChild(d); });
+      box.appendChild(gl);
     });
   }
   // Hỏi khôi phục chuỗi một lần mỗi ngày khi mở app
@@ -11300,6 +11378,50 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }, 7000);
   }
   econBoot();
+  /* ============ Xếp hạng ============ */
+  var rankCache = null, rankAt = 0;
+  function renderRank() {
+    var box = clear($("rankBox"));
+    var tok = srvTok();
+    var head = mk("div", "rkhead");
+    head.appendChild(econImg("i-trophy.webp")); head.appendChild(mk("h2", "", "Bảng xếp hạng"));
+    head.appendChild(mk("small", "", "Xếp theo tổng EXP. Chỉ hiện tên ngắn, không lộ email."));
+    box.appendChild(head);
+    if (!tok) {
+      var c = mk("div", "rkcard");
+      c.appendChild(mk("p", "", "Đăng nhập để thi đua cùng mọi người và đồng bộ tiến độ giữa các máy."));
+      var b = mk("button", "btn-primary", "Đăng nhập / Đăng ký"); b.type = "button";
+      b.addEventListener("click", function () { sfx.tap(); try { openSettings(); } catch (e) { selectTab("profile"); } });
+      c.appendChild(b); box.appendChild(c); return;
+    }
+    var list = mk("div", "rklist"); box.appendChild(list);
+    function paint(d) {
+      clear(list);
+      var meName = d.me.n, medal = ["i-trophy.webp", "i-medal.webp", "i-crown.webp"];
+      d.top.forEach(function (r, i) {
+        var mine = r.n === meName && r.xp === d.me.xp;
+        var row = mk("div", "rkrow" + (mine ? " me" : "") + (i < 3 ? " top" + (i + 1) : ""));
+        var rk = mk("span", "rkn"); rk.textContent = i + 1; row.appendChild(rk);
+        row.appendChild(mk("span", "rkname", r.n + (mine ? " (bạn)" : "")));
+        row.appendChild(mk("b", "rkxp", r.xp.toLocaleString("vi-VN") + " EXP"));
+        list.appendChild(row);
+      });
+      if (d.me.rank > d.top.length) {
+        list.appendChild(mk("div", "rkgap", "• • •"));
+        var m = mk("div", "rkrow me"); var n = mk("span", "rkn"); n.textContent = d.me.rank; m.appendChild(n);
+        m.appendChild(mk("span", "rkname", d.me.n + " (bạn)")); m.appendChild(mk("b", "rkxp", d.me.xp.toLocaleString("vi-VN") + " EXP"));
+        list.appendChild(m);
+      }
+      if (!d.top.length) list.appendChild(mk("p", "muted", "Chưa có ai trên bảng. Học vài bài để lên đầu bảng."));
+    }
+    if (rankCache && Date.now() - rankAt < 60000) paint(rankCache);
+    else list.appendChild(mk("p", "muted", "Đang tải bảng xếp hạng…"));
+    try { syncPush(false); } catch (e) {}
+    srvCall({ action: "top" }, tok).then(function (o) {
+      if (o.off || !o.j || !o.j.ok) { if (!rankCache) { clear(list); list.appendChild(mk("p", "muted", "Chưa tải được bảng xếp hạng. Kiểm tra mạng rồi mở lại tab này.")); } return; }
+      rankCache = o.j; rankAt = Date.now(); paint(o.j);
+    });
+  }
 
   function renderQuestion() {
     var q = state.list[state.index];
@@ -11880,6 +12002,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
 
   /* ============ Khởi động ============ */
+  var RESUME0 = null;
   function enterApp() {
     $("bootStatus").style.display = "none";
     $("tabPanes").style.display = "block";
@@ -11887,12 +12010,20 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     // Chạm là đọc ngay: mặc định dùng giọng của máy (không cần tải). Giọng AI chỉ dùng khi người học tự chọn.
     if (!read("ielts_v49voice", 0)) { write("ielts_v49voice", 1); vPrefs.engine = "device"; write("ielts_voice", vPrefs); }
     if (!vPrefs.engine) { vPrefs.engine = "device"; write("ielts_voice", vPrefs); }
-    vPrefs.ai = "af_heart";
+    if (!vPrefs.ai || !aiVoiceInfo(vPrefs.ai)) vPrefs.ai = "af_heart";
+    var rs = RESUME0;
     show("main");
     refreshTop();
     var s = getStats(), st = currentStreak();
     if (st > read("ielts_streakmax", 0)) write("ielts_streakmax", st);
+    var nv = read("ielts_nav", null); if (nv) { if (nv.l) state.learnMode = nv.l; if (nv.d) state.discSeg = nv.d; if (nv.p) state.profSeg = nv.p; }
     selectTab(read("ielts_tab", "learn"), true);
+    try {
+      if (rs && rs.l && Date.now() - rs.at < 6 * 3600000) setTimeout(function () {
+        askDlg({ title: "Tiếp tục bài đang học?", text: "Bạn đang học dở \"" + (rs.l.name || "bài học") + "\". Mở lại bài này nhé (bài sẽ bắt đầu lại từ câu đầu).",
+          ok: "Học tiếp", cancel: "Để sau", onOk: function () { startLesson(rs.l); }, onCancel: function () { localStorage.removeItem("ielts_resume"); } });
+      }, 600); else localStorage.removeItem("ielts_resume");
+    } catch (e) {}
     if (!read("ielts_intro", false)) setTimeout(function () { showIntro(); }, 300);
     maybeAskRating();
   }
@@ -11932,12 +12063,14 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     b.style.display = "block";
   }
   function boot() {
+    RESUME0 = read("ielts_resume", null);   // đọc trước khi show("main") xoá
     i18nStart(); navStart();
     updateSoundBtn();
     buildBackdrop(); motionStart();
     applyTheme(themeMode()); applyTr();
     bindAuth(); bindShell(); bindRunners(); bindBand(); bindLegacy();
     bindAnalyzer(); bindBranch(); bindTips(); bindUx(); bindPairs(); bindStress(); bindLookup(); i3start();
+    document.addEventListener("pointerdown", function () { try { if (window.__recUnlock) window.__recUnlock(); } catch (e) {} }, { once: true, capture: true });   // iOS: mở khoá âm thanh ngay lần chạm đầu
     show(getProfile() ? "main" : "auth");
     if (!getProfile()) authShow(1);
     var lp = $("authLang"); if (lp) lp.appendChild(langPill());

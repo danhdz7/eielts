@@ -107,6 +107,13 @@ export async function onRequestPost({ request, env }) {
 
     if (act === "me") return json({ ok: true, user: { name: me.name, email: me.email }, xp: me.xp, rev: me.rev });
 
+    if (act === "top") {
+      const rows = (await db.prepare("SELECT name, xp FROM users WHERE xp > 0 ORDER BY xp DESC, created ASC LIMIT 30").all()).results || [];
+      const rank = (await db.prepare("SELECT COUNT(*) AS c FROM users WHERE xp > ?").bind(me.xp).first()).c + 1;
+      const short = (n) => { const w = String(n).trim().split(/\s+/); return w.length > 1 ? w[w.length - 1] + " " + w[0][0] + "." : w[0]; };
+      return json({ ok: true, top: rows.map((r) => ({ n: short(r.name), xp: r.xp })), me: { rank: rank, xp: me.xp, n: short(me.name) } });
+    }
+
     if (act === "logout") {
       const tok = request.headers.get("authorization").slice(7);
       await db.prepare("DELETE FROM sessions WHERE tok = ?").bind(await sha256(tok)).run();
