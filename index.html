@@ -1619,6 +1619,16 @@
   .noteitem .na{margin-top:3px;font-size:.88rem}
   html[data-theme="light"] .rc.ok{color:#047857} html[data-theme="light"] .rc.bad{color:#be123c}
   html[data-theme="light"] .rw,html[data-theme="light"] .noteitem{background:rgba(30,50,110,.06)}
+
+/* ===== Sửa theo góp ý: chữ rõ, nút nổi mờ khi cuộn, nhóm chủ đề ===== */
+html[data-theme="light"] .weeknote{background:rgba(22,163,74,.12);border-color:rgba(22,163,74,.38)}
+html[data-theme="light"] .weeknote b{color:#14532d}
+html[data-theme="light"] .weeknote span{color:#1f3b2a}
+.fab{transition:left .25s var(--ez),top .25s var(--ez),opacity .3s}
+body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
+.discsec{margin:18px 2px 2px}
+.discsec:first-child{margin-top:4px}
+.discsub{margin:0 2px 8px;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -3273,14 +3283,14 @@
   }
   function dueCount() {
     var srs = getSrs(), now = Date.now(), n = 0;
-    state.words.forEach(function (w) { var e = srs[w.w.toLowerCase()]; if (!e || e.due <= now) n++; });
+    state.words.forEach(function (w) { var e = srs[w.w.toLowerCase()]; if (e && e.due <= now) n++; });
     return n;
   }
   function renderPractice() {
     heroPractice();
     var box = clear($("practiceList")), tl = topicIndex();
     box.appendChild(rowCard("🎙️", "Phân tích giọng nói", "Nói tự do rồi xem tốc độ, từ đệm, quãng ngắt", "MỚI", function () { openAnalyzer(); }));
-    box.appendChild(rowCard("🃏", "Thẻ từ thông minh", dueCount() + " từ đến hạn ôn hôm nay", "", function () {
+    box.appendChild(rowCard("🃏", "Thẻ từ thông minh", (dueCount() ? dueCount() + " từ đến hạn ôn hôm nay" : "Học thẻ mới · chưa có từ nào cần ôn"), "", function () {
       startLesson({ kind: "cards", topic: "all", size: 15, name: "Thẻ từ", key: "p:cards" });
     }));
     box.appendChild(rowCard("⚡", "Trắc nghiệm nhanh", "10 câu ngẫu nhiên từ mọi chủ đề", "", function () {
@@ -3448,9 +3458,24 @@
     }
     var which = state.discSeg || "vocab", tl = topicIndex(), body = $("discBody");
     Array.prototype.forEach.call($("discSeg").children, function (b) { b.classList.toggle("on", b.dataset.d === which); });
-    if (which === "vocab") tileGrid(body, tl.vocab, tl.n, function (t) {
-      startLesson({ kind: "fill", topic: t, size: Math.min(12, tl.n[t]), name: shortTopic(t), key: "t:" + t });
-    });
+    if (which === "vocab") {
+      var pickV = function (t) { startLesson({ kind: "fill", topic: t, size: Math.min(12, tl.n[t]), name: shortTopic(t), key: "t:" + t }); };
+      var SPEC = { "IELTS Writing Task 1": 1, "Confusable word pairs": 1, "Irregular verbs": 1, "Daily phrases": 1 };
+      var big = [], small = [], spec = [];
+      tl.vocab.forEach(function (t) { (SPEC[t] ? spec : (tl.n[t] >= 100 ? big : small)).push(t); });
+      var byN = function (a, b) { return (tl.n[b] || 0) - (tl.n[a] || 0); };
+      big.sort(byN); small.sort(byN);
+      clear(body);
+      [["Từ vựng theo chủ đề lớn", "Kho từ rộng, nhiều câu để luyện lâu dài", big],
+       ["Chủ đề IELTS thường gặp", "Bộ ngắn 10–60 câu, ôn nhanh trước khi thi", small],
+       ["Chuyên đề bổ trợ", "Viết Task 1, cặp từ dễ nhầm, động từ bất quy tắc", spec]].forEach(function (g) {
+        if (!g[2].length) return;
+        body.appendChild(mk("div", "cap discsec", g[0]));
+        body.appendChild(mk("p", "dim discsub", g[1]));
+        var holder = mk("div"); body.appendChild(holder);
+        tileGrid(holder, g[2], tl.n, pickV);
+      });
+    }
     else if (which === "gram") {
       tileGrid(body, tl.gram, tl.n, function (t) {
         var g = (state.gram || []).filter(function (x) { return x.topic === t; })[0];
@@ -5660,7 +5685,17 @@
   function mergeTips(g) {
     var out = BUILTIN_TIPS.slice();
     if (g && Array.isArray(g.tips)) {
-      g.tips.forEach(function (t) { if (t && t.title && t.body) out.push(t); });
+      var tok = function (s) { var m = {}, n = 0; String(s || "").toLowerCase().split(/[^a-zà-ỹ0-9]+/).forEach(function (w) { if (w.length > 1 && !m[w]) { m[w] = 1; n++; } }); return { m: m, n: n }; };
+      var same = function (a, b) {
+        var x = tok(a.title), y = tok(b.title), c = 0;
+        Object.keys(x.m).forEach(function (k) { if (y.m[k]) c++; });
+        return Math.min(x.n, y.n) > 2 && c / Math.min(x.n, y.n) >= 0.7;
+      };
+      g.tips.forEach(function (t) {
+        if (!t || !t.title || !t.body) return;
+        for (var i = 0; i < out.length; i++) { if (out[i].title === t.title || same(out[i], t)) return; }
+        out.push(t);
+      });
     }
     return out;
   }
@@ -7644,6 +7679,10 @@
     if (cdue) items.push(["🧩", "Ôn " + Math.min(20, cdue) + " cụm từ đến hạn", function () { colLearn(colDueAll(), "Ôn cụm từ", "col:due", 20); }]);
     var due = dueCount();
     if (due > 0) items.push(["🃏", "Ôn " + Math.min(15, due) + " thẻ đến hạn", function () { startLesson({ kind: "cards", topic: "all", size: 15, name: "Thẻ từ", key: "p:cards" }); }]);
+    if (!due && !(getStats().lessons > 0)) {
+      if (!read("ielts_level", null)) items.push(["🧭", "Làm kiểm tra đầu vào (15 phút)", function () { chooseEntry(); }]);
+      items.push(["🃏", "Học 10 thẻ từ đầu tiên", function () { startLesson({ kind: "cards", topic: "all", size: 10, name: "Thẻ từ", key: "p:cards" }); }]);
+    }
     var gn = gramNext();
     if (gn) items.push(["📘", "Ngữ pháp: " + shortTopic(gn.topic), function () { gramSheet(gn); }]);
     var dk = getDeck().length;
@@ -8181,6 +8220,7 @@
   }
   function weeklyNote() {
     var a = activeDays7(), lw = read("ielts_lastwrite", null);
+    if (!(getStats().lessons > 0)) return { t: "Chào mừng đến eIELTS!", m: "Bắt đầu nhẹ nhàng: làm kiểm tra đầu vào 15 phút hoặc học 10 thẻ từ đầu tiên." };
     if (a === 0) return { t: "Chào mừng quay lại!", m: "Tuần qua bạn chưa học buổi nào. Hôm nay chỉ cần 5 phút: ôn vài thẻ từ để lấy lại nhịp." };
     if (a <= 2) return { t: "Tuần này hơi chững lại", m: "Bạn học " + a + "/7 ngày. Kế hoạch hôm nay đã được rút gọn, làm xong 2 mục đầu là đủ." };
     if (a <= 4) return { t: "Đang vào guồng", m: "Bạn học " + a + "/7 ngày. Thêm 1 bài shadowing hoặc 1 đoạn Writing để tăng tốc nhé." };
@@ -8496,6 +8536,7 @@
     var r = rateState();
     if (r.done) { flushRating(); return; }
     if (r.later && Date.now() - r.later < 3 * 864e5) return;
+    if ((getStats().lessons || 0) < 2) return;
     setTimeout(function () {
       if (sheetOpen || document.body.classList.contains("in-lesson") || $("introWrap")) { maybeAskRatingSoon(); return; }
       if (!$("screen-main") || !$("screen-main").classList.contains("active")) return;
@@ -9878,6 +9919,17 @@
     card.appendChild(row);
     body.appendChild(card);
   }
+
+/* Nút nổi mờ đi khi đang cuộn để không che chữ */
+(function () {
+  var t = 0;
+  function onScroll() {
+    document.body.classList.add("scrolling");
+    clearTimeout(t);
+    t = setTimeout(function () { document.body.classList.remove("scrolling"); }, 700);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+})();
 
   /* ============ Kết quả cuối bài: từ cần chú ý, nên luyện gì, ghi chú ============ */
   function getNotes() { return read("ielts_notes", []) || []; }
