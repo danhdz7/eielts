@@ -10622,7 +10622,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
           body.appendChild(mk("div", "cap", "Làm tiếp"));
           var u2 = document.createElement("ul"); u2.className = "aiul"; r.next.forEach(function (t) { u2.appendChild(mk("li", "", t)); }); body.appendChild(u2);
         }
-        body.appendChild(el("div", "info", "Band do AI ước lượng để tham khảo, không thay giám khảo thật. Bài của bạn được gửi tới Google Gemini để chấm, không lưu trong app."));
+        body.appendChild(el("div", "info", "Band do AI ước lượng để tham khảo, không thay giám khảo thật. Bài của bạn được gửi tới dịch vụ AI miễn phí bên thứ ba (Google Gemini, Groq hoặc Cloudflare) để chấm; app không lưu bài, nhưng các dịch vụ này có thể dùng dữ liệu để cải thiện mô hình."));
         addProgress(15);
       }).catch(function (e) { clear(body); body.appendChild(mk("p", "", aiErrMsg(e))); });
       var cl = mk("button", "btn-ghost", "Đóng"); cl.type = "button"; cl.style.marginTop = "12px";

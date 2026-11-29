@@ -1,6 +1,6 @@
 // Gia sư AI và chấm Writing cho eIELTS. Chạy trên Cloudflare Pages Functions.
-// Biến môi trường: GEMINI_API_KEY (bắt buộc), GEMINI_MODEL (tùy chọn), KV tên RL (tùy chọn, để đếm lượt theo ngày).
-const MODELS = ["gemini-2.5-flash-lite","gemini-2.5-flash","gemini-3.1-flash-lite"];
+// Biến môi trường: GEMINI_API_KEY, GROQ_API_KEY (tùy chọn), binding AI = Workers AI (tùy chọn), KV tên RL (tùy chọn, đếm lượt theo ngày).
+// Chuỗi dự phòng: hết lượt hoặc lỗi ở nhà này thì tự chuyển sang nhà kế tiếp.
 const LIMIT = { grade: 8, tutor: 60 };
 
 const GRADE_SYS = `Bạn là giám khảo IELTS Writing giàu kinh nghiệm, chấm bài cho người Việt học band 5.0 đến 6.5.
@@ -23,30 +23,69 @@ function json(o, status = 200) {
   return new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 }
 
-async function callGemini(env, body) {
-  const list = [env.GEMINI_MODEL, ...MODELS].filter(Boolean);
-  let last = null;
-  for (const m of list) {
-    let r;
+const GEM = (m) => ({ id: "gemini:" + m, ok: (env) => !!env.GEMINI_API_KEY, run: (env, a) => runGemini(env, m, a) });
+const GROQ = { id: "groq", ok: (env) => !!env.GROQ_API_KEY, run: (env, a) => runGroq(env, a) };
+const CFAI = { id: "cf", ok: (env) => !!env.AI, run: (env, a) => runCf(env, a) };
+const CHAIN = {
+  grade: [GEM("gemini-2.5-flash"), GROQ, GEM("gemini-2.5-flash-lite"), CFAI],
+  tutor: [GEM("gemini-2.5-flash-lite"), GROQ, CFAI, GEM("gemini-2.5-flash")]
+};
+
+async function runGemini(env, m, a) {
+  const gc = { temperature: a.temp, maxOutputTokens: a.max };
+  if (a.json) gc.responseMimeType = "application/json";
+  if (m.startsWith("gemini-2.5")) gc.thinkingConfig = { thinkingBudget: 0 };
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: a.sys }] },
+      contents: a.msgs.map(x => ({ role: x.role, parts: [{ text: x.text }] })),
+      generationConfig: gc
+    }),
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!r.ok) { const e = new Error("g"); e.status = r.status; throw e; }
+  const d = await r.json();
+  return d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+}
+
+function oaMsgs(a) {
+  return [{ role: "system", content: a.sys }, ...a.msgs.map(x => ({ role: x.role === "model" ? "assistant" : "user", content: x.text }))];
+}
+
+async function runGroq(env, a) {
+  const body = { model: "openai/gpt-oss-120b", messages: oaMsgs(a), temperature: a.temp, max_completion_tokens: a.max + 1500, reasoning_effort: "low" };
+  if (a.json) body.response_format = { type: "json_object" };
+  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + env.GROQ_API_KEY },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!r.ok) { const e = new Error("q"); e.status = r.status; throw e; }
+  const d = await r.json();
+  return d?.choices?.[0]?.message?.content || "";
+}
+
+async function runCf(env, a) {
+  const d = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: oaMsgs(a), max_tokens: a.max, temperature: a.temp });
+  return (d && (d.response || d.result)) || "";
+}
+
+// Thử lần lượt từng nhà; với bài chấm, kết quả phải là JSON hợp lệ mới nhận.
+async function callLLM(env, kind, a) {
+  const tried = [];
+  for (const p of CHAIN[kind]) {
+    if (!p.ok(env)) continue;
     try {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify(m.startsWith("gemini-2.5") ? { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: { thinkingBudget: 0 } } } : body),
-        signal: AbortSignal.timeout(20000)
-      });
-    } catch (err) { last = { status: 504, model: m, err: String(err && err.name) }; continue; }
-    if (r.ok) {
-      const d = await r.json();
-      const t = d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-      if (t) return { text: t, model: m };
-      last = { status: 502 };
-      continue;
-    }
-    last = { status: r.status, model: m, msg: (await r.text().catch(() => "")).slice(0, 160) };
-    if (r.status !== 404 && r.status !== 429 && r.status < 500) break; // lỗi khóa hoặc yêu cầu, không thử tiếp
+      const text = await p.run(env, a);
+      if (!text) { tried.push(p.id + ":empty"); continue; }
+      if (a.json) { try { JSON.parse(text); } catch (e) { tried.push(p.id + ":parse"); continue; } }
+      return { text, via: p.id };
+    } catch (e) { tried.push(p.id + ":" + (e.status || (e.name === "TimeoutError" ? "timeout" : "err"))); }
   }
-  const e = new Error("gemini"); e.status = last && last.status || 502; e.detail = last; throw e;
+  const e = new Error("llm"); e.tried = tried; throw e;
 }
 
 async function quota(env, request, kind) {
@@ -61,16 +100,10 @@ async function quota(env, request, kind) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.GEMINI_API_KEY) return json({ error: "not_configured" }, 503);
+  if (!env.GEMINI_API_KEY && !env.GROQ_API_KEY && !env.AI) return json({ error: "not_configured" }, 503);
   let b;
   try { b = await request.json(); } catch (e) { return json({ error: "bad_request" }, 400); }
-  if (b.mode === "ping") {
-    try {
-      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=50", { headers: { "x-goog-api-key": env.GEMINI_API_KEY }, signal: AbortSignal.timeout(8000) });
-      const t = await r.text();
-      return json({ st: r.status, keyLen: env.GEMINI_API_KEY.length, names: (t.match(/models\/[a-z0-9.\-]+/g) || []).slice(0, 40), head: r.ok ? "" : t.slice(0, 200) });
-    } catch (e) { return json({ ping: "fail", name: String(e && e.name), msg: String(e && e.message).slice(0, 120) }); }
-  }
+  if (b.mode === "ping") return json({ gemini: !!env.GEMINI_API_KEY, groq: !!env.GROQ_API_KEY, cf: !!env.AI, kv: !!env.RL });
   const mode = b.mode === "grade" ? "grade" : "tutor";
   if (!(await quota(env, request, mode))) return json({ error: "quota" }, 429);
   try {
@@ -80,24 +113,16 @@ export async function onRequestPost({ request, env }) {
       if (words < 40) return json({ error: "too_short" }, 400);
       const task = b.task === 1 ? 1 : 2;
       const user = `Loại bài: IELTS Writing Task ${task}. Yêu cầu tối thiểu: ${task === 1 ? 150 : 250} từ. Bài có ${words} từ.\n\nĐỀ BÀI:\n${prompt}\n\nBÀI LÀM:\n${essay}`;
-      const r = await callGemini(env, {
-        systemInstruction: { parts: [{ text: GRADE_SYS }] },
-        contents: [{ role: "user", parts: [{ text: user }] }],
-        generationConfig: { temperature: 0.3, responseMimeType: "application/json", maxOutputTokens: 2200 }
-      });
-      let out; try { out = JSON.parse(r.text); } catch (e) { return json({ error: "parse" }, 502); }
-      return json({ ok: true, result: out });
+      
+      const r = await callLLM(env, "grade", { sys: GRADE_SYS, msgs: [{ role: "user", text: user }], temp: 0.3, max: 2200, json: true });
+      return json({ ok: true, result: JSON.parse(r.text), via: r.via });
     }
-    const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-8).map(m => ({ role: m.role === "model" ? "model" : "user", parts: [{ text: String(m.text || "").slice(0, 900) }] }));
+    const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-8).map(m => ({ role: m.role === "model" ? "model" : "user", text: String(m.text || "").slice(0, 900) }));
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "bad_request" }, 400);
-    const r = await callGemini(env, {
-      systemInstruction: { parts: [{ text: TUTOR_SYS }] },
-      contents: msgs,
-      generationConfig: { temperature: 0.5, maxOutputTokens: 700 }
-    });
-    return json({ ok: true, reply: r.text });
+    const r = await callLLM(env, "tutor", { sys: TUTOR_SYS, msgs, temp: 0.5, max: 700 });
+    return json({ ok: true, reply: r.text, via: r.via });
   } catch (e) {
-    return json({ error: "upstream", status: e.status || 502, detail: e.detail || null }, 502);
+    return json({ error: "upstream", tried: e.tried || null }, 502);
   }
 }
 
