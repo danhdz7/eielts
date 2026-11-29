@@ -1,8 +1,8 @@
 // Service worker: chạy offline. Tăng số VERSION mỗi lần sửa app để máy cập nhật.
-var VERSION = "ielts-v54";
+var VERSION = "ielts-v55";
 var ICONS3D = ["./i-abc.webp", "./i-arts.webp", "./i-bell.webp", "./i-bolt.webp", "./i-book.webp", "./i-building.webp", "./i-business.webp", "./i-cards.webp", "./i-clothes.webp", "./i-coin.webp", "./i-comm.webp", "./i-compass.webp", "./i-crown.webp", "./i-development.webp", "./i-education.webp", "./i-energy.webp", "./i-environment.webp", "./i-family.webp", "./i-fire.webp", "./i-fit.webp", "./i-flag.webp", "./i-food.webp", "./i-friends.webp", "./i-furniture.webp", "./i-gem.webp", "./i-gift.webp", "./i-glasses.webp", "./i-globe.webp", "./i-grammar.webp", "./i-green.webp", "./i-growing.webp", "./i-h_bubble.webp", "./i-h_earth.webp", "./i-h_mascot.webp", "./i-h_ringed.webp", "./i-headphones.webp", "./i-health.webp", "./i-healthy.webp", "./i-history.webp", "./i-housing.webp", "./i-infotech.webp", "./i-law.webp", "./i-lifestyle.webp", "./i-lock.webp", "./i-lookup.webp", "./i-medal.webp", "./i-media.webp", "./i-medicine.webp", "./i-mega.webp", "./i-mic.webp", "./i-modern.webp", "./i-money.webp", "./i-natural.webp", "./i-notebook.webp", "./i-pairs.webp", "./i-pen.webp", "./i-phrases.webp", "./i-pie.webp", "./i-routine.webp", "./i-shield.webp", "./i-shopping.webp", "./i-space.webp", "./i-speak.webp", "./i-sports.webp", "./i-star.webp", "./i-student.webp", "./i-target.webp", "./i-task1.webp", "./i-technology.webp", "./i-tourism.webp", "./i-transport.webp", "./i-travel.webp", "./i-trophy.webp", "./i-urban.webp", "./i-verbs.webp", "./i-work.webp"];
 var SCENES = ["./sc-s1.webp", "./sc-s2.webp", "./sc-s3.webp", "./sc-s4.webp", "./sc-s5.webp", "./sc-s6.webp", "./sc-d1.webp", "./sc-d2.webp", "./sc-d3.webp", "./sc-d4.webp", "./sc-d5.webp", "./sc-d6.webp", "./sc-d7.webp", "./sc-d8.webp"];
-var SHELL = ["./", "./index.html", "./manifest.json", "./questions.json", "./words.json", "./dialogues.json", "./exam.json", "./scenarios.json", "./task1.json", "./grammar.json", "./cefr.json", "./ipa.json", "./lint.json", "./collocations.json", "./shadowing.json", "./ideas.json", "./i18n_en.json", "./fills.json", "./ban.json", "./aud/idx.txt", "./aud/order.txt",
+var SHELL = ["./", "./index.html", "./manifest.json", "./questions.json", "./words.json", "./dialogues.json", "./exam.json", "./scenarios.json", "./task1.json", "./grammar.json", "./cefr.json", "./ipa.json", "./lint.json", "./collocations.json", "./shadowing.json", "./ideas.json", "./i18n_en.json", "./fills.json", "./ban.json", "./dict.json", "./aud/sets.json", "./aud/idx.txt", "./aud/order.txt",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"].concat(ICONS3D).concat(SCENES);
 
 self.addEventListener("install", function (e) {
@@ -29,7 +29,7 @@ self.addEventListener("fetch", function (e) {
     return;
   }
   // Giọng đọc thu sẵn: lấy từ máy trước (phát ngay, dùng offline), chưa có thì tải rồi lưu lại
-  if (/\/aud\/p\/[0-9a-f]{3}\.bin$/.test(new URL(req.url).pathname)) {
+  if (/\/aud\/[a-z0-9]+\/[0-9a-f]+\.bin$/.test(new URL(req.url).pathname)) {
     e.respondWith(caches.open("eielts-aud").then(function (c) {
       return c.match(req.url).then(function (hit) {
         return hit || fetch(req.url).then(function (res) { if (res && res.ok) c.put(req.url, res.clone()); return res; });

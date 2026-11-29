@@ -1475,6 +1475,19 @@
 .mtbar{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
 .mtbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#60a5fa);transition:width .08s}
 .mtmsg{font-size:14px;opacity:.9}
+
+/* Từ điển */
+.lkipa{font:500 1.05rem/1.3 "Segoe UI","Noto Sans",sans-serif;opacity:.85;margin:-4px 0 8px;letter-spacing:.02em}
+.dict{margin-top:12px;text-align:left}
+.dict .dx{padding:10px 12px;border-radius:12px;background:var(--surf);line-height:1.5;font-size:.95rem;margin-bottom:6px}
+.dict .cap{margin:10px 0 6px}
+.dex{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surf);margin-bottom:8px}
+.dex .dext{flex:1;min-width:0}
+.den{font-size:.98rem;line-height:1.45}
+.dvi{font-size:.86rem;opacity:.75;margin-top:3px;line-height:1.4}
+.dsay{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(96,165,250,.15);color:inherit;font-size:16px;cursor:pointer}
+.dsay.playing{background:rgba(96,165,250,.45)}
+.vwtop .vipa{font-style:normal;opacity:.7;font-size:.82rem;margin-left:6px}
 </style>
 </head>
 <body>
@@ -6645,16 +6658,15 @@
     var w = lk.hit, word = lk.word;
     var card = mk("div", "card lkcard");
     card.appendChild(mk("div", "lkword", word));
+    if (w && w.ipa) card.appendChild(mk("div", "lkipa", w.ipa));
     if (w && w.vi) card.appendChild(el("div", "meaning-chip", (w.pos ? w.pos + " · " : "") + w.vi));
     else card.appendChild(el("div", "muted lkno", "Từ này chưa có trong kho nên không có nghĩa sẵn. Vẫn nghe và luyện đọc bình thường được."));
     card.appendChild(audioRow(function () { return word; }, { label: false }));
-    if (w && w.ex) {
-      var ex = mk("div", "lkex");
-      ex.appendChild(mk("div", "", w.ex));
-      var pb = mk("button", "chip-btn", "🔊 Nghe câu"); pb.type = "button";
-      pb.addEventListener("click", function () { sfx.tap(); speak(w.ex, { force: true, rate: (vPrefs.rate || .95) * speedPref() }); });
-      ex.appendChild(pb);
-      card.appendChild(ex);
+    if (w) {
+      var dhost = mk("div", "");
+      card.appendChild(dhost);
+      var fill = function () { clear(dhost); dhost.appendChild(dictBlock(w, word)); };
+      if (DICT) fill(); else { fill(); dictLoad().then(function () { if (lk && lk.word === word) fill(); }); }
     }
     var mw = mk("div", "mic-wrap");
     var mic = mk("button", "mic", "🎤"); mic.type = "button";
@@ -8759,6 +8771,7 @@
     var top = mk("div", "vwtop");
     top.appendChild(mk("b", "", w.w));
     if (w.pos) top.appendChild(mk("em", "", w.pos));
+    if (w.ipa) top.appendChild(mk("i", "vipa", w.ipa));
     var l = cefrOf(w);
     if (l) top.appendChild(mk("span", "vwlv", l));
     tx.appendChild(top);
@@ -8766,6 +8779,8 @@
     if (w.ex) tx.appendChild(mk("div", "vwex", w.ex));
     row.appendChild(tx);
     row.appendChild(saveButton(w.w, w));
+    tx.style.cursor = "pointer";
+    tx.addEventListener("click", function () { sfx.tap(); openLookup(); lkGo(w.w); });
     return row;
   }
 
@@ -9254,33 +9269,45 @@
     return out.length ? out : null;
   }
   // 25.562 file nhỏ được gom thành ~4.000 gói theo 3 ký tự đầu của mã; idx.txt ghi mã (12) + độ dài (4, cơ số 36)
-  var clipLoc = null, packMem = {}, packOrder = "";
-  function packUrl(p) { return "aud/p/" + p + ".bin"; }
-  function getPack(p) {
-    if (!packMem[p]) packMem[p] = fetch(packUrl(p)).then(function (r) { if (!r.ok) throw new Error("pack " + r.status); return r.arrayBuffer(); })
-      .catch(function (e) { delete packMem[p]; throw e; });
-    return packMem[p];
+  // Nhiều bộ gói: "p" (bản đầu) và các bộ thêm sau (q1, q2…). Gói đã đăng không bao giờ sửa, nên máy lưu sẵn mãi dùng được.
+  var clipLoc = null, packMem = {}, packOrder = [];
+  function packUrl(id) { return "aud/" + id + ".bin"; }
+  function getPack(id) {
+    if (!packMem[id]) packMem[id] = fetch(packUrl(id)).then(function (r) { if (!r.ok) throw new Error("pack " + r.status); return r.arrayBuffer(); })
+      .catch(function (e) { delete packMem[id]; throw e; });
+    return packMem[id];
   }
-  var clipIdxP = fetch("aud/idx.txt").then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
-    t = (t || "").trim(); if (!t || t.charAt(0) === "<") return;
-    var s = new Set(), loc = new Map(), off = 0, last = "";
-    for (var i = 0; i + 16 <= t.length; i += 16) {
-      var h = t.substr(i, 12), len = parseInt(t.substr(i + 12, 4), 36), p = h.slice(0, 3);
-      if (p !== last) { off = 0; last = p; }
-      s.add(h); loc.set(h, [p, off, len]); off += len;
-    }
-    clipIdx = s; clipLoc = loc;
-    return fetch("aud/order.txt").then(function (r) { return r.ok ? r.text() : ""; }).then(function (o) { packOrder = (o || "").trim(); setTimeout(clipPrecache, 3000); });
+  function txt(u) { return fetch(u).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { t = (t || "").trim(); return t.charAt(0) === "<" ? "" : t; }).catch(function () { return ""; }); }
+  var clipIdxP = fetch("aud/sets.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (sets) {
+    sets = Array.isArray(sets) && sets.length ? sets : [{ s: "p", n: 3 }];
+    return Promise.all(sets.map(function (st) {
+      var nm = st.s === "p" ? "" : "_" + st.s;
+      return Promise.all([txt("aud/idx" + nm + ".txt"), txt("aud/order" + nm + ".txt")]).then(function (r) { return { st: st, idx: r[0], ord: r[1] }; });
+    }));
+  }).then(function (all) {
+    var s = new Set(), loc = new Map(), ord = [];
+    all.forEach(function (x) {
+      var t = x.idx, n = x.st.n || 3, off = 0, last = "";
+      for (var i = 0; i + 16 <= t.length; i += 16) {
+        var h = t.substr(i, 12), len = parseInt(t.substr(i + 12, 4), 36), p = x.st.s + "/" + h.slice(0, n);
+        if (p !== last) { off = 0; last = p; }
+        if (!s.has(h)) { s.add(h); loc.set(h, [p, off, len]); }
+        off += len;
+      }
+      for (var j = 0; j + n <= x.ord.length; j += n) ord.push(x.st.s + "/" + x.ord.substr(j, n));
+    });
+    if (!s.size) return;
+    clipIdx = s; clipLoc = loc; packOrder = ord;
+    setTimeout(clipPrecache, 3000);
   }).catch(function () {});
   // Tải sẵn toàn bộ gói giọng về máy ở nền (từ vựng trước), lần sau phát ngay kể cả khi không có mạng
   function clipPrecache() {
-    if (!window.caches || !packOrder || read("ielts_aud_full", "") === packOrder.length + "") return;
+    if (!window.caches || !packOrder.length || read("ielts_aud_full", "") === packOrder.length + "") return;
     var c0 = navigator.connection || {}; if (c0.saveData) return;
     caches.open(CLIP_CACHE).then(function (cache) {
       return cache.keys().then(function (ks) {
-        var have = new Set(ks.map(function (r) { var m = /aud\/p\/([0-9a-f]{3})\.bin/.exec(r.url); return m ? m[1] : ""; }));
-        var todo = [], i;
-        for (i = 0; i + 3 <= packOrder.length; i += 3) { var p = packOrder.substr(i, 3); if (!have.has(p)) todo.push(p); }
+        var have = new Set(ks.map(function (r) { var m = /aud\/([a-z0-9]+\/[0-9a-f]+)\.bin/.exec(r.url); return m ? m[1] : ""; }));
+        var todo = packOrder.filter(function (p) { return !have.has(p); });
         var k = 0, act = 0, fails = 0;
         function pump() {
           while (act < 3 && k < todo.length) {
@@ -9468,7 +9495,7 @@
     var rc = recStart({ auto: true, maxMs: 12000, onEnd: function (err, pcm, info) {
       if (finished) return;
       if (err) { micSilent = err === "no-speech"; micLastErr = err === "no-speech" ? "rec-silent" : ""; done(err); return; }
-      if (typeof onInterim === "function") onInterim("…");
+      if (typeof onInterim === "function") onInterim("Đang chấm…");
       wspRun(pcm).then(function (t) {
         t = cleanAsr(t);
         done(t ? null : "no-speech", t ? [t] : [], { conf: 0, secs: info.secs, waited: info.waited, fromInterim: false });
@@ -9536,6 +9563,42 @@
   };
   window.__recOk = function () { return REC_OK; };
   window.__listenOnce = function (a, b) { return listenOnce(a, b); };
+  /* ============ Từ điển: phiên âm, giải thích, câu ví dụ có dịch ============ */
+  var DICT = null, dictP = null;
+  function dictLoad() {
+    if (!dictP) dictP = getJSON("dict.json").then(function (d) { DICT = d || {}; return DICT; });
+    return dictP;
+  }
+  function dictOf(word) { return DICT ? DICT[String(word || "").trim().toLowerCase()] || null : null; }
+  setTimeout(dictLoad, 3000);
+  function sayBtn(text, label) {
+    var b = mk("button", "dsay", label || "🔊"); b.type = "button"; b.setAttribute("data-noi3", "1"); b.setAttribute("aria-label", "Nghe");
+    b.addEventListener("click", function (e) { e.stopPropagation(); sfx.tap(); speak(text, { force: true, el: b, rate: (vPrefs.rate || .95) * (typeof speedPref === "function" ? speedPref() : 1) }); });
+    return b;
+  }
+  // Khối nội dung từ điển cho một từ (dùng trong thẻ Tra từ)
+  function dictBlock(w, word) {
+    var box = mk("div", "dict");
+    var d = dictOf(word);
+    if (d && d.x) box.appendChild(el("div", "dx", "<b>Nghĩa:</b> " + esc(d.x)));
+    var exs = [];
+    if (w && w.ex) exs.push([w.ex, d && d.ev]);
+    (d && d.e || []).forEach(function (e) { exs.push([e[0], e[1]]); });
+    if (exs.length) {
+      box.appendChild(mk("div", "cap", "Câu ví dụ"));
+      exs.forEach(function (e) {
+        var r = mk("div", "dex");
+        var t = mk("div", "dext");
+        t.appendChild(mk("div", "den", e[0]));
+        if (e[1]) t.appendChild(mk("div", "dvi", e[1]));
+        if (!clipLoc || clipPlan0(e[0], false)) r.appendChild(sayBtn(e[0]));
+        r.appendChild(t);
+        box.appendChild(r);
+      });
+    }
+    return box;
+  }
+  window.__lookup = function (w) { openLookup(); lkGo(w); };
 
   function renderQuestion() {
     var q = state.list[state.index];
