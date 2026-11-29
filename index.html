@@ -4837,7 +4837,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         function (txt) { segsTxt.push(txt); $("spHeard2").textContent = "“" + segsTxt.join(" ").slice(-220) + "”"; },
         function (err) { finishAns(err); },
         function () { if (!segsTxt.length) $("spHint2").textContent = "Chưa nghe thấy tiếng nói. Nói to, rõ hơn… (bấm micro để dừng)"; },
-        { tail: it.part === 1 ? 2200 : 4500 }
+        { tail: it.part === 1 ? 1500 : 4000 }
       );
       if (it.part !== 2) $("spHint2").textContent = "Đang nghe… nói xong thì dừng lại, máy tự chấm";
       ctl = { stop: function () { if (lc) lc.stop(); if (lc && lc.async) { $("spHint2").textContent = "Đang chấm…"; return; } finishAns(); }, abort: function () { doneOnce = true; if (lc) lc.stop(); } };
@@ -9993,8 +9993,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
           if (!voiced && o.onVoice) o.onVoice();
           voiced = true; voicedMs += ms; segVoiced += ms; lastVoice = now; silentWarn = now; if (!firstVoice) firstVoice = now;
         } else if (o.onSilent && now - silentWarn > 7000) { silentWarn = now; o.onSilent(); }
-        // câu dài: cứ nói được ~9 giây thì cắt ở chỗ ngắt hơi và gửi chép ngay, lúc dừng chỉ còn đoạn cuối
-        if (o.stream && o.onChunk && ((segVoiced >= 9000 && now - lastVoice >= 350) || now - segT > 26000)) {
+        // câu dài: cứ nói được ~4 giây mà có chỗ ngắt hơi thì cắt ở chỗ ngắt hơi và gửi chép ngay, lúc dừng chỉ còn đoạn cuối
+        if (o.stream && o.onChunk && ((segVoiced >= 4000 && now - lastVoice >= 600) || now - segT > 20000)) {
           var seg = decim(joinChunks(chunks.slice(cutIdx)), sr), sv = segVoiced;
           cutIdx = chunks.length; segVoiced = 0; segT = now; cuts++;
           try { o.onChunk(seg, { voicedMs: sv }); } catch (e2) {}
