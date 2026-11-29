@@ -1527,7 +1527,8 @@ html[data-theme="light"] .avatar2.pic{background:#e9efff;border-color:rgba(20,30
 .wd.done .ring{background:radial-gradient(circle at 35% 30%,#ffd36b,#ff7a1a 62%,#e8420e);border:2px solid #ffe3a3;box-shadow:0 0 0 3px rgba(255,150,40,.28),0 0 18px rgba(255,120,30,.75)}
 .wd.done .ring svg{width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(120,30,0,.5))}
 .wd.done .ring svg path{stroke:#fff;stroke-width:3}
-.wd.frozen .ring{background:radial-gradient(circle at 35% 30%,#e9f6ff,#8fc8f4 70%,#5e9fd8);border:2px solid #cfeaff;color:#fff;font-size:16px;box-shadow:0 0 14px rgba(120,190,255,.55)}
+.wd.frozen .ring{background:none;border:0;box-shadow:none;overflow:visible}
+.wd.frozen .ring img{width:42px;height:42px;max-width:none;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(90,170,255,.45))}
 .wd.frozen small{color:#8fc8f4}
 .wd.today:not(.done) .ring{border-style:dashed;animation:wdp 1.6s ease-in-out infinite}
 @keyframes wdp{50%{box-shadow:0 0 0 7px rgba(156,192,255,.22)}}
@@ -3241,8 +3242,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       var frozen = !done && i < dow && dayNum(dkey(d)) > first;   // ngày đã qua, từng học trước đó mà bỏ lỡ
       var c = mk("div", "wd" + (done ? " done" : "") + (frozen ? " frozen" : "") + (i === dow ? " today" : ""));
       c.style.setProperty("--i", i);
-      var ring = el("span", "ring", done ? DROP : (frozen ? "❄" : ""));
-      if (frozen) ring.setAttribute("data-noi3", "1");
+      var ring = el("span", "ring", done ? DROP : "");
+      if (frozen) { ring.setAttribute("data-noi3", "1"); var fi = document.createElement("img"); fi.src = "i-freeze.webp"; fi.alt = "❄"; fi.decoding = "async"; fi.setAttribute("data-noi3", "1"); ring.appendChild(fi); }
       c.appendChild(ring);
       c.appendChild(mk("small", "", names[i]));
       wk.appendChild(c);
