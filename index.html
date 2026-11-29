@@ -9828,7 +9828,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     try { if (audioCtx && audioCtx.state === "running") audioCtx.suspend(); } catch (e) {}
     // iOS Safari: AudioContext phải tạo + resume ngay trong lúc chạm nút, nếu không sẽ im lặng ("micro không có tín hiệu")
     try { var AC0 = window.AudioContext || window.webkitAudioContext; ac = new AC0(); if (ac.resume) ac.resume(); } catch (e) { ac = null; }
-    setTimeout(function () { if (stopped) return; navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 } }).then(function (st) {
+    setTimeout(function () { if (stopped) return; navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (st) {
       if (stopped || !ac) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = st;
       if (ac.state === "suspended" && ac.resume) ac.resume();
@@ -9865,7 +9865,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function cleanAsr(t) {
     t = String(t || "").replace(/\[[^\]]*\]|\([^)]*\)/g, " ");
-    if (/^\W*(thank you( so much| very much)?|thanks( for watching)?|uh|um|hmm+|\.+)\W*$/i.test(t.trim())) return "";   // chữ rác Whisper hay bịa ra khi im lặng
+    if (/for watching|subscribe|subtitles by|amara\.org|^\W*(uh|um|hmm+|\.+)\W*$/i.test(t.trim())) return "";   // chữ rác Whisper hay bịa ra khi nghe tạp âm
     return t
       .replace(/\b(\d{1,2})(:\d\d)?\s*([ap])\.?\s?m\b\.?/gi, "$1")     // "6am" -> "6" (chấm điểm coi 6 = six)
       .replace(/\s+/g, " ").trim();
