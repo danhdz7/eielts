@@ -104,6 +104,15 @@ export async function onRequestPost({ request, env }) {
   let b;
   try { b = await request.json(); } catch (e) { return json({ error: "bad_request" }, 400); }
   if (b.mode === "ping") return json({ gemini: !!env.GEMINI_API_KEY, groq: !!env.GROQ_API_KEY, cf: !!env.AI, kv: !!env.RL });
+  if (b.mode === "probe" && Array.isArray(b.models)) {
+    const out = {};
+    await Promise.all(b.models.slice(0, 8).map(async (m) => {
+      const t = Date.now();
+      try { const x = await runGemini(env, String(m), { sys: "Reply briefly.", msgs: [{ role: "user", text: "Say hi in Vietnamese" }], temp: 0.3, max: 60 }); out[m] = (Date.now() - t) + "ms ok " + x.slice(0, 20); }
+      catch (e) { out[m] = (Date.now() - t) + "ms " + (e.status || e.name); }
+    }));
+    return json(out);
+  }
   const mode = b.mode === "grade" ? "grade" : "tutor";
   if (!(await quota(env, request, mode))) return json({ error: "quota" }, 429);
   try {
