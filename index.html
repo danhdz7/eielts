@@ -8995,6 +8995,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         var pr = mk("div", "ipapair");
         x.pair.forEach(function (w, i) {
           var b = mk("button", "btn-line", "🔊 " + w); b.type = "button"; b.setAttribute("data-noi18n", "1"); b.setAttribute("data-noi3", "1");
+          if (x.pairIpa && x.pairIpa[i]) { var sp = mk("span", "", x.pairIpa[i]); sp.style.cssText = "display:block;font-size:.8em;opacity:.8;font-weight:400;margin-top:2px"; sp.setAttribute("data-noi18n", "1"); sp.setAttribute("data-noi3", "1"); b.appendChild(sp); }
           b.addEventListener("click", function () { speakIpa(w); });
           pr.appendChild(b);
           if (!i) pr.appendChild(mk("span", "vs", "≠"));
