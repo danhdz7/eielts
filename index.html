@@ -1629,6 +1629,48 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 .discsec{margin:18px 2px 2px}
 .discsec:first-child{margin-top:4px}
 .discsub{margin:0 2px 8px;font-size:.8rem}
+  /* Luyện viết từng bước, Vinglish, Mini Reading/Listening */
+  .stcnt{font-size:.8rem;color:var(--mut);margin:4px 0 6px}
+  .stbar{height:6px;border-radius:99px;background:var(--surf2);overflow:hidden;margin-bottom:12px}
+  .stbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#45d495,#37c6ff);transition:width .35s}
+  .stq{margin:6px 0 10px;font-weight:700;line-height:1.45}
+  .stq.big{font-size:1.15rem}
+  .stgiven{padding:10px 12px;border-radius:12px;background:var(--surf);border:1px solid var(--line);margin-bottom:6px;font-size:1.02rem}
+  .stlink{margin:8px 0;font-size:.9rem;color:var(--mut)}
+  .stlink b{color:var(--gold)}
+  .stctx{padding:10px 12px;border-radius:12px;background:rgba(96,165,250,.12);border:1px solid var(--line);font-size:.9rem;margin-bottom:10px;line-height:1.45}
+  .stsel,.stbank{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-radius:14px;margin-top:10px}
+  .stsel{min-height:56px;background:var(--surf);border:1px dashed var(--line2);align-items:center}
+  .stph{font-size:.85rem;color:var(--dim)}
+  .stch{border:1px solid var(--line2);background:var(--surf2);color:inherit;border-radius:12px;padding:9px 13px;font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s,opacity .2s}
+  .stch:active{transform:scale(.95)}
+  .stch.on{background:rgba(96,165,250,.22);border-color:var(--blue2)}
+  .stch.used{opacity:.25}
+  .stsel.vg .stch.on{background:rgba(251,191,36,.25);border-color:var(--gold)}
+  .stch.badw{background:var(--badbg);border-color:var(--bad);animation:none}
+  .stch.wrongpick{opacity:.55;text-decoration:line-through}
+  .stlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .stsent{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--surf2);color:inherit;font-size:.98rem;line-height:1.4;cursor:pointer}
+  .stsent.on{background:rgba(96,165,250,.2);border-color:var(--blue2)}
+  .stnum{flex:0 0 24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:800}
+  .stfb{margin-top:14px;padding:12px 14px;border-radius:14px;line-height:1.5;font-size:.92rem}
+  .stfb b{display:block;margin-bottom:4px;font-size:1rem}
+  .stfb p{margin:4px 0}
+  .stfb.ok{background:var(--okbg);border:1px solid rgba(52,211,153,.4)}
+  .stfb.bad{background:var(--badbg);border:1px solid rgba(251,113,133,.4)}
+  .stans{margin:6px 0 6px 18px;padding:0}
+  .stspk{margin-top:10px;border:1px solid var(--line2);background:var(--surf);color:inherit;border-radius:999px;padding:8px 14px;font-size:.88rem;font-weight:700;cursor:pointer}
+  .sttitle{margin:4px 0 8px;font-size:1.15rem}
+  .sttitle small{display:block;font-size:.8rem;color:var(--mut);font-weight:500;margin-top:2px}
+  .stpassage{padding:12px 14px;border-radius:14px;background:var(--surf);border:1px solid var(--line);line-height:1.65;font-size:1rem;margin-bottom:6px}
+  .stqcard{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}
+  .stqcard .opt{margin-top:8px}
+  .stscript{padding:10px 12px;border-radius:14px;background:var(--surf);border:1px solid var(--line);margin-top:6px}
+  .stscript p{margin:5px 0;line-height:1.45}
+  .stres{text-align:center;padding:18px 0 6px}
+  .stres b{display:block;font-size:2.4rem}
+  .stres span{color:var(--mut)}
+  .fabit .fl{background:rgba(16,22,70,.9);padding:2px 8px;border-radius:999px;text-shadow:none;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -3884,7 +3926,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }
     show("settings");
   }
-  function backToMain() { show("main"); renderTab(state.tab); refreshTop(); }
+  function backToMain() { show("main"); renderTab(state.tab); refreshTop(); setTimeout(goalCheck, 700); }
 
   /* ============ Chạy bài học ============ */
   var INTERVAL_DAYS = [0, 1, 3, 7, 14];
@@ -5950,7 +5992,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
 
   /* ============ Sao lưu và khôi phục tiến độ ============ */
-  var BK_KEYS = ["ielts_profile", "ielts_avatar", "ielts_lookup", "ielts_accounts", "ielts_mydeck", "ielts_gskip", "ielts_stats", "ielts_srs", "ielts_best", "ielts_lessons", "ielts_bands",
+  var BK_KEYS = ["ielts_steps", "ielts_profile", "ielts_avatar", "ielts_lookup", "ielts_accounts", "ielts_mydeck", "ielts_gskip", "ielts_stats", "ielts_srs", "ielts_best", "ielts_lessons", "ielts_bands",
     "ielts_wrong", "ielts_saved", "ielts_notes", "ielts_spoken", "ielts_streakmax", "ielts_pron", "ielts_flu",
     "ielts_tipsread", "ielts_extra", "ielts_voice", "ielts_tutor", "ielts_theme", "ielts_tr",
     "ielts_spd", "ielts_sound", "ielts_weak", "ielts_level"];
@@ -5992,6 +6034,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 1500);
         okdl = true;
       } catch (e) {}
+      if (okdl) write("ielts_lastbackup", today());
       sfx.ok();
       toast(okdl ? "Đã tạo file sao lưu. Không thấy file tải về thì dùng nút chép bên dưới." : "Trình duyệt chặn tải file, hãy dùng nút chép bên dưới.");
     });
@@ -7652,6 +7695,10 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     hd.appendChild(mk("p", "muted", "Công cụ hỗ trợ luyện thi, mỗi công cụ làm một việc."));
     body.appendChild(hd);
     var T = [
+      ["🪜", "Luyện viết từng bước", "Ghép câu, mô tả biểu đồ, lắp đoạn văn 4 câu", ["#ffd98f", "#7d5310", "#ffc247"], function () { stepsHome("write"); }],
+      ["🛠️", "Sửa lỗi Vinglish", "Chạm vào từ sai trong câu dịch từng chữ", ["#ffb0c8", "#7a1c3e", "#ff6f9a"], function () { stepRun("vg"); }],
+      ["📖", "Mini Reading", "Bài đọc ngắn kèm câu hỏi True/False/Not Given", ["#c0b0ff", "#2d1a74", "#8f74ff"], function () { stepRun("rd"); }],
+      ["🎧", "Mini Listening", "Nghe hội thoại ngắn rồi trả lời câu hỏi", ["#8fe6ff", "#0f5068", "#3fc6ee"], function () { stepRun("ls"); }],
       ["✍️", "Chấm IELTS Writing Task 2", "Dán đề và bài viết, nhận band ước lượng và gợi ý sửa", ["#ffd98f", "#7d5310", "#ffc247"], function () { showLoading("Đang mở đề…", function () { startWrite(2); }); }],
       ["📊", "Chấm IELTS Writing Task 1", "Mô tả biểu đồ, chấm theo số từ, từ nối, từ mô tả xu hướng", ["#8fc4ff", "#163a86", "#5ea2ff"], function () { showLoading("Đang mở đề…", function () { startWrite(1); }); }],
       ["🔍", "Tra cứu từ vựng", "Nghĩa, phát âm, ví dụ và đọc lại để luyện", ["#8ef0b8", "#12603f", "#45d495"], function () { openLookup(); }],
@@ -7679,6 +7726,10 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     if (cdue) items.push(["🧩", "Ôn " + Math.min(20, cdue) + " cụm từ đến hạn", function () { colLearn(colDueAll(), "Ôn cụm từ", "col:due", 20); }]);
     var due = dueCount();
     if (due > 0) items.push(["🃏", "Ôn " + Math.min(15, due) + " thẻ đến hạn", function () { startLesson({ kind: "cards", topic: "all", size: 15, name: "Thẻ từ", key: "p:cards" }); }]);
+    var wrn = (read("ielts_wrong", []) || []).length;
+    if (wrn) items.push(["🔁", "Ôn lại " + Math.min(10, wrn) + " câu bạn từng sai", function () { startLesson({ kind: "redo", topic: "all", size: Math.min(10, wrn), name: "Ôn câu sai", key: "p:redo" }); }]);
+    var wwk = weakWords();
+    if (wwk.length >= 3) items.push(["🗣️", "Luyện lại " + Math.min(10, wwk.length) + " từ phát âm chưa chuẩn", function () { startLesson({ kind: "cards", topic: "all", only: wwk, size: Math.min(10, wwk.length), name: "Phát âm cần luyện", key: "p:weak" }); }]);
     if (!due && !(getStats().lessons > 0)) {
       if (!read("ielts_level", null)) items.push(["🧭", "Làm kiểm tra đầu vào (15 phút)", function () { chooseEntry(); }]);
       items.push(["🃏", "Học 10 thẻ từ đầu tiên", function () { startLesson({ kind: "cards", topic: "all", size: 10, name: "Thẻ từ", key: "p:cards" }); }]);
@@ -10099,6 +10150,353 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     });
   }
 
+  /* ================================================================
+     Luyện viết từng bước, Sửa lỗi Vinglish, Mini Reading, Mini Listening.
+     Dữ liệu soạn sẵn trong steps.json (không có AI chấm).
+     ================================================================ */
+  var STEPS = null;
+  function loadSteps(cb) {
+    if (STEPS) { cb(); return; }
+    getJSON("steps.json").then(function (d) { STEPS = d || {}; cb(); });
+  }
+  var STEP_KINDS = {
+    wc: { ico: "🧩", name: "Ghép câu", sub: "Xếp từ thành một câu ghép bằng từ nối", pal: ["#ffd98f", "#7d5310", "#ffc247"], per: 6 },
+    wt: { ico: "📊", name: "Mô tả biểu đồ", sub: "Chọn từ đúng để mô tả xu hướng, Writing Task 1", pal: ["#8fc4ff", "#163a86", "#5ea2ff"], per: 6 },
+    wp: { ico: "📝", name: "Lắp đoạn văn 4 câu", sub: "Xếp câu chủ đề, ý chính, ví dụ, câu kết", pal: ["#b6f29b", "#2b5f17", "#7fd36a"], per: 4 },
+    vg: { ico: "🛠️", name: "Sửa lỗi Vinglish", sub: "Chạm vào từ sai trong câu kiểu dịch từng chữ", pal: ["#ffb0c8", "#7a1c3e", "#ff6f9a"], per: 6 },
+    rd: { ico: "📖", name: "Mini Reading", sub: "Bài đọc ngắn kèm True/False/Not Given và trắc nghiệm", pal: ["#c0b0ff", "#2d1a74", "#8f74ff"], per: 1 },
+    ls: { ico: "🎧", name: "Mini Listening", sub: "Nghe hội thoại ngắn rồi trả lời câu hỏi", pal: ["#8fe6ff", "#0f5068", "#3fc6ee"], per: 1 }
+  };
+  function stepProg() { return read("ielts_steps", {}) || {}; }
+  function stepDoneCount(kind) {
+    var p = (stepProg()[kind] || {}), n = 0;
+    Object.keys(p).forEach(function (k) { if (p[k]) n++; });
+    return n;
+  }
+  function stepItems(kind) { return (STEPS && Array.isArray(STEPS[kind])) ? STEPS[kind] : []; }
+  function stepNorm(s) { return String(s || "").toLowerCase().replace(/[“”"]/g, "").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim(); }
+  function stepWords(s) { return String(s || "").trim().split(/\s+/).filter(Boolean); }
+
+  function stepsHome(group) {
+    loadSteps(function () {
+      var kinds = group === "write" ? ["wc", "wt", "wp"] : ["vg", "rd", "ls"];
+      openSheet(function (box) {
+        box.appendChild(mk("div", "cap", group === "write" ? "Luyện viết từng bước" : "Luyện thêm"));
+        var h = mk("h2", "", group === "write" ? "Từ câu ngắn đến đoạn văn" : "Bài luyện ngắn"); h.style.fontSize = "1.45rem"; box.appendChild(h);
+        box.appendChild(mk("p", "muted", group === "write" ? "Làm lần lượt từ trên xuống: ghép câu, mô tả biểu đồ, rồi lắp cả đoạn văn." : "Mỗi lượt vài phút, có đáp án và giải thích ngay."));
+        kinds.forEach(function (k) {
+          var K = STEP_KINDS[k], n = stepItems(k).length;
+          box.appendChild(rowCard(K.ico, K.name, n ? K.sub + " · " + stepDoneCount(k) + "/" + n + " bài đã đúng" : "Sắp có", "", function () { closeSheet(); stepRun(k); }, K.pal));
+        });
+      });
+    });
+  }
+
+  function stepRun(kind) {
+    loadSteps(function () {
+      var all = stepItems(kind);
+      if (!all.length) { toast("Phần này chưa có bài. Quay lại sau nhé."); return; }
+      var done = stepProg()[kind] || {};
+      var fresh = shuffle(all.filter(function (x) { return !done[x.id]; }));
+      var old = shuffle(all.filter(function (x) { return done[x.id]; }));
+      var pick = fresh.concat(old).slice(0, STEP_KINDS[kind].per);
+      stepSession(kind, pick);
+    });
+  }
+
+  function stepSession(kind, items) {
+    var K = STEP_KINDS[kind], rec = { ok: 0, total: 0, wrong: [] }, i = 0, stage, bar, cnt;
+    startTimer();
+    openSheet(function (box) {
+      box.appendChild(mk("div", "cap", K.name));
+      cnt = mk("div", "stcnt", ""); box.appendChild(cnt);
+      bar = mk("div", "stbar"); bar.appendChild(mk("i")); box.appendChild(bar);
+      stage = mk("div", "ststage"); box.appendChild(stage);
+      next();
+    });
+    function next() {
+      if (i >= items.length) { finish(); return; }
+      cnt.textContent = "Bài " + (i + 1) + "/" + items.length;
+      bar.firstChild.style.width = (i / items.length * 100) + "%";
+      clear(stage);
+      var it = items[i];
+      var R = { wc: renderWc, wt: renderWt, wp: renderWp, vg: renderVg, rd: renderRd, ls: renderLs }[kind];
+      R(stage, it, function (ok, total, detail) {
+        total = total || 1; rec.ok += ok; rec.total += total;
+        var prog = stepProg(); prog[kind] = prog[kind] || {};
+        if (ok >= total) prog[kind][it.id] = 1; else rec.wrong.push(it);
+        write("ielts_steps", prog);
+        i++;
+        var go = mk("button", "btn-primary", i >= items.length ? "Xem kết quả" : "Tiếp tục ›"); go.type = "button";
+        go.addEventListener("click", function () { sfx.tap(); stopSpeaking(); next(); });
+        stage.appendChild(go);
+        try { go.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+      });
+    }
+    function finish() {
+      stopTimer(); stopSpeaking();
+      var pct = rec.total ? Math.round(rec.ok / rec.total * 100) : 0;
+      var xp = Math.max(3, rec.ok * 4);
+      addProgress(xp);
+      bar.firstChild.style.width = "100%";
+      clear(stage);
+      stage.appendChild(el("div", "stres", '<b>' + rec.ok + '/' + rec.total + '</b><span>' + pct + '% đúng · +' + xp + ' EXP</span>'));
+      var tip = pct >= 80 ? "Rất tốt! Sang lượt tiếp theo để gặp bài mới." : (pct >= 50 ? "Khá ổn. Làm lại các bài sai để nhớ lâu hơn." : "Chưa chắc tay. Đọc lại phần giải thích rồi thử lại các bài sai nhé.");
+      stage.appendChild(mk("p", "muted", tip));
+      if (rec.wrong.length) {
+        var re = mk("button", "btn-primary", "Làm lại " + rec.wrong.length + " bài chưa đúng"); re.type = "button";
+        re.addEventListener("click", function () { sfx.tap(); closeSheet(); stepSession(kind, rec.wrong.slice()); });
+        stage.appendChild(re);
+      }
+      var more = mk("button", "btn-ghost", "Làm lượt mới"); more.type = "button";
+      more.addEventListener("click", function () { sfx.tap(); closeSheet(); stepRun(kind); });
+      stage.appendChild(more);
+      var fin = mk("button", "lnk", "Xong"); fin.type = "button"; fin.style.marginTop = "8px";
+      fin.addEventListener("click", function () { sfx.tap(); closeSheet(); if (state.tab) renderTab(state.tab); refreshTop(); });
+      stage.appendChild(fin);
+    }
+  }
+
+  function stepFeedback(stage, ok, html) {
+    var f = el("div", "stfb " + (ok ? "ok" : "bad"), "<b>" + (ok ? "Đúng rồi!" : "Chưa đúng") + "</b>" + html);
+    stage.appendChild(f);
+    sfx[ok ? "ok" : "bad"] && sfx[ok ? "ok" : "bad"]();
+    return f;
+  }
+  function splitSent(t) { return String(t || "").split(/(?<=[.!?])\s+/).filter(Boolean); }
+  function stepSpeakBtn(stage, text, label) {
+    var b = mk("button", "stspk", "🔊 " + (label || "Nghe câu mẫu")); b.type = "button";
+    b.addEventListener("click", function () {
+      var list = Array.isArray(text) ? text : [text];
+      stopSpeaking();
+      (function step(k) { if (k < list.length) speak(list[k], { force: true }, function () { step(k + 1); }); })(0);
+    });
+    stage.appendChild(b);
+  }
+
+  /* --- 1. Ghép câu: xếp từ --- */
+  function renderWc(stage, it, answer) {
+    stage.appendChild(mk("p", "stq", "Ghép hai câu thành một câu bằng từ nối:"));
+    (it.given || []).forEach(function (g) { stage.appendChild(mk("div", "stgiven", g)); });
+    stage.appendChild(el("div", "stlink", "Từ nối: <b>" + esc(it.link || "") + "</b>"));
+    var toks = shuffle(stepWords(it.answer)), sel = [];
+    var line = mk("div", "stsel"), bank = mk("div", "stbank");
+    stage.appendChild(line); stage.appendChild(bank);
+    var chk = mk("button", "btn-primary", "Kiểm tra"); chk.type = "button"; stage.appendChild(chk);
+    var locked = false;
+    function draw() {
+      clear(line); clear(bank);
+      if (!sel.length) line.appendChild(mk("span", "stph", "Chạm các từ bên dưới để xếp câu"));
+      sel.forEach(function (t, k) {
+        var c = mk("button", "stch on", t.w); c.type = "button";
+        c.addEventListener("click", function () { if (locked) return; sfx.tap(); sel.splice(k, 1); draw(); });
+        line.appendChild(c);
+      });
+      toks.forEach(function (w, k) {
+        var used = sel.some(function (t) { return t.k === k; });
+        var c = mk("button", "stch" + (used ? " used" : ""), w); c.type = "button"; c.disabled = used;
+        c.addEventListener("click", function () { if (locked) return; sfx.tap(); sel.push({ w: w, k: k }); draw(); });
+        bank.appendChild(c);
+      });
+    }
+    draw();
+    chk.addEventListener("click", function () {
+      if (locked) return;
+      if (sel.length < toks.length) { toast("Hãy xếp hết các từ nhé."); return; }
+      locked = true; chk.style.display = "none";
+      var mine = stepNorm(sel.map(function (t) { return t.w; }).join(" "));
+      var ok = [it.answer].concat(it.alt || []).some(function (a) { return stepNorm(a) === mine; });
+      stepFeedback(stage, ok, (ok ? "" : '<p>Đáp án mẫu: <i>' + esc(it.answer) + '</i></p>') + '<p>' + esc(it.vi || "") + '</p><p class="dim">' + esc(it.tip || "") + '</p>');
+      stepSpeakBtn(stage, it.answer);
+      answer(ok ? 1 : 0, 1);
+    });
+  }
+
+  /* --- 2. Mô tả biểu đồ: trắc nghiệm --- */
+  function renderMcq(stage, it, answer, opts) {
+    var keys = Object.keys(it.options || {}), locked = false, btns = [];
+    keys.forEach(function (k) {
+      var b = mk("button", "opt"); b.type = "button";
+      b.appendChild(mk("span", "letter", k)); b.appendChild(mk("span", "otxt", it.options[k]));
+      b.addEventListener("click", function () {
+        if (locked) return; locked = true; sfx.tap();
+        var ok = k === it.answer;
+        btns.forEach(function (x) { if (x.k === it.answer) x.b.classList.add("ok"); else if (x.b === b) x.b.classList.add("bad"); });
+        if (opts && opts.after) opts.after(ok, k); else answer(ok ? 1 : 0, 1);
+      });
+      btns.push({ k: k, b: b }); stage.appendChild(b);
+    });
+    return btns;
+  }
+  function renderWt(stage, it, answer) {
+    if (it.context) stage.appendChild(el("div", "stctx", "📈 " + esc(it.context)));
+    stage.appendChild(mk("p", "stq big", it.question));
+    renderMcq(stage, it, answer, {
+      after: function (ok) {
+        stepFeedback(stage, ok, "<p>" + esc(it.meaning_vi || "") + '</p><p class="dim">' + esc(it.explanation || "") + "</p>");
+        stepSpeakBtn(stage, String(it.question).replace("____", it.options[it.answer]));
+        answer(ok ? 1 : 0, 1);
+      }
+    });
+  }
+
+  /* --- 3. Lắp đoạn văn --- */
+  var WP_LABELS = ["Câu chủ đề", "Ý chính", "Ví dụ", "Câu kết"];
+  function renderWp(stage, it, answer) {
+    stage.appendChild(el("p", "stq", "Xếp 4 câu thành đoạn văn: <b>câu chủ đề → ý chính → ví dụ → câu kết</b>"));
+    if (it.topic) stage.appendChild(el("div", "stlink", "Chủ đề: <b>" + esc(it.topic) + "</b>"));
+    var n = it.sentences.length, order = shuffle(it.sentences.map(function (s, k) { return k; })), sel = [], locked = false;
+    var line = mk("div", "stlist"), bank = mk("div", "stlist");
+    stage.appendChild(line); stage.appendChild(bank);
+    var chk = mk("button", "btn-primary", "Kiểm tra"); chk.type = "button"; stage.appendChild(chk);
+    function draw() {
+      clear(line); clear(bank);
+      sel.forEach(function (k, p) {
+        var c = mk("button", "stsent on"); c.type = "button";
+        c.appendChild(mk("span", "stnum", String(p + 1))); c.appendChild(mk("span", "", it.sentences[k]));
+        c.addEventListener("click", function () { if (locked) return; sfx.tap(); sel.splice(p, 1); draw(); });
+        line.appendChild(c);
+      });
+      if (!sel.length) line.appendChild(mk("span", "stph", "Chạm câu bên dưới theo đúng thứ tự"));
+      order.forEach(function (k) {
+        if (sel.indexOf(k) >= 0) return;
+        var c = mk("button", "stsent", it.sentences[k]); c.type = "button";
+        c.addEventListener("click", function () { if (locked) return; sfx.tap(); sel.push(k); draw(); });
+        bank.appendChild(c);
+      });
+    }
+    draw();
+    chk.addEventListener("click", function () {
+      if (locked) return;
+      if (sel.length < n) { toast("Hãy xếp đủ " + n + " câu nhé."); return; }
+      locked = true; chk.style.display = "none";
+      var right = sel.filter(function (k, p) { return k === p; }).length, ok = right === n;
+      var html = "<p>" + (ok ? "Đoạn văn đúng thứ tự." : "Đúng " + right + "/" + n + " vị trí. Thứ tự chuẩn:") + "</p>";
+      if (!ok) {
+        html += '<ol class="stans">';
+        it.sentences.forEach(function (s, p) { html += "<li><b>" + (WP_LABELS[p] || "") + ":</b> " + esc(s) + "</li>"; });
+        html += "</ol>";
+      }
+      html += '<p>' + esc((it.vi || []).join(" ")) + '</p><p class="dim">' + esc(it.tip || "") + "</p>";
+      stepFeedback(stage, ok, html);
+      stepSpeakBtn(stage, it.sentences, "Nghe cả đoạn");
+      answer(ok ? 1 : 0, 1);
+    });
+  }
+
+  /* --- 4. Vinglish: chạm từ sai --- */
+  function renderVg(stage, it, answer) {
+    stage.appendChild(mk("p", "stq", "Câu này có lỗi kiểu dịch từng chữ. Chạm vào từ sai:"));
+    var words = stepWords(it.wrong), sel = {}, locked = false, line = mk("div", "stsel vg");
+    var chips = [];
+    words.forEach(function (w, k) {
+      var c = mk("button", "stch", w); c.type = "button";
+      c.addEventListener("click", function () { if (locked) return; sfx.tap(); sel[k] = !sel[k]; c.classList.toggle("on", !!sel[k]); });
+      chips.push(c); line.appendChild(c);
+    });
+    stage.appendChild(line);
+    stage.appendChild(mk("p", "muted", it.vi ? "Ý muốn nói: " + it.vi : ""));
+    var chk = mk("button", "btn-primary", "Kiểm tra"); chk.type = "button"; stage.appendChild(chk);
+    chk.addEventListener("click", function () {
+      if (locked) return;
+      var picked = Object.keys(sel).filter(function (k) { return sel[k]; });
+      if (!picked.length) { toast("Hãy chạm vào từ bạn nghĩ là sai."); return; }
+      locked = true; chk.style.display = "none";
+      var bad = (it.bad || []).map(function (b) { return stepNorm(b); });
+      var pw = picked.map(function (k) { return stepNorm(words[k]); });
+      var found = bad.every(function (b) { return pw.some(function (p) { return p === b || p.indexOf(b) >= 0 || b.indexOf(p) >= 0; }); });
+      var ok = found && pw.length <= bad.length + 1;
+      words.forEach(function (w, k) {
+        var isBad = bad.some(function (b) { var nw = stepNorm(w); return nw === b || (nw && (nw.indexOf(b) >= 0 || b.indexOf(nw) >= 0)); });
+        if (isBad) chips[k].classList.add("badw");
+        else if (sel[k]) chips[k].classList.add("wrongpick");
+      });
+      stepFeedback(stage, ok, '<p>Câu đúng: <i>' + esc(it.fix) + '</i></p><p>' + esc(it.explain || "") + "</p>");
+      stepSpeakBtn(stage, it.fix);
+      answer(ok ? 1 : 0, 1);
+    });
+  }
+
+  /* --- 5. Mini Reading --- */
+  function stepQuestions(stage, qs, answer) {
+    var okN = 0, doneN = 0;
+    qs.forEach(function (q, qi) {
+      var card = mk("div", "stqcard");
+      card.appendChild(el("p", "stq", (qi + 1) + ". " + esc(q.q)));
+      var opts = q.type === "tfng" ? { A: "True", B: "False", C: "Not Given" } : q.options;
+      var keyOf = function (k) { return q.type === "tfng" ? opts[k] : k; };
+      var item = { options: opts, answer: q.type === "tfng" ? (q.answer === "True" ? "A" : q.answer === "False" ? "B" : "C") : q.answer };
+      var sub = mk("div"); card.appendChild(sub);
+      renderMcq(sub, item, null, {
+        after: function (ok) {
+          if (ok) okN++; doneN++;
+          card.appendChild(el("div", "stfb " + (ok ? "ok" : "bad"), "<b>" + (ok ? "Đúng" : "Chưa đúng") + "</b><p class='dim'>" + esc(q.explain || "") + "</p>"));
+          if (doneN === qs.length) answer(okN, qs.length);
+        }
+      });
+      stage.appendChild(card);
+    });
+  }
+  function renderRd(stage, it, answer) {
+    stage.appendChild(el("h3", "sttitle", esc(it.title) + (it.vi_title ? ' <small>' + esc(it.vi_title) + "</small>" : "")));
+    stage.appendChild(mk("div", "stpassage", it.text));
+    stepSpeakBtn(stage, splitSent(it.text), "Nghe cả bài");
+    stepQuestions(stage, it.questions || [], answer);
+  }
+
+  /* --- 6. Mini Listening --- */
+  function renderLs(stage, it, answer) {
+    stage.appendChild(el("h3", "sttitle", esc(it.title) + (it.vi_title ? ' <small>' + esc(it.vi_title) + "</small>" : "")));
+    var play = mk("button", "btn-primary", "▶ Nghe hội thoại"); play.type = "button"; play.style.marginTop = "6px";
+    var token = 0, plays = 0;
+    function playAll() {
+      var my = ++token; plays++;
+      play.textContent = "⏳ Đang phát… (bấm để nghe lại)";
+      (function step(k) {
+        if (my !== token) return;
+        if (k >= it.script.length) { play.textContent = "↻ Nghe lại"; return; }
+        speak(it.script[k].t, { force: true }, function () { step(k + 1); });
+      })(0);
+    }
+    play.addEventListener("click", function () { sfx.tap(); stopSpeaking(); playAll(); });
+    stage.appendChild(play);
+    stage.appendChild(mk("p", "muted", "Nghe rồi trả lời. Lời thoại hiện ra sau khi bạn làm xong."));
+    stepQuestions(stage, it.questions || [], function (ok, total) {
+      var sc = mk("div", "stscript");
+      it.script.forEach(function (l) { sc.appendChild(el("p", "", "<b>" + esc(l.sp) + ":</b> " + esc(l.t))); });
+      stage.appendChild(mk("div", "cap", "Lời thoại"));
+      stage.appendChild(sc);
+      answer(ok, total);
+    });
+  }
+
+  /* ============ Đạt mục tiêu ngày: thẻ tổng kết + nhắc sao lưu ============ */
+  function goalCheck() {
+    try {
+      if (sheetOpen || !$("screen-main") || !$("screen-main").classList.contains("active")) return;
+      var p = getProfile() || {}, goal = (p.goalMin || 10) * 60, cur = todaySecs();
+      if (cur < goal || read("ielts_goalday", "") === today()) return;
+      write("ielts_goalday", today());
+      var st = getStats(), xp = (st.days || {})[today()] || 0, lb = read("ielts_lastbackup", ""), needBk = !lb || ((Date.now() - new Date(lb).getTime()) > 7 * 864e5);
+      sfx.win && sfx.win();
+      openSheet(function (box) {
+        box.appendChild(mk("div", "cap", "Hoàn thành mục tiêu hôm nay"));
+        var h = mk("h2", "", "🎉 Đủ " + (p.goalMin || 10) + " phút rồi!"); h.style.fontSize = "1.5rem"; box.appendChild(h);
+        box.appendChild(el("div", "stres", "<b>" + fmtDur(cur) + "</b><span>học hôm nay · +" + xp + " EXP · chuỗi " + currentStreak() + " ngày</span>"));
+        box.appendChild(mk("p", "muted", "Mỗi ngày một chút là đủ. Nghỉ ngơi hoặc học thêm nếu bạn còn hứng."));
+        if (needBk) {
+          box.appendChild(el("div", "info", "Tiến độ của bạn đang lưu trong máy này. Tải một file sao lưu để không mất khi đổi máy hoặc xóa dữ liệu."));
+          var bk = mk("button", "btn-primary", "💾 Sao lưu tiến độ"); bk.type = "button";
+          bk.addEventListener("click", function () { sfx.tap(); closeSheet(); backupScreen(); });
+          box.appendChild(bk);
+        }
+        var ok = mk("button", needBk ? "lnk" : "btn-primary", "Tuyệt, tiếp tục"); ok.type = "button"; if (needBk) ok.style.marginTop = "8px";
+        ok.addEventListener("click", function () { sfx.tap(); closeSheet(); });
+        box.appendChild(ok);
+      });
+    } catch (e) {}
+  }
+
   function renderQuestion() {
     var q = state.list[state.index];
     state.locked = false;
@@ -10764,7 +11162,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }
   } catch (e) {}
 
-  window.__ielts = {
+  window.__ielts = { stepRun: function (k) { stepRun(k); }, goalCheck: function () { goalCheck(); },
     attempt: attempt, listenOnce: listenOnce, startSpeakTest: startSpeakTest,
     coach: { lintText: lintText, colHome: colHome, shadowHome: shadowHome, ideaSheet: ideaSheet, todayPlan: typeof todayPlan === 'function' ? todayPlan : null, n: function () { return [LINT.length, COLS.length, SHADOW.length, IDEAS.length, LINT.filter(function (r) { return !r.re; }).length]; } },
     scoreSpeech: scoreSpeech, state: state, parseImport: parseImport, genMeaning: genMeaning,
