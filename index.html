@@ -3560,7 +3560,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function levelOf(n) { return n <= 6 ? ["Dễ", ""] : n <= 10 ? ["Vừa", "m"] : ["Khó", "h"]; }
 
   var SC_IMGS = { s1: 1, s2: 1, s3: 1, s4: 1, s5: 1, s6: 1, d1: 1, d2: 1, d3: 1, d4: 1, d5: 1, d6: 1, d7: 1, d8: 1 };
-  var SC_ALIAS = { sb1: "s2" };
+  var SC_ALIAS = {};
   function sceneKey(id) { return SC_ALIAS[id] || id; }
   function sceneImg(id, fb) {
     id = sceneKey(id);
@@ -5639,7 +5639,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
   /* ============ Hội thoại có nhánh ============ */
   var BUILTIN_SCEN = [{
-    id: "sb1", title: "Ordering at a cafe", title_vi: "Gọi đồ ở quán cà phê", level: "A2", minutes: 4,
+    id: "sb1", title: "Grabbing a takeaway coffee", title_vi: "Mua cà phê mang đi", level: "A2", minutes: 4,
     partner: { name: "Linh", role: "Nhân viên pha chế", trait: "Thân thiện, nói hơi nhanh" },
     topic: "Bạn vào quán, gọi đồ uống, trả lời vài câu hỏi và thanh toán.",
     objectives: ["Gọi đồ uống rõ ràng", "Trả lời câu hỏi về kích cỡ và hình thức dùng", "Hỏi giá và cảm ơn"],
