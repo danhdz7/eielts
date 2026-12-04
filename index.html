@@ -1555,6 +1555,73 @@ html[data-theme="light"] .avatar2.pic{background:#e9efff;border-color:rgba(20,30
 html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .exline .extx b{color:#b86e00}
 .exline .extx b,.feedback .exline b{display:inline!important;font-size:inherit}
 
+  /* Học sâu từng từ */
+  .drbody{padding:6px 0 90px;display:flex;flex-direction:column;gap:12px}
+  .drcard{background:rgba(24,32,70,.86);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px;position:relative}
+  html[data-theme="light"] .drcard{background:rgba(255,255,255,.92);border-color:rgba(20,30,70,.12)}
+  .drw .tag{display:inline-block;margin-bottom:6px}
+  .drwtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .drword{font-weight:800;font-size:2.3rem;line-height:1.15;letter-spacing:-.5px;margin-right:auto;word-break:break-word}
+  .drsay{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);font-size:1.25rem;cursor:pointer;color:inherit;flex:none}
+  .drsay.sm{width:36px;height:36px;font-size:1rem}
+  .drmeta{display:flex;gap:10px;align-items:center;margin-top:4px;color:var(--mut)}
+  .dripa{font-size:1.05rem}
+  .drpos{font-style:italic;font-size:.9rem;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.08)}
+  .drvi{font-size:1.25rem;font-weight:700;margin-top:10px;color:#ffd75e}
+  html[data-theme="light"] .drvi{color:#b7791f}
+  .drx{color:var(--mut);margin-top:4px;font-size:.92rem;line-height:1.45}
+  .drpron{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.14)}
+  .drprow{display:flex;align-items:center;gap:14px;margin-top:8px}
+  .mic.drmic{width:64px;height:64px;flex:0 0 64px;font-size:1.5rem}
+  .drpres{font-weight:700;line-height:1.35;color:var(--mut)}
+  .drpres.good{color:#4ade80}.drpres.mid{color:#facc15}.drpres.bad{color:#fb7185}
+  .drshd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .dren{font-size:1.18rem;line-height:2.05;font-weight:600}
+  .drtg{font-weight:900;color:#ffd75e;letter-spacing:.3px}
+  html[data-theme="light"] .drtg{color:#c2410c}
+  .drblank{display:inline-block;min-width:4.5em;border-bottom:2px solid #ffd75e;color:transparent}
+  .drsvi{color:var(--mut);margin-top:4px;line-height:1.45}
+  .rp{position:relative;border-bottom:2px solid transparent;padding-bottom:1px}
+  .rp .rl{font-style:normal;font-size:.62rem;font-weight:800;vertical-align:super;margin-right:2px;opacity:.95}
+  .rp-S{border-color:#5ea2ff}.rp-S .rl{color:#5ea2ff}
+  .rp-V,.rp-AUX{border-color:#ffb35c}.rp-V .rl,.rp-AUX .rl{color:#ffb35c}
+  .rp-O,.rp-O1,.rp-C{border-color:#4ade80}.rp-O .rl,.rp-O1 .rl,.rp-C .rl{color:#4ade80}
+  .rp-A,.rp-CO,.rp-WH{border-color:#9aa3c7}.rp-A .rl,.rp-CO .rl,.rp-WH .rl{color:#9aa3c7}
+  .rp-SUB{border-color:#c9a4ff}.rp-SUB .rl{color:#c9a4ff}
+  .dran{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.14)}
+  .drparts{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  .drpart{display:flex;gap:10px;align-items:baseline;border-bottom:0;padding-left:10px;border-left:3px solid #9aa3c7}
+  .drpart.rp-S{border-left-color:#5ea2ff}.drpart.rp-V,.drpart.rp-AUX{border-left-color:#ffb35c}
+  .drpart.rp-O,.drpart.rp-O1,.drpart.rp-C{border-left-color:#4ade80}.drpart.rp-SUB{border-left-color:#c9a4ff}
+  .drpl{flex:0 0 7.2em;font-size:.8rem;font-weight:800;color:var(--mut)}
+  .drpt{flex:1;line-height:1.4}
+  .drform,.drrole{margin-top:8px;line-height:1.5;font-size:.95rem}
+  .drrole{background:rgba(255,215,94,.08);border-radius:12px;padding:8px 10px}
+  .drcases{margin-top:10px}
+  .drcases summary{cursor:pointer;font-weight:700;color:#8fc4ff;line-height:1.4}
+  .drcase{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:12px;line-height:1.4;font-size:.92rem;opacity:.8}
+  .drcase i{color:var(--mut)}
+  .drcase.on{opacity:1;background:rgba(74,222,128,.12)}
+  .drcn{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);font-weight:800;font-size:.8rem}
+  .drcase.on .drcn{background:#22c55e;color:#06210f}
+  .drread{margin-top:12px}
+  .drread .chip-btn{width:100%}
+  .drs.drfold .dran,.drs.drfold .drread,.drs.drfold .drsvi{display:none}
+  .drs.drfold{opacity:.55;cursor:pointer}
+  .drs.drfold::after{content:"Chạm để xem lại phân tích";display:block;font-size:.75rem;color:var(--mut);margin-top:4px}
+  .drgo{width:100%}
+  .drgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .drop{min-height:56px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font-weight:700;font-size:1.02rem;line-height:1.25;font-family:inherit;padding:10px;cursor:pointer;word-break:break-word}
+  .drop.ok{background:rgba(34,197,94,.22);border-color:#22c55e}
+  .drop.bad{background:rgba(244,63,94,.2);border-color:#f43f5e}
+  .drfb{margin:12px 0 8px;font-weight:700;line-height:1.4}
+  .drfb.good{color:#4ade80}.drfb.bad{color:#fb7185}
+  .linkbtn{background:none;border:0;color:#8fc4ff;font-weight:700;padding:6px 0;cursor:pointer}
+  .drnext{display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+  .drchoices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .drchoices button{min-height:52px}
+  .drchoices button:disabled{opacity:.4}
+
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
   html[data-theme="light"] .dayL{opacity:1;visibility:visible;transition:opacity .7s ease}
@@ -2011,6 +2078,15 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 </section>
 
 <!-- ===================== Thẻ từ ===================== -->
+<section id="screen-drill" class="screen">
+  <div class="topbar">
+    <button class="xbtn" id="drQuit" type="button" aria-label="Thoát">✕</button>
+    <span class="mid" id="drProgress">Từ 1/10</span>
+    <span class="rt" id="drKnown">Nhớ: 0</span>
+  </div>
+  <div class="bar"><div id="drBar"></div></div>
+  <div id="drBody" class="drbody"></div>
+</section>
 <section id="screen-cards" class="screen">
   <div class="topbar">
     <button class="xbtn" id="cdQuit" type="button" aria-label="Thoát">✕</button>
@@ -2818,8 +2894,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function hideSheet() { $("sheet").className = "sheet"; document.body.classList.remove("sheet-open"); }
 
-  var SCREENS = ["auth", "main", "quiz", "speak", "talk", "cards", "result", "band", "read", "listen", "write", "sptest", "bandres", "settings", "import", "analyzer", "branch", "tip", "pairs", "stress", "lookup"];
-  var LESSON_SCREENS = { quiz: 1, speak: 1, talk: 1, cards: 1, result: 1, read: 1, listen: 1, write: 1, sptest: 1, bandres: 1, band: 1, analyzer: 1, branch: 1, tip: 1, pairs: 1, stress: 1, lookup: 1 };
+  var SCREENS = ["auth", "main", "quiz", "speak", "talk", "cards", "result", "band", "read", "listen", "write", "sptest", "bandres", "settings", "import", "analyzer", "branch", "tip", "pairs", "stress", "lookup", "drill"];
+  var LESSON_SCREENS = { quiz: 1, speak: 1, talk: 1, cards: 1, result: 1, read: 1, listen: 1, write: 1, sptest: 1, bandres: 1, band: 1, analyzer: 1, branch: 1, tip: 1, pairs: 1, stress: 1, lookup: 1, drill: 1 };
   function show(name) {
     stopSpeaking(); stopListening();
     SCREENS.forEach(function (n) { $("screen-" + n).classList.toggle("active", n === name); });
@@ -2827,7 +2903,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     document.body.classList.toggle("in-lesson", !!LESSON_SCREENS[name]);
     try {
       if (name === "main") localStorage.removeItem("ielts_resume");
-      else if ((name === "quiz" || name === "speak" || name === "talk" || name === "cards") && state.lesson && state.lesson.kind !== "redo-now")
+      else if ((name === "quiz" || name === "speak" || name === "talk" || name === "cards" || name === "drill") && state.lesson && state.lesson.kind !== "redo-now")
         localStorage.setItem("ielts_resume", JSON.stringify({ l: state.lesson, at: Date.now() }));
       else if (name === "result") localStorage.removeItem("ielts_resume");
     } catch (e) {}
@@ -4110,7 +4186,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
   function startLesson(l) {
     state.lesson = l; state.bestKey = l.key; state.topic = l.topic || "all";
-    if (l.kind === "cards") return startCards(l);
+    if (l.kind === "cards") return startDrill(l);
     if (l.kind === "speak") return startSpeak(l);
     if (l.kind === "talk") return startTalk(l);
     var list = buildList(l);
@@ -7244,7 +7320,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     return "book";
   }
   var I3_RX = new RegExp("(§[a-z0-9_]+|(?:" + Object.keys(I3_EMO).join("|") + ")\\uFE0F?)", "g");
-  function i3src(key) { return I3_DIR + key + ".webp"; }
+  var I3_VER = { mic: "-v2" };
+  function i3src(key) { return I3_DIR + key + (I3_VER[key] || "") + ".webp"; }
   function i3img(key, cls) {
     var i = document.createElement("img");
     i.className = "i3 " + (cls || "in"); i.alt = ""; i.draggable = false; i.decoding = "async";
@@ -7336,7 +7413,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     box.innerHTML = heroHTML("h-talk",
       '<img class="hh-main big fl" src="i-h_earth.webp" alt="">' +
       '<div class="hh-txt"><h2 class="serif">Nói về<br>bất cứ điều gì</h2>' +
-      '<button class="hh-btn" type="button" id="heroTalkGo"><img class="i3 in" src="i-mic.webp" alt="">Bắt đầu nói</button></div>');
+      '<button class="hh-btn" type="button" id="heroTalkGo"><img class="i3 in" src="i-mic-v2.webp" alt="">Bắt đầu nói</button></div>');
     var go = $("heroTalkGo");
     if (go) go.addEventListener("click", function () {
       sfx.tap();
@@ -8914,7 +8991,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   var INTRO = [
     { img: "icon-512.png", t: "Chào mừng đến eIELTS", d: "Học IELTS miễn phí, mỗi ngày vài phút. Mục tiêu band 5.0, học cả khi không có mạng." },
     { img: "i-book.webp", t: "Học theo lộ trình", d: "Tab Học có từ vựng theo chủ đề và ngữ pháp CEFR. Làm xong bài này thì mở bài tiếp theo." },
-    { img: "i-mic.webp", t: "Luyện nói như thật", d: "Tab Nói có tình huống quán cà phê, sân bay… Bạn nói vào micro, app tô xanh từ đúng, đỏ từ sai." },
+    { img: "i-mic-v2.webp", t: "Luyện nói như thật", d: "Tab Nói có tình huống quán cà phê, sân bay… Bạn nói vào micro, app tô xanh từ đúng, đỏ từ sai." },
     { img: "i-cards.webp", t: "Ôn đúng lúc sắp quên", d: "Thẻ từ và cụm từ tự nhắc ôn. Khám phá có kho ý tưởng Writing, shadowing và công cụ tra từ." },
     { img: "i-trophy.webp", t: "Biết mình đang ở đâu", d: "Thi thử 4 kỹ năng để có band ước lượng. Hồ sơ hiện điểm từng kỹ năng, EXP và chuỗi ngày học." }
   ];
@@ -11350,6 +11427,401 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       rankCache = o.j; rankAt = Date.now(); paint(o.j);
     });
   }
+  /* ============ Học sâu từng từ: câu ví dụ IN HOA, phân tích câu, 4 đáp án, test phát âm ============ */
+  // Dữ liệu phân tích câu được làm sẵn (spaCy) và chia 64 phần trong thư mục drill/
+  var DRS = {};
+  function drHash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h % 64; }
+  function drShard(word) {
+    var n = drHash(String(word).toLowerCase()), f = "drill/d" + (n < 10 ? "0" : "") + n + ".json";
+    if (!DRS[f]) DRS[f] = getJSON(f).then(function (d) { return d || {}; }, function () { DRS[f] = null; return {}; });
+    return DRS[f];
+  }
+  function drData(word) { return drShard(word).then(function (sh) { return sh[String(word).toLowerCase()] || null; }); }
+  var DR_POS_VI = { noun: "danh từ", verb: "động từ", adj: "tính từ", adv: "trạng từ", prep: "giới từ", conj: "liên từ", phrase: "cụm từ", other: "từ" };
+  function drPosKey(pos) {
+    pos = String(pos || "").toLowerCase();
+    if (/^adj/.test(pos)) return "adj"; if (/^adv/.test(pos)) return "adv"; if (/^verb|phrasal/.test(pos)) return "verb";
+    if (/^noun/.test(pos)) return "noun"; if (/^prep/.test(pos)) return "prep"; if (/^conj/.test(pos)) return "conj";
+    return pos === "phrase" ? "phrase" : "other";
+  }
+  // Các vị trí thường gặp của từng loại từ
+  var DR_CASES = {
+    noun: [["subj", "Làm chủ ngữ, đứng trước động từ", "The TEACHER is kind."],
+           ["obj", "Làm tân ngữ, đứng sau động từ", "I read a BOOK."],
+           ["prep", "Đứng sau giới từ (in, on, at, of, with…)", "She lives in a small HOUSE."],
+           ["comp", "Làm bổ ngữ sau be / become", "He is a DOCTOR."],
+           ["cmpd", "Đứng trước một danh từ khác để bổ nghĩa (danh từ ghép)", "a COFFEE cup"]],
+    verb: [["main", "Động từ chính đứng sau chủ ngữ, chia theo thì", "She WORKS here."],
+           ["modal", "Sau động từ khuyết thiếu (can, must, will, should…), giữ nguyên mẫu", "You must WORK hard."],
+           ["toinf", "Dạng to + V (sau want, need, plan, decide…)", "I want to WORK abroad."],
+           ["ing", "Dạng V-ing (sau giới từ, sau enjoy / like / stop…, hoặc làm chủ ngữ)", "I enjoy WORKING here."],
+           ["pass", "Bị động: be + V3/ed", "The work was DONE yesterday."],
+           ["bare", "V nguyên mẫu không “to” sau let / make / help / see + tân ngữ", "Let me WORK alone."],
+           ["imp", "Câu mệnh lệnh: V nguyên mẫu đứng đầu câu", "WORK harder!"]],
+    adj: [["attr", "Đứng trước danh từ để mô tả danh từ đó", "a BIG house"],
+          ["pred", "Đứng sau be hoặc động từ nối (look, seem, feel, become…)", "The house is BIG."],
+          ["objc", "Đứng sau tân ngữ (make / keep / find + O + tính từ)", "The news made her HAPPY."],
+          ["cmp", "Dạng so sánh (-er / more … than, the -est / the most)", "This house is BIGGER than that one."]],
+    adv: [["prev", "Đứng trước động từ chính (often, usually, always…)", "She USUALLY walks to work."],
+          ["post", "Đứng sau động từ / tân ngữ hoặc cuối câu", "He drives CAREFULLY."],
+          ["deg", "Đứng trước tính từ hoặc trạng từ khác để nhấn mạnh", "It is VERY cold."],
+          ["start", "Đứng đầu câu, thường có dấu phẩy", "LUCKILY, nobody was hurt."]],
+    prep: [["np", "Đứng trước danh từ / đại từ (chỉ nơi chốn, thời gian…)", "The keys are ON the table."],
+           ["ving", "Đứng trước V-ing", "Wash your hands BEFORE eating."],
+           ["verb", "Đi sau động từ thành cụm cố định", "It depends ON the weather."],
+           ["adj", "Đi sau tính từ thành cụm cố định", "She is good AT maths."]],
+    conj: [["mid", "Đứng giữa câu, nối hai vế / hai mệnh đề", "I was tired, BUT I kept working."],
+           ["start", "Đứng đầu câu với mệnh đề phụ, ngăn bằng dấu phẩy", "BECAUSE it rained, we stayed home."]]
+  };
+  var DR_TENSE = { "HTĐ": "Hiện tại đơn", "QKĐ": "Quá khứ đơn", "TLĐ": "Tương lai đơn (will + V)", "HTTD": "Hiện tại tiếp diễn", "QKTD": "Quá khứ tiếp diễn",
+    "TLTD": "Tương lai tiếp diễn", "HTHT": "Hiện tại hoàn thành", "QKHT": "Quá khứ hoàn thành", "TLHT": "Tương lai hoàn thành",
+    "HTHTTD": "Hiện tại hoàn thành tiếp diễn", "QKHTTD": "Quá khứ hoàn thành tiếp diễn", "MOD": "Động từ khuyết thiếu + V nguyên mẫu",
+    "MODP": "Động từ khuyết thiếu + have + V3", "IMP": "Câu mệnh lệnh (V nguyên mẫu đầu câu, chủ ngữ “you” ẩn)" };
+  function drTense(c) {
+    if (!c) return "";
+    var q = /\+Q$/.test(c); c = c.replace(/\+Q$/, "");
+    var p = /\+BĐ$/.test(c); c = c.replace(/\+BĐ$/, "");
+    return (DR_TENSE[c] || "") + (p ? " · câu bị động" : "") + (q ? " · câu hỏi" : "");
+  }
+  var DR_ROLE = { S: ["Chủ ngữ", "S"], V: ["Động từ (vị ngữ)", "V"], AUX: ["Trợ động từ", "Trợ ĐT"], WH: ["Từ để hỏi", "Wh-"], O: ["Tân ngữ", "O"], O1: ["Tân ngữ gián tiếp", "O₁"],
+    C: ["Bổ ngữ", "C"], A: ["Trạng ngữ", "trạng ngữ"], SUB: ["Mệnh đề phụ", "mệnh đề phụ"], CO: ["Vế câu nối thêm", "vế nối"] };
+  var DR_WHERE = { S: "nằm trong chủ ngữ", V: "là phần động từ chính", AUX: "là trợ động từ", WH: "là từ để hỏi", O: "nằm trong tân ngữ", O1: "là tân ngữ gián tiếp",
+    C: "nằm trong bổ ngữ", A: "nằm trong trạng ngữ", SUB: "nằm trong mệnh đề phụ", CO: "nằm trong vế câu nối thêm" };
+  var DR_FORM = { VBD: "dạng quá khứ", VBZ: "thêm s/es (ngôi 3 số ít)", VBG: "dạng V-ing", VBN: "dạng V3/ed", NNS: "số nhiều", JJR: "so sánh hơn", JJS: "so sánh nhất" };
+  function drSents(w) {
+    var d = dictOf(w.w) || {}, out = [];
+    if (w.ex) out.push({ en: w.ex, vi: d.ev || "" });
+    (d.e || []).forEach(function (e) { out.push({ en: e[0], vi: e[1] || "" }); });
+    return out;
+  }
+  // Câu có từ cần học IN ĐẬM IN HOA, các phần câu gạch chân theo màu
+  function drSentHTML(en, rec, mask) {
+    var g = rec && rec.g, r = (rec && rec.r) || [];
+    function seg(a, b) {
+      var s = en.slice(a, b), out = "";
+      if (g && g[0] < b && g[1] > a) {
+        var x = Math.max(g[0], a), y = Math.min(g[1], b);
+        out = esc(en.slice(a, x)) + (mask ? '<span class="drblank">_____</span>' : '<b class="drtg">' + esc(en.slice(x, y).toUpperCase()) + "</b>") + esc(en.slice(y, b));
+        return out;
+      }
+      return esc(s);
+    }
+    if (mask || !r.length) {
+      if (!g) return esc(en);
+      return seg(0, en.length);
+    }
+    var html = "", pos = 0;
+    r.forEach(function (p) {
+      if (p[0] < pos) return;
+      html += seg(pos, p[0]);
+      var lab = DR_ROLE[p[2]] ? DR_ROLE[p[2]][1] : "";
+      html += '<span class="rp rp-' + p[2] + '"><i class="rl">' + esc(lab) + "</i>" + seg(p[0], p[1]) + "</span>";
+      pos = p[1];
+    });
+    html += seg(pos, en.length);
+    return html;
+  }
+  function drFormula(rec) {
+    var seq = [];
+    if (rec.t && /^IMP/.test(rec.t)) seq.push("(S ẩn)");
+    (rec.r || []).forEach(function (p) {
+      var f = DR_ROLE[p[2]] ? DR_ROLE[p[2]][1] : "";
+      if (f === "O" && seq[seq.length - 1] === "O₁") f = "O₂";
+      if (f && seq[seq.length - 1] !== f) seq.push(f);
+    });
+    return seq.join(" + ");
+  }
+  function drRoleOfTarget(rec) {
+    if (!rec || !rec.g) return "";
+    var g = rec.g, p = (rec.r || []).filter(function (x) { return x[0] <= g[0] && x[1] >= g[1] - 1; })[0];
+    return p ? p[2] : "";
+  }
+  /* ---------- trạng thái bài ---------- */
+  var dr = null;
+  function startDrill(l) {
+    var pool = l.only || wordsOf(l.topic || "all");
+    var srs = getSrs(), now = Date.now(), due = [], later = [];
+    pool.forEach(function (w) {
+      var e = srs[w.w.toLowerCase()];
+      if (!e || e.due <= now) due.push({ w: w, rank: e ? (e.box === 0 ? 0 : e.box + 1) : 1 });
+      else later.push({ w: w, due: e.due });
+    });
+    due = shuffle(due); due.sort(function (a, b) { return a.rank - b.rank; });
+    later.sort(function (a, b) { return a.due - b.due; });
+    var list = due.concat(later).map(function (x) { return x.w; }).slice(0, l.size || 12);
+    if (!list.length) { toast("Chưa có từ trong mục này."); return; }
+    dr = { list: list, i: 0, known: 0, xp: 0, review: [], done: 0 };
+    list.slice(0, 4).forEach(function (w) { drShard(w.w); });
+    showLoading("Đang chuẩn bị bài học…", function () {
+      dictLoad().then(function () { show("drill"); startTimer(); drWord(); });
+    });
+  }
+  function drTop() {
+    $("drProgress").textContent = "Từ " + (dr.i + 1) + "/" + dr.list.length;
+    $("drKnown").textContent = "Nhớ: " + dr.known;
+    $("drBar").style.width = (dr.i / dr.list.length * 100) + "%";
+  }
+  function drWord() {
+    var w = dr.list[dr.i];
+    stopSpeaking();
+    dr.w = w; dr.k = 0; dr.first = null; dr.pron = null; dr.many = false; dr.rec = null;
+    drTop();
+    var body = clear($("drBody"));
+    if (dr.list[dr.i + 1]) drShard(dr.list[dr.i + 1].w);
+    drData(w.w).then(function (rec) {
+      if (!dr || dr.w !== w) return;
+      dr.rec = rec;
+      body.appendChild(drWordCard(w));
+      drRound();
+      window.scrollTo(0, 0);
+      if (soundOn) setTimeout(function () { if (dr && dr.w === w) speak(w.w, {}); }, 350);
+    });
+  }
+  function drWordCard(w) {
+    var c = mk("div", "drcard drw");
+    c.appendChild(mk("span", "tag", w.topic || ""));
+    var top = mk("div", "drwtop");
+    var wd = mk("div", "drword", w.w); wd.setAttribute("data-noi3", "1"); top.appendChild(wd);
+    var b1 = mk("button", "drsay", "🔊"); b1.type = "button"; b1.setAttribute("data-noi3", "1"); b1.setAttribute("aria-label", "Nghe");
+    b1.addEventListener("click", function () { sfx.tap(); speak(w.w, { force: true, el: b1 }); });
+    var b2 = mk("button", "drsay", "🐢"); b2.type = "button"; b2.setAttribute("data-noi3", "1"); b2.setAttribute("aria-label", "Nghe chậm");
+    b2.addEventListener("click", function () { sfx.tap(); speak(w.w, { force: true, el: b2, rate: .6 }); });
+    top.appendChild(b1); top.appendChild(b2);
+    c.appendChild(top);
+    var meta = mk("div", "drmeta"); meta.setAttribute("data-noi3", "1");
+    meta.appendChild(mk("span", "dripa", w.ipa || ""));
+    meta.appendChild(mk("span", "drpos", DR_POS_VI[drPosKey(w.pos)] || w.pos || ""));
+    c.appendChild(meta);
+    c.appendChild(mk("div", "drvi", w.vi || ""));
+    var d = dictOf(w.w); if (d && d.x) c.appendChild(mk("div", "drx", d.x));
+    // test phát âm
+    var pt = mk("div", "drpron");
+    pt.appendChild(mk("div", "cap", "Đọc thử từ này"));
+    var row = mk("div", "drprow");
+    var mic = mk("button", "mic drmic", "🎤"); mic.type = "button"; mic.setAttribute("aria-label", "Bấm để đọc từ");
+    var res = mk("div", "drpres"); res.setAttribute("data-noi3", "1");
+    res.textContent = "Bấm micro rồi đọc to: " + w.w;
+    row.appendChild(mic); row.appendChild(res); pt.appendChild(row);
+    var hint = mk("div", "mic-hint"), heard = mk("div", "heard");
+    pt.appendChild(hint); pt.appendChild(heard);
+    c.appendChild(pt);
+    setupMic(mic, hint);
+    mic.addEventListener("click", function () {
+      sfx.tap();
+      attempt(w.w, { mic: mic, hint: hint, heard: heard }, function (r) {
+        var sc = Math.round(r.manual ? 0 : (r.score || 0));
+        if (r.manual) { res.textContent = "Trình duyệt này chưa chấm được giọng — bạn tự nghe lại rồi đọc theo."; return; }
+        dr.pron = Math.max(dr.pron || 0, sc);
+        res.className = "drpres " + (sc >= 80 ? "good" : sc >= 50 ? "mid" : "bad");
+        res.textContent = sc + "% · " + (sc >= 80 ? "Chuẩn rồi!" : sc >= 50 ? "Gần đúng, nghe lại rồi thử thêm" : "Chưa đúng, bấm 🐢 nghe chậm rồi đọc lại");
+        if (sc >= 80) { sfx.ok(); buzz(15); } else sfx.bad();
+      });
+    });
+    return c;
+  }
+  // Một vòng: câu ví dụ có phân tích, rồi câu hỏi 4 đáp án trên câu khác
+  function drRound() {
+    var w = dr.w, ss = drSents(w), k = dr.k, body = $("drBody");
+    var old = body.querySelector(".drnext"); if (old) old.parentNode.removeChild(old);
+    if (k < ss.length) body.appendChild(drSentCard(w, ss, k));
+    var qk = k < ss.length ? (k + 1) % ss.length : -1;
+    var qBtn = mk("button", "btn-primary drgo", "Làm câu hỏi ➜"); qBtn.type = "button";
+    qBtn.addEventListener("click", function () {
+      sfx.tap(); qBtn.parentNode.removeChild(qBtn);
+      var sc = body.querySelectorAll(".drs"); var last = sc[sc.length - 1]; if (last) last.classList.add("drfold");
+      body.appendChild(drQuizCard(w, ss, qk, k));
+    });
+    if (k >= ss.length) { body.appendChild(drQuizCard(w, ss, -1, k)); return; }
+    body.appendChild(qBtn);
+  }
+  function drSentCard(w, ss, k) {
+    var s = ss[k], rec = dr.rec && dr.rec.s && dr.rec.s[k];
+    var c = mk("div", "drcard drs");
+    var hd = mk("div", "drshd");
+    hd.appendChild(mk("span", "cap", "Câu ví dụ " + (k + 1) + "/" + ss.length));
+    var sy = mk("button", "drsay sm", "🔊"); sy.type = "button"; sy.setAttribute("data-noi3", "1");
+    sy.addEventListener("click", function () { sfx.tap(); speak(s.en, { force: true, el: sy }); });
+    hd.appendChild(sy);
+    c.appendChild(hd);
+    var en = mk("div", "dren"); en.setAttribute("data-noi3", "1"); en.innerHTML = drSentHTML(s.en, rec, false);
+    c.appendChild(en);
+    if (s.vi) c.appendChild(mk("div", "drsvi", s.vi));
+    c.addEventListener("click", function (e) { if (c.classList.contains("drfold") && !e.target.closest("button")) c.classList.remove("drfold"); });
+    if (rec && rec.r && rec.r.length) {
+      var an = mk("div", "dran");
+      an.appendChild(mk("div", "cap", "Phân tích câu"));
+      var tl = mk("div", "drparts");
+      rec.r.forEach(function (p) {
+        var row = mk("div", "drpart rp-" + p[2]);
+        row.appendChild(mk("span", "drpl", DR_ROLE[p[2]] ? DR_ROLE[p[2]][0] : p[2]));
+        var tx = mk("span", "drpt"); tx.setAttribute("data-noi3", "1"); tx.innerHTML = esc(s.en.slice(p[0], p[1]));
+        if (rec.g && rec.g[0] >= p[0] && rec.g[1] <= p[1] + 1) tx.innerHTML = esc(s.en.slice(p[0], rec.g[0])) + '<b class="drtg">' + esc(s.en.slice(rec.g[0], rec.g[1]).toUpperCase()) + "</b>" + esc(s.en.slice(rec.g[1], p[1]));
+        row.appendChild(tx); tl.appendChild(row);
+      });
+      an.appendChild(tl);
+      var f = drFormula(rec), tn = drTense(rec.t);
+      var fm = mk("div", "drform"); fm.setAttribute("data-noi3", "1");
+      fm.innerHTML = "<b>Công thức:</b> " + esc(f) + (tn ? "<br><b>Thì / dạng câu:</b> " + esc(tn) : "");
+      an.appendChild(fm);
+      // vai trò & vị trí của từ cần học
+      var pk = rec.k || drPosKey(w.pos), cases = DR_CASES[pk] || [], cs = cases.filter(function (x) { return x[0] === rec.c; })[0];
+      if (rec.g) {
+        var tg = s.en.slice(rec.g[0], rec.g[1]), where = DR_WHERE[drRoleOfTarget(rec)] || "";
+        var role = "“" + tg.toUpperCase() + "” là " + (DR_POS_VI[pk] || "từ") + (where ? ", " + where : "") + (DR_FORM[rec.tg] ? " (" + DR_FORM[rec.tg] + ")" : "");
+        if (rec.h && (rec.c === "attr" || rec.c === "cmpd")) role += ", bổ nghĩa cho danh từ “" + rec.h + "”";
+        else if (rec.h && rec.c === "deg") role += ", nhấn mạnh cho “" + rec.h + "”";
+        else if (rec.h && (rec.c === "verb" || rec.c === "adj")) role += ", đi liền sau “" + rec.h + "” thành cụm “" + rec.h + " " + tg + "”";
+        if (pk === "verb" && rec.c === "main" && tn && drRoleOfTarget(rec) === "V" && !/^IMP/.test(rec.t || "")) role += ", chia theo thì " + tn.split(" · ")[0];
+        var ro = mk("div", "drrole"); ro.setAttribute("data-noi3", "1"); ro.innerHTML = "<b>Từ cần học:</b> " + esc(role) + ".";
+        an.appendChild(ro);
+      }
+      if (cases.length) {
+        var det = document.createElement("details"); det.className = "drcases"; if (k === 0) det.open = true;
+        var sm = document.createElement("summary");
+        var idx = cases.indexOf(cs);
+        sm.textContent = (DR_POS_VI[pk] || "Từ").replace(/^./, function (x) { return x.toUpperCase(); }) + " có " + cases.length + " trường hợp vị trí" + (idx >= 0 ? " — câu này là trường hợp " + (idx + 1) : "");
+        det.appendChild(sm);
+        cases.forEach(function (x, i) {
+          var li = mk("div", "drcase" + (x === cs ? " on" : ""));
+          li.setAttribute("data-noi3", "1");
+          li.innerHTML = "<span class=\"drcn\">" + (x === cs ? "✓" : (i + 1)) + "</span><span><b>" + esc(x[1]) + "</b><br><i>" + esc(x[2]) + "</i></span>";
+          det.appendChild(li);
+        });
+        an.appendChild(det);
+      }
+      c.appendChild(an);
+    }
+    // đọc to cả câu
+    var rd = mk("div", "drread");
+    var mic = mk("button", "chip-btn", "🎤 Đọc to câu này"); mic.type = "button";
+    var hint = mk("div", "mic-hint"), heard = mk("div", "heard");
+    rd.appendChild(mic); rd.appendChild(hint); rd.appendChild(heard);
+    var bigMic = mk("button", "mic"); bigMic.style.display = "none";
+    mic.addEventListener("click", function () {
+      sfx.tap();
+      attempt(s.en, { mic: bigMic, hint: hint, heard: heard }, function (r) {
+        if (r.manual) return;
+        var sc = Math.round(r.score || 0);
+        mic.textContent = "🎤 Đọc lại · lần trước " + sc + "%";
+        hint.textContent = sc >= 80 ? "Câu đọc rất tốt!" : sc >= 50 ? "Khá tốt, vài từ chưa rõ." : "Nghe mẫu rồi đọc chậm lại nhé.";
+      });
+    });
+    rd.appendChild(bigMic);
+    c.appendChild(rd);
+    return c;
+  }
+  // Câu hỏi 4 đáp án: câu khác của từ đó bỏ trống
+  function drQuizItem(w, ss, qk) {
+    var rec = qk >= 0 && dr.rec && dr.rec.s && dr.rec.s[qk];
+    if (rec && rec.g && rec.q && rec.q.length === 3) {
+      var s = ss[qk];
+      return { en: s.en, vi: s.vi, rec: rec, ans: s.en.slice(rec.g[0], rec.g[1]), opts: rec.q.slice() };
+    }
+    var f = state.fills && state.fills[w.w];
+    if (f && f.q && f.d) return { en: f.q.replace("____", f.a), vi: f.vi || "", rec: { g: [f.q.indexOf("____"), f.q.indexOf("____") + f.a.length] }, ans: f.a, opts: f.d.slice(0, 3), gram: true };
+    // dự phòng: từ cùng loại, dạng gốc
+    var s2 = ss[qk >= 0 ? qk : 0]; if (!s2) return null;
+    var re; try { re = new RegExp("\\b" + escRe(w.w) + "[a-z]{0,3}\\b", "i"); } catch (e) {}
+    var m = re && re.exec(s2.en); if (!m) return null;
+    var pk = drPosKey(w.pos), pool = shuffle(state.words.filter(function (x) { return drPosKey(x.pos) === pk && x.w !== w.w && x.topic === w.topic; })).slice(0, 3);
+    if (pool.length < 3) return null;
+    return { en: s2.en, vi: s2.vi, rec: { g: [m.index, m.index + m[0].length] }, ans: m[0], opts: pool.map(function (x) { return x.w; }) };
+  }
+  function drQuizCard(w, ss, qk, round) {
+    var c = mk("div", "drcard drq");
+    var it = round >= ss.length ? (function () { var f = state.fills && state.fills[w.w]; return f && f.q && f.d ? { en: f.q.replace("____", f.a), vi: f.vi || "", rec: { g: [f.q.indexOf("____"), f.q.indexOf("____") + f.a.length] }, ans: f.a, opts: f.d.slice(0, 3), gram: true } : null; })() : drQuizItem(w, ss, qk);
+    if (!it) { c.appendChild(mk("p", "muted", "Chưa có câu hỏi cho câu này.")); drAfter(c, true); return c; }
+    c.appendChild(mk("div", "cap", it.gram ? "Chọn dạng đúng của từ" : "Chọn từ đúng điền vào chỗ trống"));
+    var q = mk("div", "dren"); q.setAttribute("data-noi3", "1"); q.innerHTML = drSentHTML(it.en, it.rec, true); c.appendChild(q);
+    var hintB = mk("button", "linkbtn", "💡 Xem nghĩa câu"); hintB.type = "button";
+    var viL = mk("div", "drsvi"); viL.textContent = it.vi || ""; viL.style.display = "none";
+    hintB.addEventListener("click", function () { viL.style.display = ""; hintB.style.display = "none"; });
+    if (it.vi) { c.appendChild(hintB); c.appendChild(viL); }
+    var opts = shuffle([it.ans].concat(it.opts)), grid = mk("div", "drgrid"), done = false;
+    opts.forEach(function (o) {
+      var b = mk("button", "drop", o); b.type = "button"; b.setAttribute("data-noi3", "1");
+      b.addEventListener("click", function () {
+        if (done) return; done = true;
+        var right = o.toLowerCase() === it.ans.toLowerCase();
+        grid.querySelectorAll(".drop").forEach(function (x) { x.disabled = true; if (x.textContent.toLowerCase() === it.ans.toLowerCase()) x.classList.add("ok"); });
+        if (!right) b.classList.add("bad");
+        if (dr.first === null) dr.first = right;
+        if (right) { sfx.ok(); buzz(15); dr.xp += 2; } else { sfx.bad(); buzz([30, 40, 30]); }
+        q.innerHTML = drSentHTML(it.en, it.rec, false);
+        viL.style.display = ""; hintB.style.display = "none";
+        var fb = mk("div", "drfb " + (right ? "good" : "bad"));
+        fb.textContent = right ? "Đúng rồi! " + it.ans.toUpperCase() + " hợp với câu này." : "Chưa đúng. Đáp án: " + it.ans.toUpperCase() + " (" + (w.vi || "") + ").";
+        c.appendChild(fb);
+        var sp = mk("button", "chip-btn", "🔊 Nghe câu đầy đủ"); sp.type = "button";
+        sp.addEventListener("click", function () { speak(it.en, { force: true, el: sp }); });
+        c.appendChild(sp);
+        dr.k = round + 1;
+        drAfter(c, false);
+      });
+      grid.appendChild(b);
+    });
+    c.appendChild(grid);
+    return c;
+  }
+  // Sau mỗi câu: hỏi học tiếp từ này hay chuyển từ / kết thúc
+  function drAfter(card, none) {
+    var ss = drSents(dr.w), hasFill = !!(state.fills && state.fills[dr.w.w]);
+    var left = Math.max(0, ss.length + (hasFill ? 1 : 0) - dr.k);
+    var body = $("drBody");
+    var box = mk("div", "drnext");
+    if (dr.many && left > 0) {
+      var go = mk("button", "btn-primary", "Câu tiếp theo ➜ (còn " + left + ")"); go.type = "button";
+      go.addEventListener("click", function () { sfx.tap(); drRound(); });
+      var stop = mk("button", "btn-ghost", "Dừng luyện từ này"); stop.type = "button";
+      stop.addEventListener("click", function () { sfx.tap(); dr.many = false; box.parentNode.removeChild(box); drAfter(card, none); });
+      box.appendChild(go); box.appendChild(stop);
+      body.appendChild(box); setTimeout(function () { box.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+      return;
+    }
+    dr.many = false;
+    box.appendChild(mk("div", "cap", left > 0 ? "Bạn muốn ôn từ “" + dr.w.w + "” thêm không?" : "Đã học hết các câu của từ “" + dr.w.w + "”"));
+    var g = mk("div", "drchoices");
+    function btn(t, cls, fn, off) { var b = mk("button", cls, t); b.type = "button"; if (off) b.disabled = true; b.addEventListener("click", function () { sfx.tap(); fn(); }); g.appendChild(b); return b; }
+    btn("➕ Thêm 1 câu", "btn-line", function () { box.parentNode.removeChild(box); drRound(); }, left <= 0);
+    btn("➕ Thêm nhiều câu (" + left + ")", "btn-line", function () { dr.many = true; box.parentNode.removeChild(box); drRound(); }, left <= 1);
+    btn(dr.i >= dr.list.length - 1 ? "🏁 Xong từ cuối" : "➡️ Từ tiếp theo", "btn-primary", function () { drNextWord(); });
+    btn("⏹ Kết thúc bài", "btn-ghost", function () { drFinish(true); });
+    box.appendChild(g);
+    body.appendChild(box);
+    setTimeout(function () { box.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+  }
+  function drRate() {
+    var w = dr.w, srs = getSrs(), k = w.w.toLowerCase(), e = srs[k] || { box: 0 };
+    var known = dr.first === true && (dr.pron === null || dr.pron >= 50);
+    if (known) {
+      e.box = Math.min((e.box || 0) + 1, INTERVAL_DAYS.length - 1);
+      e.due = Date.now() + INTERVAL_DAYS[e.box] * 86400000;
+      dr.known++; dr.xp += 3;
+    } else {
+      e.box = 0; e.due = Date.now() + 10 * 60000;
+      dr.review.push({ q: w.w + (w.pos ? " (" + w.pos + ")" : ""), a: w.vi, extras: w.ex ? [w.ex] : [], focus: w.w });
+    }
+    srs[k] = e; write("ielts_srs", srs);
+    dr.done++;
+  }
+  function drNextWord() {
+    if (dr.first !== null || dr.pron !== null) drRate();
+    if (dr.i >= dr.list.length - 1) { drFinish(false); return; }
+    dr.i++; drWord();
+  }
+  function drFinish(early) {
+    if (!dr) return;
+    if (early && (dr.first !== null || dr.pron !== null)) drRate();
+    else if (!early && dr.done < dr.i + 1 && (dr.first !== null || dr.pron !== null)) drRate();
+    var total = Math.max(1, dr.done), pct = Math.round(dr.known / total * 100), res = dr;
+    if (!early && state.lesson && state.lesson.key) setLessonDone(state.lesson.key, pct);
+    addProgress(res.xp);
+    dr = null;
+    showResult({ score: res.known, total: total, pct: pct, xp: res.xp, maxCombo: 0, review: res.review, reviewTitle: "Từ cần ôn thêm", kind: "cards" });
+  }
+  function bindDrill() {
+    $("drQuit").addEventListener("click", function () { confirmQuit(function () { dr = null; stopTimer(); backToMain(); }); });
+  }
 
   function renderQuestion() {
     var q = state.list[state.index];
@@ -12004,7 +12476,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     updateSoundBtn();
     buildBackdrop(); motionStart();
     applyTheme(themeMode()); applyTr();
-    bindAuth(); bindShell(); bindRunners(); bindBand(); bindLegacy();
+    bindAuth(); bindShell(); bindRunners(); bindBand(); bindLegacy(); bindDrill();
     bindAnalyzer(); bindBranch(); bindTips(); bindUx(); bindPairs(); bindStress(); bindLookup(); i3start();
     document.addEventListener("pointerdown", function () { try { if (window.__recUnlock) window.__recUnlock(); } catch (e) {} }, { once: true, capture: true });   // iOS: mở khoá âm thanh ngay lần chạm đầu
     show(getProfile() ? "main" : "auth");
