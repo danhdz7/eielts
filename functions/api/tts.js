@@ -80,7 +80,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     try {
       const a = await t();
       if (!a.body || a.body.byteLength < 200) throw new Error("short");
-      const res = new Response(a.body, { headers: { "content-type": a.type, "cache-control": "public, max-age=31536000, immutable", "x-tts": a.via } });
+      const res = new Response(a.body, { headers: { "content-type": a.type, "cache-control": "public, max-age=31536000, immutable", "x-tts": a.via, "x-tts-skip": errs.join(" ; ").replace(/[^\x20-\x7e]/g, "").slice(0, 300) } });
       waitUntil(cache.put(key, res.clone()));
       return res;
     } catch (e) { errs.push(String(e.message || e)); }
