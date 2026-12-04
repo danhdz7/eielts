@@ -112,6 +112,7 @@ export async function onRequestPost({ request, env }) {
       if (await tooMany(db, key)) return json({ error: "too_many" }, 429);
       const u = await db.prepare("SELECT id, name, xp FROM users WHERE code = ?").bind(code).first();
       if (!u) { await fail(db, key); return json({ error: "no_code" }, 404); }
+      await db.prepare("DELETE FROM attempts WHERE k = ?").bind(key).run();
       return json({ ok: true, token: await newSession(db, u.id), user: { name: u.name }, xp: u.xp });
     }
 

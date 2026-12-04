@@ -3021,6 +3021,17 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     if (/^[A-Z]/.test(ans) && !/^[A-Z]/.test(w.w)) opts = opts.map(capFirst);
     return makeQ({ id: "gf_" + w.w, topic: w.topic, question: w.ex.replace(re, "____"), meaning: w.vi, explain: "", ex: w.ex, exw: w.w }, opts[0], opts.slice(1));
   }
+  // Kết quả bài trắc nghiệm cũng cập nhật lịch ôn (SRS): sai -> ôn lại sau 10 phút, đúng -> lên một bậc nếu từ đã có trong lịch
+  function srsFromQuiz(q, right) {
+    try {
+      var k = String((q && q.exw) || "").toLowerCase(); if (!k) return;
+      var srs = getSrs(), e = srs[k];
+      if (!right) { srs[k] = { box: 0, due: Date.now() + 10 * 60000 }; }
+      else if (e) { e.box = Math.min((e.box || 0) + 1, INTERVAL_DAYS.length - 1); e.due = Date.now() + INTERVAL_DAYS[e.box] * 86400000; srs[k] = e; }
+      else return;
+      write("ielts_srs", srs);
+    } catch (x) {}
+  }
   // Dòng câu ví dụ: tô đậm từ đang học (kể cả dạng chia), có nút nghe. mask=true: che từ bằng ____
   function exLine(ex, word, mask) {
     var d = mk("div", "exline");
@@ -7477,6 +7488,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       sfx.bad(); buzz([40, 50, 40]);
     }
     setCombo(state.combo);
+    srsFromQuiz(q, right);
     $("progressBar").style.width = ((state.index + 1) / state.list.length * 100) + "%";
     var fb = $("feedback");
     fb.className = "feedback show " + (right ? "ok" : "bad"); fb.innerHTML = "";
@@ -9758,6 +9770,21 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   window.__aiNotReady = function () {
     aiNoticeAt = Date.now();   // im lặng: tạm đọc bằng giọng máy, không hiện thông báo
   };
+  // Giọng của máy (speechSynthesis): phương án cuối để không bao giờ im lặng khi giọng AI/clip không phát được
+  window.__nativeSpeak = function (text, o, end) {
+    try {
+      var s = window.speechSynthesis;
+      if (!s || typeof SpeechSynthesisUtterance !== "function") { end(); return; }
+      var u = new SpeechSynthesisUtterance(text); u.lang = "en-US";
+      u.rate = Math.max(.6, Math.min(1.2, (o && o.rate) || vPrefs.rate || .95));
+      var v = null; try { v = pickVoice(o && o.alt); } catch (e) {}
+      if (!v) { var vs = (s.getVoices() || []).filter(function (x) { return /^en/i.test(x.lang); }); v = vs.filter(function (x) { return /en[-_]US/i.test(x.lang); })[0] || vs[0]; }
+      if (v) { u.voice = v; u.lang = v.lang || "en-US"; }
+      var done = false; function fin() { if (done) return; done = true; end(); }
+      u.onend = fin; u.onerror = fin;
+      s.cancel(); s.speak(u);
+    } catch (e) { end(); }
+  };
   window.__aiStop = function () {
     if (aiEl) { try { aiEl.onended = null; aiEl.onerror = null; aiEl.pause(); } catch (e) {} }
     aiAudio = null;
@@ -9856,7 +9883,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       if (failed || token !== speakToken) return; failed = true;
       console.error(e); aiShowErr(e); try { window.__aiStop(); } catch (x) {} 
       if (o.el) o.el.classList.remove("playing");
-      end();
+      window.__nativeSpeak(text, o, end);
     }
     function next() {
       if (token !== speakToken) return;
@@ -9871,6 +9898,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         a.src = aiUrl;
         var pr = a.play(); if (pr && pr.catch) pr.catch(function (e) { fallback(e && e.name === "NotAllowedError" ? new Error("điện thoại chặn phát tiếng, hãy chạm nút nghe lần nữa") : e); });
         // Android đôi khi nuốt âm thanh sau khi dùng micro: 2,5 giây chưa phát thì chuyển sang giọng máy
+        var u0 = aiUrl; setTimeout(function () { if (token === speakToken && !failed && aiAudio === a && aiUrl === u0 && (a.paused || a.currentTime === 0)) fallback(new Error("không phát được âm thanh sau 2,5 giây")); }, 2500);
         if (cur + 1 < parts.length) aiGen(parts[cur + 1], voice, speed).catch(function () {});
       }).catch(fallback);
     }
@@ -10034,8 +10062,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   // Không có file sẵn (từ bạn tự thêm): đọc bằng giọng AI chạy trong máy, không dùng giọng máy
   window.__aiSpeakWait = function (text, o, end, token) {
     var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; }); o2.aiVoice = o2.aiVoice || vPrefs.ai || CLIP_V;
-    if (ai.tts) { if (!window.__aiSpeak(text, o2, end, token, null)) end(); return; }
-    aiLoad(function (err) { if (err) { try { toast("Chưa tải được giọng AI: " + String(err.message || err).slice(0, 80)); } catch (e) {} } if (err || token !== speakToken) { end(); return; } if (!window.__aiSpeak(text, o2, end, token, null)) end(); });
+    if (ai.tts) { if (!window.__aiSpeak(text, o2, end, token, null)) window.__nativeSpeak(text, o2, end); return; }
+    aiLoad(function (err) { if (err) { try { toast("Chưa tải được giọng AI: " + String(err.message || err).slice(0, 80)); } catch (e) {} } if (err && token === speakToken) { window.__nativeSpeak(text, o2, end); return; } if (token !== speakToken) { end(); return; } if (!window.__aiSpeak(text, o2, end, token, null)) end(); });
   };
   window.__speak = speak; window.__clipPlan = clipPlan;
   /* ============ Ghi âm bằng app + chấm bằng Whisper chạy trong máy ============ */
@@ -11383,6 +11411,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       sfx.bad(); buzz([40, 50, 40]);
     }
     setCombo(state.combo);
+    srsFromQuiz(q, right);
     $("spkAvg");
     $("progressBar").style.width = ((state.index + 1) / state.list.length * 100) + "%";
     segBar($("quizSeg"), state.list.length, state.index + 1);
