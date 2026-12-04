@@ -1546,6 +1546,15 @@ html[data-theme="light"] .avatar2.pic{background:#e9efff;border-color:rgba(20,30
 
 .aibar{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;background:rgba(20,28,70,.95);color:#fff;border:1px solid #6d7cff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:92vw;text-align:center}
 
+.exline{display:flex;align-items:flex-start;gap:8px;text-align:left;line-height:1.5;margin:6px 0}
+.exline .extx{flex:1;color:#dfe6ff}.exline .extx b{color:#ffd76a;font-weight:700}
+.exline .exsp{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);font-size:1rem;line-height:1;cursor:pointer;color:inherit;padding:0}
+.qctx{margin:-4px 0 12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);font-size:.95rem}
+.qctx .cap{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:2px}
+.fex0{width:100%;max-width:92%;margin:10px auto 6px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);font-size:.92rem}
+html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .exline .extx b{color:#b86e00}
+.exline .extx b,.feedback .exline b{display:inline!important;font-size:inherit}
+
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
   html[data-theme="light"] .dayL{opacity:1;visibility:visible;transition:opacity .7s ease}
@@ -1937,6 +1946,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       <button id="qSpeak" class="icon-btn" type="button" aria-label="Nghe câu hỏi">🔊</button>
     </div>
     <p class="question" id="questionText"></p>
+    <div class="qctx" id="qCtx" style="display:none"></div>
     <div class="options" id="options"></div>
   </div>
   <div class="sheet" id="sheet">
@@ -2016,6 +2026,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         <div class="fipa" id="cdIpa"></div>
         <div class="fpos" id="cdPos"></div>
         <button id="cdHear" class="abig" type="button" aria-label="Nghe">🔊</button>
+        <div class="fex0" id="cdEx0"></div>
         <div class="muted">Chạm vào thẻ để xem nghĩa</div>
       </div>
       <div class="face back">
@@ -2985,7 +2996,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function capFirst(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
   // Câu điền từ đã sinh sẵn và lọc kỹ (fills.json): đáp án nhiễu cố định, không đổi theo lần học
   function fillFromFile(f) {
-    return makeQ({ id: "gf_" + f.w, topic: f.topic, question: f.q, meaning: f.vi, explain: "" }, f.a, f.d.slice());
+    return makeQ({ id: "gf_" + f.w, topic: f.topic, question: f.q, meaning: f.vi, explain: "", ex: String(f.q || "").replace("____", f.a), exw: f.a }, f.a, f.d.slice());
   }
   // Dự phòng cho từ người dùng tự nhập (chưa có trong fills.json)
   function genFill(w, pool) {
@@ -3008,16 +3019,34 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     if (d.length < 3) return null;
     var ans = m[0], opts = [ans].concat(d);
     if (/^[A-Z]/.test(ans) && !/^[A-Z]/.test(w.w)) opts = opts.map(capFirst);
-    return makeQ({ id: "gf_" + w.w, topic: w.topic, question: w.ex.replace(re, "____"), meaning: w.vi, explain: "" }, opts[0], opts.slice(1));
+    return makeQ({ id: "gf_" + w.w, topic: w.topic, question: w.ex.replace(re, "____"), meaning: w.vi, explain: "", ex: w.ex, exw: w.w }, opts[0], opts.slice(1));
+  }
+  // Dòng câu ví dụ: tô đậm từ đang học (kể cả dạng chia), có nút nghe. mask=true: che từ bằng ____
+  function exLine(ex, word, mask) {
+    var d = mk("div", "exline");
+    var t = mk("span", "extx"); t.setAttribute("data-noi3", "1");
+    var re = null;
+    try { re = new RegExp("\\b(" + escRe(String(word || "").trim()) + "[a-z]{0,4})\\b", "i"); } catch (e) {}
+    var m = re ? re.exec(ex) : null;
+    if (m) {
+      t.appendChild(document.createTextNode(ex.slice(0, m.index)));
+      if (mask) t.appendChild(document.createTextNode("____"));
+      else t.appendChild(mk("b", "", m[0]));
+      t.appendChild(document.createTextNode(ex.slice(m.index + m[0].length)));
+    } else t.textContent = ex;
+    var sp = mk("button", "exsp", "🔊"); sp.type = "button"; sp.setAttribute("aria-label", "Nghe câu ví dụ");
+    sp.addEventListener("click", function (e) { e.stopPropagation(); speak(ex, { force: true }); });
+    d.appendChild(sp); d.appendChild(t);
+    return d;
   }
   function genMeaning(w, pool, kind) {
     if (kind === "mean") {
       if (!w.vi) return null;
       var d = pickDistractors(pool, w, "vi", 3); if (d.length < 3) return null;
-      return makeQ({ id: "gm_" + w.w, topic: w.topic, question: "“" + w.w + "”" + (w.pos ? " (" + w.pos + ")" : "") + " nghĩa là gì?", meaning: w.vi, explain: w.ex || "" }, w.vi, d);
+      return makeQ({ id: "gm_" + w.w, topic: w.topic, question: "“" + w.w + "”" + (w.pos ? " (" + w.pos + ")" : "") + " nghĩa là gì?", meaning: w.vi, explain: "", ex: w.ex || "", exw: w.w, exctx: "show" }, w.vi, d);
     }
     var d2 = pickDistractors(pool, w, "w", 3); if (d2.length < 3) return null;
-    return makeQ({ id: "gw_" + w.w, topic: w.topic, question: "Từ tiếng Anh của “" + w.vi + "” là gì?", meaning: w.vi, explain: w.ex || "" }, w.w, d2);
+    return makeQ({ id: "gw_" + w.w, topic: w.topic, question: "Từ tiếng Anh của “" + w.vi + "” là gì?", meaning: w.vi, explain: "", ex: w.ex || "", exw: w.w, exctx: "mask" }, w.w, d2);
   }
   function buildBank() {
     var words = [], seen = {};
@@ -7133,8 +7162,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var word = String(q || "").trim().replace(/\s+/g, " ");
     if (!word) { toast("Gõ một từ tiếng Anh đã nhé."); return; }
     if (!/[a-zA-Z]/.test(word)) { toast("Chỉ tra được từ tiếng Anh."); return; }
-    lk.word = word;
     lk.hit = lkFind(word);
+    if (lk.hit && lk.hit.w) word = lk.hit.w;   // gõ dở "ex" thì hiện đúng từ tìm thấy, không hiện chữ cụt
+    lk.word = word;
     $("lkInput").value = word;
     lkRemember(word);
     lkRender();
@@ -8532,7 +8562,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   var I18N_WORDS = { "Còn": "", "Ôn": "Review", "Chào": "Hi", "Học": "Learn", "Nghe": "Listen", "Nói": "Speak", "Đọc": "Read", "Viết": "Write", "phút": "min", "ngày": "days", "câu": "questions", "từ": "words", "bài": "lessons", "thẻ": "cards", "cụm": "phrases", "lần": "times", "giây": "sec", "Bạn": "you", "mục tiêu": "goal", "Vừa": "Medium", "Dễ": "Easy", "Khó": "Hard", "lượt": "turns" };
   var I18N_WRE = new RegExp("(?<![\\p{L}\\p{N}])(?:" + Object.keys(I18N_WORDS).sort(function (a, b) { return b.length - a.length; }).join("|") + ")(?![\\p{L}\\p{N}])", "gu");
   var I18N = null, I18N_RE = null, I18N_ORIG = new WeakMap(), I18N_ATTR = ["placeholder", "aria-label", "title"];
-  var I18N_SKIP = "script,style,textarea,input,select,svg,[data-noi18n],#options,#questionText,#cdWord,#cdVi,#cdEx,#cdPos,.sentence,.bubble2,.vi,.shen,.shvi,.shipa,.lw,.lg,.fvi,.fex,.wordchip,.vchip,mark,.avview,.gslot,.toast-raw";
+  var I18N_SKIP = "script,style,textarea,input,select,svg,[data-noi18n],#options,#questionText,#cdWord,#cdVi,#cdEx,#cdEx0,#qCtx,.exline,#cdPos,.sentence,.bubble2,.vi,.shen,.shvi,.shipa,.lw,.lg,.fvi,.fex,.wordchip,.vchip,mark,.avview,.gslot,.toast-raw";
   function i18nEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
   function i18nPrep(d) {
     I18N = d || {};
@@ -11292,6 +11322,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     if (q.topic) { tag.textContent = q.topic; tag.style.display = "inline-block"; } else { tag.style.display = "none"; }
 
     $("questionText").textContent = q.question;
+    var qc = $("qCtx"); clear(qc);
+    if (q.ex && q.exctx) { qc.style.display = ""; qc.appendChild(mk("span", "cap", "Ví dụ")); qc.appendChild(exLine(q.ex, q.exw, q.exctx === "mask")); } else qc.style.display = "none";
     if (q.type === "error") markError(q, $("questionText"));
     $("qSpeak").style.display = (q.gen === "word" || q.type === "dict" || q.type === "reorder") ? "none" : "";
     var fb = $("feedback"); fb.className = "feedback"; fb.innerHTML = "";
@@ -11372,6 +11404,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     lines.forEach(function (ln) {
       var d = document.createElement("div"); d.textContent = ln; fb.appendChild(d);
     });
+    if (q.ex) { var exh = mk("div", "cap", "Câu ví dụ"); fb.appendChild(exh); fb.appendChild(exLine(q.ex, q.exw)); }
 
     fb.appendChild(reviewAddBtn(q));
     var last = state.index === state.list.length - 1;
@@ -11627,6 +11660,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var ipaEl = $("cdIpa"); if (ipaEl) ipaEl.textContent = w.ipa || "";
     $("cdVi").textContent = w.vi;
     $("cdEx").textContent = w.ex;
+    var e0 = $("cdEx0"); clear(e0); if (w.ex) e0.appendChild(exLine(w.ex, w.w));
     $("cdHearEx").style.display = w.ex ? "" : "none";
     clear($("cdAudio")).appendChild(audioRow(function () { return cd && (cd.flipped && cd.list[cd.i].ex ? cd.list[cd.i].ex : cd.list[cd.i].w); }, { label: "Nghe lại" }));
     window.scrollTo(0, 0);
@@ -11959,7 +11993,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   window.__ielts = { listenLong: listenLong, welcomeCard: typeof welcomeCard === 'function' ? welcomeCard : null, cleanAsr: typeof cleanAsr === 'function' ? cleanAsr : null, aiTutor: function (s) { aiTutor(s); }, stepRun: function (k) { stepRun(k); }, goalCheck: function () { goalCheck(); },
     attempt: attempt, listenOnce: listenOnce, startSpeakTest: startSpeakTest,
     coach: { lintText: lintText, colHome: colHome, shadowHome: shadowHome, ideaSheet: ideaSheet, todayPlan: typeof todayPlan === 'function' ? todayPlan : null, n: function () { return [LINT.length, COLS.length, SHADOW.length, IDEAS.length, LINT.filter(function (r) { return !r.re; }).length]; } },
-    scoreSpeech: scoreSpeech, state: state, parseImport: parseImport, genMeaning: genMeaning,
+    scoreSpeech: scoreSpeech, state: state, renderQuestion: renderQuestion, show: show, startLesson: startLesson, parseImport: parseImport, genMeaning: genMeaning,
     analyseWriting: analyseWriting, pctToBand: pctToBand, scoreOpenSpeech: scoreOpenSpeech,
     buildUnits: buildUnits, lessonsFor: lessonsFor, enVoices: enVoices, voiceScore: voiceScore,
     analyseSpeech: analyseSpeech, computeSkills: computeSkills, applyTheme: applyTheme, askDlg: askDlg, openSettings: openSettings, backToMain: backToMain, openAnalyzer: openAnalyzer, startBranch: startBranch,
