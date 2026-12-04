@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://eielts.id.vn/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="eIELTS – Học IELTS miễn phí, mục tiêu band 5.0">
-<meta property="og:description" content="Từ vựng, ngữ pháp, nghe, nói, viết và thi thử IELTS. Miễn phí, chạy cả khi offline.">
+<meta property="og:description" content="Từ vựng, ngữ pháp, nghe, nói, viết và thi thử IELTS. Miễn phí, giọng đọc AI tự nhiên.">
 <meta property="og:url" content="https://eielts.id.vn/">
 <meta property="og:image" content="https://eielts.id.vn/icon-512.png">
 <meta property="og:locale" content="vi_VN">
@@ -30,6 +30,15 @@
 <meta name="apple-mobile-web-app-title" content="eIELTS">
 <style>
   /* ===================== eIELTS — bảng màu & nền ===================== */
+  /* Font chung cho toàn app (đọc tốt tiếng Việt), đi kèm app, không phụ thuộc máy người dùng */
+  @font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bvp-vietnamese-400.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+  @font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bvp-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  @font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/bvp-vietnamese-600.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+  @font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/bvp-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  @font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/bvp-vietnamese-700.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+  @font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/bvp-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  @font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/bvp-vietnamese-800.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+  @font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/bvp-latin-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
   :root{
     --bg0:#0b0f2b;
     --ink:#eef1ff; --mut:#b6bee3; --dim:#6b74a4;
@@ -39,8 +48,8 @@
     --ok:#34d399; --ok2:#6ee7b7; --okbg:rgba(52,211,153,.14);
     --bad:#fb7185; --bad2:#fda4af; --badbg:rgba(251,113,133,.14);
     --gold:#fbbf24; --violet:#a78bfa;
-    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif","Times New Roman",serif;
+    --sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    --serif:var(--sans);   /* đồng bộ: tiêu đề dùng cùng font với toàn app */
     --sp:cubic-bezier(.22,1.2,.36,1);      /* nảy nhẹ */
     --ez:cubic-bezier(.4,0,.2,1);
     --tabh:calc(66px + env(safe-area-inset-bottom));
@@ -71,7 +80,7 @@
   p{margin:0 0 12px;line-height:1.55}
   .muted{color:var(--mut);font-size:.93rem}
   .dim{color:var(--dim);font-size:.82rem}
-  .serif{font-family:var(--serif);font-weight:400;font-size:1.7rem;color:#fff;margin:22px 0 2px;letter-spacing:.2px}
+  .serif{font-family:var(--sans);font-weight:800;font-size:1.55rem;line-height:1.2;color:#fff;margin:22px 0 2px;letter-spacing:-.2px}
   .serif+.sub{color:var(--mut);font-size:.93rem;margin:0 0 12px}
   .cap{font-size:.72rem;font-weight:800;letter-spacing:1.2px;color:var(--dim);text-transform:uppercase}
 
@@ -603,7 +612,7 @@
   .artcard{display:block;width:100%;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:18px;
     padding:15px;margin-bottom:10px;color:var(--ink);animation:riseIn .42s var(--sp) both;animation-delay:calc(var(--i)*55ms)}
   .artcard .ac{color:#8bb8ff;font-size:.7rem;font-weight:800;letter-spacing:1px}
-  .artcard h4{margin:5px 0 6px;font-size:1.08rem;font-family:var(--serif);font-weight:400;color:#fff;line-height:1.3}
+  .artcard h4{margin:5px 0 6px;font-size:1.05rem;font-family:var(--sans);font-weight:700;color:#fff;line-height:1.3}
   .artcard p{color:var(--mut);margin:0;font-size:.88rem;line-height:1.5}
   .artcard .mt{color:var(--dim);font-size:.76rem;margin-top:8px}
   .artbody{line-height:1.8;font-size:1.02rem;color:#dde4ff}
@@ -1215,7 +1224,7 @@
   #authStep1{position:relative}
   .authlang{position:absolute;top:-6px;right:0;z-index:2}
   .langpill{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px)}
-  .langpill button{border:0;background:transparent;color:var(--mut);font:700 .78rem/1 inherit;padding:7px 11px;border-radius:999px;cursor:pointer;min-height:0}
+  .langpill button{border:0;background:transparent;color:var(--mut);font-family:inherit;font-weight:700;font-size:.78rem;line-height:1;padding:7px 11px;border-radius:999px;cursor:pointer;min-height:0}
   .langpill button.on{background:#fff;color:#1b1f4a}
   html[data-theme="light"] .langpill{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.12)}
   html[data-theme="light"] .langpill button.on{background:#4f46e5;color:#fff}
@@ -1242,7 +1251,7 @@
   @keyframes ifade{from{opacity:0}to{opacity:1}}
   @keyframes ifadeout{to{opacity:0;transform:scale(1.02)}}
   .itop{display:flex;justify-content:space-between;align-items:center}
-  .iskip{border:0;background:rgba(255,255,255,.1);color:#fff;font:600 .9rem/1 inherit;padding:10px 16px;border-radius:999px;cursor:pointer}
+  .iskip{border:0;background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:600;font-size:.9rem;line-height:1;padding:10px 16px;border-radius:999px;cursor:pointer}
   .istage{flex:1;display:grid;place-items:center;overflow:hidden}
   .islide{text-align:center;max-width:420px;padding:0 6px}
   .islide.fwd{animation:islin .32s cubic-bezier(.2,.8,.2,1)}
@@ -1469,7 +1478,7 @@
   .vlist .vplay.playing{background:#45d495;color:#042a18}
 
 /* Nghe lại giọng mình + Thử micro */
-.myvoice{display:inline-flex;align-items:center;gap:6px;margin:8px auto 0;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:inherit;font:600 14px/1.2 inherit;cursor:pointer}
+.myvoice{display:inline-flex;align-items:center;gap:6px;margin:8px auto 0;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:inherit;font-family:inherit;font-weight:600;font-size:14px;line-height:1.2;cursor:pointer}
 .myvoice.playing{background:rgba(96,165,250,.25);border-color:#60a5fa}
 .mictest{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .mtbar{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
@@ -2633,9 +2642,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
   /* ============ Giọng đọc ============ */
   var voices = [], curUtter = null, speakToken = 0;
-  var hasTTS = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+  var hasTTS = false;   // không bao giờ dùng giọng của máy: chỉ giọng AI thu sẵn + giọng AI máy chủ
   var vPrefs = read("ielts_voice", { name: "", accent: "auto", rate: 0.95 });
-  function loadVoices() { try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; } }
+  function loadVoices() { voices = []; }
   if (hasTTS) { loadVoices(); try { window.speechSynthesis.onvoiceschanged = function () { loadVoices(); if (window.__voiceMigrate) window.__voiceMigrate(); if (window.__onVoices) window.__onVoices(); }; } catch (e) {} }
 
   // Chấm điểm giọng: ưu tiên giọng tự nhiên, tránh giọng máy cũ nghe khó chịu.
@@ -2677,14 +2686,13 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function stopSpeaking() {
     speakToken++;
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     if (window.__aiPrime) window.__aiPrime();
     if (window.__clipStop) window.__clipStop();
     if (window.__aiStop) window.__aiStop();
     curUtter = null;
     Array.prototype.forEach.call(document.querySelectorAll(".playing"), function (x) { x.classList.remove("playing"); });
   }
-  // Chỉ dùng giọng AI: file thu sẵn trong app (chạm là phát); thiếu file thì giọng AI chạy trong máy.
+  // Chỉ dùng giọng AI: bản thu sẵn trong app (chạm là phát); câu chưa có bản thu thì máy chủ đọc trực tiếp.
   function speak(text, o, cb) {
     o = o || {};
     var myToken = ++speakToken;
@@ -5466,7 +5474,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function applyTutor(t) {
     write("ielts_tutor", t.id);
     vPrefs.accent = t.acc === "auto" ? "auto" : t.acc;
-    vPrefs.engine = "device"; if (typeof aiUnload === "function") aiUnload();
+    vPrefs.engine = "ai";
     if (!t.manual) {
       var v = tutorVoice(t);
       vPrefs.name = v ? v.name : ""; vPrefs.uri = v ? voiceKey(v) : "";
@@ -7387,7 +7395,16 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function topicKey(t) {
     var s = String(t || "").toLowerCase().replace(/^\s+|\s+$/g, "");
     if (I3_TOPIC[s]) return I3_TOPIC[s];
-    if (/^grammar/.test(s)) return "grammar";
+    if (/^grammar/.test(s)) {
+      // mỗi chủ điểm ngữ pháp một icon riêng, dễ nhận ra
+      var g = s.replace(/^grammar\s*-\s*/, "");
+      var GM = [[/preposition/, "compass"], [/perfect/, "gem"], [/past/, "history"], [/present/, "stopwatch"], [/future/, "space"], [/tense/, "calendar"],
+        [/article/, "abc"], [/compar|superl/, "trophy"], [/condition/, "target"], [/passive/, "verbs"], [/deduction/, "lookup"], [/modal/, "shield"],
+        [/relative/, "friends"], [/quantif/, "pie"], [/pronoun|possess/, "family"], [/countable/, "coin"], [/question tag/, "phrases"],
+        [/reported/, "mega"], [/too|enough/, "freeze"]];
+      for (var gi = 0; gi < GM.length; gi++) if (GM[gi][0].test(g)) return GM[gi][1];
+      return "grammar";
+    }
     if (/writing/.test(s)) return "pen";
     if (/educat|school|student|univers/.test(s)) return "education";
     if (/environment|green|nature/.test(s)) return "environment";
@@ -9719,7 +9736,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function renderVoicePanel(host) {
     clear(host);
     host.appendChild(mk("div", "cap", "Giọng đọc"));
-    host.appendChild(el("div", "muted", "Giọng người bản xứ thu sẵn trong app, chạm là nghe, không phải tải gì thêm. Câu chưa có bản thu sẽ đọc bằng giọng tiếng Anh của máy bạn."));
+    host.appendChild(el("div", "muted", "Giọng người bản xứ thu sẵn trong app, chạm là nghe, không phải tải gì thêm. Câu chưa có bản thu (như câu gia sư AI trả lời) được máy chủ đọc ngay bằng giọng AI. App cần kết nối mạng."));
     var cur = vPrefs.ai === CLIP_ALT ? CLIP_ALT : CLIP_V;
     var grid = mk("div", "vgrid vgrid2");
     [[CLIP_V, "Heart", "Nữ · giọng Mỹ", "heart"], [CLIP_ALT, "Michael", "Nam · giọng Mỹ", "michael"]].forEach(function (v) {
@@ -9728,7 +9745,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       im.onerror = function () { im.style.display = "none"; };
       c.appendChild(im); c.appendChild(mk("b", "", v[1])); c.appendChild(mk("small", "", v[2]));
       c.addEventListener("click", function () {
-        sfx.tap(); vPrefs.ai = v[0]; vPrefs.engine = "device"; voiceSaveNow();
+        sfx.tap(); vPrefs.ai = v[0]; vPrefs.engine = "ai"; voiceSaveNow();
         Array.prototype.forEach.call(grid.children, function (x) { x.classList.remove("on"); }); c.classList.add("on");
         speak(VOICE_SAMPLE, { force: true });
       });
@@ -9922,28 +9939,42 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   window.__aiNotReady = function () {
     aiNoticeAt = Date.now();   // im lặng: tạm đọc bằng giọng máy, không hiện thông báo
   };
-  // Giọng của máy (speechSynthesis): phương án cuối để không bao giờ im lặng khi giọng AI/clip không phát được
+  // Câu chưa có bản thu sẵn: máy chủ đọc trực tiếp bằng giọng AI (không dùng giọng của máy)
+  var ttsEl = null, ttsMem = {}, ttsOrder = [];
   window.__nativeSpeak = function (text, o, end) {
-    try {
-      var s = window.speechSynthesis;
-      if (!s || typeof SpeechSynthesisUtterance !== "function") { end(); return; }
-      var u = new SpeechSynthesisUtterance(text); u.lang = "en-US";
-      u.rate = Math.max(.6, Math.min(1.2, (o && o.rate) || vPrefs.rate || .95));
-      var v = null; try { v = pickVoice(o && o.alt); } catch (e) {}
-      if (!v) { var vs = (s.getVoices() || []).filter(function (x) { return /^en/i.test(x.lang); }); v = vs.filter(function (x) { return /en[-_]US/i.test(x.lang); })[0] || vs[0]; }
-      if (v) { u.voice = v; u.lang = v.lang || "en-US"; }
-      var done = false; function fin() { if (done) return; done = true; end(); }
-      u.onend = fin; u.onerror = fin;
-      s.cancel(); s.speak(u);
-    } catch (e) { end(); }
+    text = String(text || "").replace(/\s+/g, " ").trim();
+    if (!text) { end(); return; }
+    var male = (o && o.alt) ? vPrefs.ai !== "am_michael" : vPrefs.ai === "am_michael";
+    var key = (male ? "m|" : "f|") + text.toLowerCase(), myTok = speakToken;
+    if (o && o.el) o.el.classList.add("playing");
+    function play(url) {
+      if (myTok !== speakToken) return;
+      try {
+        if (!ttsEl) ttsEl = new Audio();
+        ttsEl.onended = ttsEl.onerror = function () { end(); };
+        ttsEl.src = url; ttsEl.playbackRate = Math.max(.6, Math.min(1.3, (o && o.rate) || vPrefs.rate || 1));
+        try { ttsEl.preservesPitch = true; } catch (e) {}
+        var pr = ttsEl.play(); if (pr && pr.catch) pr.catch(function () { end(); });
+      } catch (e) { end(); }
+    }
+    if (ttsMem[key]) { play(ttsMem[key]); return; }
+    fetch("/api/tts?v=" + (male ? "m" : "f") + "&t=" + encodeURIComponent(text.slice(0, 900)))
+      .then(function (r) { if (!r.ok) throw new Error("tts " + r.status); return r.blob(); })
+      .then(function (b) {
+        var u = URL.createObjectURL(b); ttsMem[key] = u; ttsOrder.push(key);
+        if (ttsOrder.length > 60) { var k0 = ttsOrder.shift(); try { URL.revokeObjectURL(ttsMem[k0]); } catch (e) {} delete ttsMem[k0]; }
+        play(u);
+      })
+      .catch(function () { try { toast(navigator.onLine === false ? "Cần kết nối mạng để nghe giọng đọc." : "Chưa phát được giọng đọc, thử lại sau giây lát."); } catch (e) {} end(); });
   };
   window.__aiStop = function () {
+    if (ttsEl) { try { ttsEl.onended = ttsEl.onerror = null; ttsEl.pause(); } catch (e) {} }
     if (aiEl) { try { aiEl.onended = null; aiEl.onerror = null; aiEl.pause(); } catch (e) {} }
     aiAudio = null;
     if (aiUrl) { try { URL.revokeObjectURL(aiUrl); } catch (e) {} aiUrl = null; }
   };
   var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  function aiAllowed() { return false; }   // không tải mô hình giọng AI về máy: chỉ dùng giọng thu sẵn + giọng của máy
+  function aiAllowed() { return false; }   // không tải mô hình giọng AI về máy: chỉ dùng giọng thu sẵn + giọng AI máy chủ
   window.__aiAllowed = aiAllowed;
   function aiLoad(done) {
     if (ai.tts) { if (done) done(null); return; }
@@ -10214,12 +10245,10 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     clipAudio.onended = clipAudio.onerror = null;
     try { clipAudio.pause(); } catch (e) {}
   };
-  // Không có file sẵn (từ bạn tự thêm): đọc bằng giọng AI chạy trong máy, không dùng giọng máy
+  // Không có bản thu sẵn (câu gia sư AI trả lời, từ bạn tự thêm): máy chủ đọc trực tiếp bằng giọng AI
   window.__aiSpeakWait = function (text, o, end, token) {
-    var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; }); o2.aiVoice = o2.aiVoice || vPrefs.ai || CLIP_V;
-    if (ai.tts) { if (!window.__aiSpeak(text, o2, end, token, null)) window.__nativeSpeak(text, o2, end); return; }
-    if (!aiAllowed() || !read("ielts_ai", 0) || ai.status === "error") { window.__nativeSpeak(text, o2, end); return; }
-    aiLoad(function (err) { if (err) { try { toast("Chưa tải được giọng AI: " + String(err.message || err).slice(0, 80)); } catch (e) {} } if (err && token === speakToken) { window.__nativeSpeak(text, o2, end); return; } if (token !== speakToken) { end(); return; } if (!window.__aiSpeak(text, o2, end, token, null)) end(); });
+    if (token !== speakToken) { end(); return; }
+    window.__nativeSpeak(text, o, end);
   };
   window.__speak = speak; window.__clipPlan = clipPlan;
   /* ============ Ghi âm bằng app + chấm bằng Whisper chạy trong máy ============ */
@@ -12612,11 +12641,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     $("bootStatus").style.display = "none";
     $("tabPanes").style.display = "block";
     if (!$("fab")) { initFab(); initVoiceBtn(); }
-    // Chạm là đọc ngay: mặc định dùng giọng của máy (không cần tải). Giọng AI chỉ dùng khi người học tự chọn.
-    if (!read("ielts_v49voice", 0)) { write("ielts_v49voice", 1); vPrefs.engine = "device"; write("ielts_voice", vPrefs); }
-    if (!vPrefs.engine) { vPrefs.engine = "device"; write("ielts_voice", vPrefs); }
-    if (!read("ielts_v86heart", 0)) { write("ielts_v86heart", 1); vPrefs.ai = "af_heart"; vPrefs.engine = "ai"; write("ielts_voice", vPrefs); }
-    if (!read("ielts_v103voice", 0)) { write("ielts_v103voice", 1); if (!read("ielts_ai", 0) || IS_IOS) { vPrefs.engine = "device"; write("ielts_voice", vPrefs); } }
+    // Chỉ giọng AI (thu sẵn + máy chủ đọc trực tiếp). Không còn giọng của máy.
+    if (vPrefs.engine !== "ai" || (vPrefs.ai !== "af_heart" && vPrefs.ai !== "am_michael")) { vPrefs.engine = "ai"; if (vPrefs.ai !== "am_michael") vPrefs.ai = "af_heart"; write("ielts_voice", vPrefs); }
     if (!vPrefs.ai || !aiVoiceInfo(vPrefs.ai)) vPrefs.ai = "af_heart";
     var rs = RESUME0;
     show("main");
