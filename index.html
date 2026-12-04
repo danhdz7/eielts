@@ -9660,7 +9660,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var stat = mk("div", "muted"); stat.id = "aiStat"; stat.style.cssText = "margin:6px 0;font-size:.85rem"; host.appendChild(stat);
     var rt = mk("button", "btn-ghost", "Tải lại giọng AI"); rt.type = "button"; rt.style.marginBottom = "8px";
     rt.addEventListener("click", function () { sfx.tap(); ai.status = "idle"; aiLoad(function () {}); aiNotify(); });
-    host.appendChild(rt); try { window.__aiUi(); } catch (e) {}
+    if (!aiAllowed()) { rt.style.display = "none"; stat.textContent = "iPhone/iPad chưa chạy được giọng AI trong trình duyệt (dễ làm trang tải lại), app dùng giọng có sẵn của máy."; }
+    else if (!read("ielts_ai", 0)) rt.textContent = "Tải giọng AI (khoảng 90 MB, nên dùng Wi-Fi)";
+    host.appendChild(rt); try { if (aiAllowed()) window.__aiUi(); } catch (e) {}
     var grid = mk("div", "vgrid");
     AI_VOICES.forEach(function (v) {
       var f = BOT_FACE[v[0]] || "heart";
@@ -9883,8 +9885,12 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     aiAudio = null;
     if (aiUrl) { try { URL.revokeObjectURL(aiUrl); } catch (e) {} aiUrl = null; }
   };
+  var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function aiAllowed() { return !IS_IOS; }
+  window.__aiAllowed = aiAllowed;
   function aiLoad(done) {
     if (ai.tts) { if (done) done(null); return; }
+    if (!aiAllowed()) { ai.status = "idle"; if (done) done(new Error("iPhone/iPad chưa hỗ trợ giọng AI")); return; }
     if (done) ai.waiters.push(done);
     if (ai.loading) return;
     ai.loading = true; ai.status = "loading"; ai.err = ""; ai.pct = 0;
@@ -10087,7 +10093,6 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     });
     if (!s.size) return;
     clipIdx = s; clipLoc = loc; packOrder = ord;
-    setTimeout(clipPrecache, 3000);
   }).catch(function () {});
   // Tải sẵn toàn bộ gói giọng về máy ở nền (từ vựng trước), lần sau phát ngay kể cả khi không có mạng
   function clipPrecache() {
@@ -10156,6 +10161,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   window.__aiSpeakWait = function (text, o, end, token) {
     var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; }); o2.aiVoice = o2.aiVoice || vPrefs.ai || CLIP_V;
     if (ai.tts) { if (!window.__aiSpeak(text, o2, end, token, null)) window.__nativeSpeak(text, o2, end); return; }
+    if (!aiAllowed() || !read("ielts_ai", 0) || ai.status === "error") { window.__nativeSpeak(text, o2, end); return; }
     aiLoad(function (err) { if (err) { try { toast("Chưa tải được giọng AI: " + String(err.message || err).slice(0, 80)); } catch (e) {} } if (err && token === speakToken) { window.__nativeSpeak(text, o2, end); return; } if (token !== speakToken) { end(); return; } if (!window.__aiSpeak(text, o2, end, token, null)) end(); });
   };
   window.__speak = speak; window.__clipPlan = clipPlan;
@@ -10168,6 +10174,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function wspLoad(cb) {
     if (wsp.ready) { if (cb) cb(null); return; }
     if (wsp.failed) { if (cb) cb("asr-fail"); return; }
+    if (IS_IOS) { wsp.failed = true; if (cb) cb("asr-fail"); return; }   // iPhone: không chạy mô hình trong máy (dễ sập trang), dùng bộ nhận giọng của Safari
     if (cb) wsp.waiters.push(cb);
     if (wsp.w) return;
     function done(err) {
@@ -10222,8 +10229,6 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       });
     });
   }
-  // Tải sẵn bộ chấm giọng ở nền (một lần, lần sau dùng ngay cả khi không có mạng)
-  if (REC_OK) setTimeout(function () { if (!document.hidden) wspLoad(); else document.addEventListener("visibilitychange", function f() { if (!document.hidden) { document.removeEventListener("visibilitychange", f); wspLoad(); } }); }, 6000);
 
   /* ---- ghi âm ---- */
   var myVoiceUrl = null, myVoiceAudio = null;
@@ -12416,6 +12421,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     if (!read("ielts_v49voice", 0)) { write("ielts_v49voice", 1); vPrefs.engine = "device"; write("ielts_voice", vPrefs); }
     if (!vPrefs.engine) { vPrefs.engine = "device"; write("ielts_voice", vPrefs); }
     if (!read("ielts_v86heart", 0)) { write("ielts_v86heart", 1); vPrefs.ai = "af_heart"; vPrefs.engine = "ai"; write("ielts_voice", vPrefs); }
+    if (!read("ielts_v103voice", 0)) { write("ielts_v103voice", 1); if (!read("ielts_ai", 0) || IS_IOS) { vPrefs.engine = "device"; write("ielts_voice", vPrefs); } }
     if (!vPrefs.ai || !aiVoiceInfo(vPrefs.ai)) vPrefs.ai = "af_heart";
     var rs = RESUME0;
     show("main");
@@ -12433,7 +12439,6 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     if (!read("ielts_intro", false)) setTimeout(function () { showIntro(); }, 300);
     maybeAskRating();
     try { setTimeout(srvBoot, 2500); } catch (e) {}
-    try { setTimeout(aiAuto, 6000); } catch (e) {}
   }
   function bindShell() {
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
