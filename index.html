@@ -3559,7 +3559,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function levelOf(n) { return n <= 6 ? ["Dễ", ""] : n <= 10 ? ["Vừa", "m"] : ["Khó", "h"]; }
 
-  var SC_IMGS = { s1: 1, s2: 1, s3: 1, s4: 1, s5: 1, s6: 1, d1: 1, d2: 1, d3: 1, d4: 1, d5: 1, d6: 1, d7: 1, d8: 1 };
+  var SC_IMGS = { s1: 1, s2: 1, s3: 1, s4: 1, s5: 1, s6: 1, d1: 1, d2: 1, d3: 1, d4: 1, d5: 1, d6: 1, d7: 1, d8: 1, d9: 1, d10: 1 };
   var SC_ALIAS = {};
   function sceneKey(id) { return SC_ALIAS[id] || id; }
   function sceneImg(id, fb) {
@@ -3879,6 +3879,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     set.appendChild(setRow("✏️ Đổi tên hiển thị", p.name || "Bạn", function () { openSettings("name"); }));
     set.appendChild(setRow("📚 Tài liệu học thêm miễn phí", "", function () { studyLinksSheet(); }));
     set.appendChild(setRow("✨ Thêm bài từ Gemini", "", function () { show("import"); importStat(); }));
+    set.appendChild(setRow("⭐ Gói đăng ký", "Miễn phí", function () { plansSheet(); }));
     set.appendChild(setRow("🔑 Mã sao lưu (đổi máy vẫn giữ tiến độ)", "", function () { backupCodeSheet(); }));
     set.appendChild(setRow("💾 Sao lưu & khôi phục", "", function () { backupScreen(); }));
     set.appendChild(setRow("🧭 Kiểm tra đầu vào", (read("ielts_level", null) || {}).k || "Chưa làm", function () { chooseEntry(); }));
@@ -8122,6 +8123,21 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   setTimeout(srvBoot, 4000);
 
   /* ---------- Mã sao lưu 8 ký tự: nhập ở máy mới để lấy lại tiến độ ---------- */
+  function plansSheet() {
+    openSheet(function (box) {
+      box.appendChild(mk("h3", "vsheet-h", "⭐ Gói đăng ký"));
+      box.appendChild(mk("p", "muted", "Hiện tại mọi tính năng đều miễn phí. Thanh toán sẽ mở sau, bạn đang dùng gói Miễn phí."));
+      [["Miễn phí", "0đ", "Học từ vựng, ngữ pháp, nghe, nói, bảng xếp hạng", "Đang dùng", true],
+       ["Pro tháng", "49.000đ / tháng", "Giọng AI không giới hạn, chấm nói chi tiết, không quảng cáo", "Sắp ra mắt", false],
+       ["Pro năm", "399.000đ / năm", "Mọi tính năng Pro, tiết kiệm khoảng 32%", "Sắp ra mắt", false]].forEach(function (x) {
+        var c = mk("div", "card"); c.style.cssText = "padding:14px;margin:10px 0;border-radius:16px;text-align:left" + (x[4] ? ";outline:2px solid #4f8cff" : "");
+        c.appendChild(mk("b", "", x[0] + " · " + x[1])); c.appendChild(mk("p", "muted", x[2]));
+        var b = mk("button", x[4] ? "btn-line" : "btn-primary", x[3]); b.type = "button"; b.disabled = true; c.appendChild(b);
+        box.appendChild(c);
+      });
+      box.appendChild(mk("p", "muted", "Giá là dự kiến, chưa thu tiền."));
+    });
+  }
   function backupCodeSheet(after) {
     openSheet(function (box) {
       box.appendChild(mk("h3", "vsheet-h", "🔑 Mã sao lưu"));
