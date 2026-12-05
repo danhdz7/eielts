@@ -31,12 +31,13 @@ function cleanSegments(d) {
   return keep.join(" ").replace(/\s+/g, " ").trim();
 }
 
-async function groqAsr(env, model, buf) {
+async function groqAsr(env, model, buf, hint) {
   const fd = new FormData();
   fd.append("file", new Blob([buf], { type: "audio/wav" }), "audio.wav");
   fd.append("model", model);
   fd.append("language", "en");
   fd.append("temperature", "0");
+  if (hint) fd.append("prompt", "The speaker reads aloud: " + hint + ".");
   fd.append("response_format", "verbose_json");
   const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
     method: "POST",
@@ -55,8 +56,8 @@ function toB64(buf) {
   return btoa(s);
 }
 
-async function cfAsr(env, buf) {
-  const d = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: toB64(buf), language: "en" });
+async function cfAsr(env, buf, hint) {
+  const d = await env.AI.run("@cf/openai/whisper-large-v3-turbo", Object.assign({ audio: toB64(buf), language: "en" }, hint ? { initial_prompt: "The speaker reads aloud: " + hint + "." } : {}));
   return String((d && (d.text || (d.result && d.result.text))) || "").trim();
 }
 
@@ -78,13 +79,15 @@ export async function onRequestPost({ request, env }) {
   const buf = await request.arrayBuffer();
   if (buf.byteLength < 2000 || buf.byteLength > MAX_BYTES) return json({ error: "bad_audio" }, 400);
   if (!(await quota(env, request))) return json({ error: "quota" }, 429);
+  let hint = "";
+  try { hint = decodeURIComponent(request.headers.get("x-hint") || "").replace(/[^A-Za-z0-9' -]/g, "").slice(0, 80).trim(); } catch (e) { hint = ""; }
   const tried = [];
   const steps = [];
   if (env.GROQ_API_KEY) {
-    steps.push(["groq-turbo", () => groqAsr(env, "whisper-large-v3-turbo", buf)]);
-    steps.push(["groq-v3", () => groqAsr(env, "whisper-large-v3", buf)]);
+    steps.push(["groq-turbo", () => groqAsr(env, "whisper-large-v3-turbo", buf, hint)]);
+    steps.push(["groq-v3", () => groqAsr(env, "whisper-large-v3", buf, hint)]);
   }
-  if (env.AI) steps.push(["cf", () => cfAsr(env, buf)]);
+  if (env.AI) steps.push(["cf", () => cfAsr(env, buf, hint)]);
   for (const [id, run] of steps) {
     try {
       const text = await run();

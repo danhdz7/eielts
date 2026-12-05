@@ -1766,6 +1766,15 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
   .spsdet .info{margin:8px 0}
   .options.optletters{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
   .options.optletters .opt{justify-content:center;padding:12px 0;min-height:0;font-weight:800;font-size:1.05rem;text-align:center}
+  /* ===== Micro: luôn căn giữa, kích thước cố định (iPhone/Safari tính sai % chiều cao trong nút) ===== */
+  .mic{-webkit-appearance:none;appearance:none;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:0!important;vertical-align:middle}
+  .mic.i3host{padding:0!important;overflow:visible!important}
+  .mic.i3host>img.i3{display:block!important;width:62px!important;height:62px!important;max-width:none!important;margin:0!important;vertical-align:middle!important;flex:0 0 auto!important;position:static!important;transform:none!important}
+  .mic.drmic.i3host>img.i3{width:48px!important;height:48px!important}
+  .drprow{display:flex!important;align-items:center!important;gap:12px}
+  .drprow .drpres{flex:1;min-width:0}
+  .mic.i3host{border-radius:50%!important;background:radial-gradient(circle at 50% 40%,rgba(94,162,255,.28),rgba(94,162,255,.08) 70%)!important;border:1px solid rgba(94,162,255,.4)!important}
+  .mic.i3host.rec{background:radial-gradient(circle at 50% 40%,rgba(251,113,133,.4),rgba(251,113,133,.12) 70%)!important;border-color:rgba(251,113,133,.6)!important}
 
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -2934,6 +2943,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     // đang nghe mà bấm micro lần nữa: coi như nói xong, chấm luôn
     if (ctl && ctl.finish && ui.mic.classList.contains("rec")) { ctl.finish(); return; }
     try { var oldp = ui.heard && ui.heard.parentNode && ui.heard.parentNode.querySelector(".spanel"); if (oldp) oldp.parentNode.removeChild(oldp); } catch (e) {}
+    // từ/cụm ngắn: gửi kèm từ cần đọc để máy chủ nghe đúng từ đơn (ví dụ "aisle" hay bị nghe thành "eyes out")
+    window.__asrHint = String(target || "").trim().split(/\s+/).length <= 3 ? String(target).trim() : "";
     ui.mic.classList.add("rec");
     ui.hint.textContent = "Đang nghe… nói xong thì dừng 1 giây, hoặc bấm micro lần nữa";
     ui.heard.textContent = "";
@@ -9660,7 +9671,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     bar("Trôi chảy", rep.flu, rep.wpm ? rep.wpm + " từ/phút" : "");
     if (rep.missed.length) p.appendChild(mk("div", "spnote", "Từ cần đọc lại: " + rep.missed.join(", ")));
     if (rep.links.length) p.appendChild(mk("div", "spnote", "Nối âm cho tự nhiên: " + rep.links.join("  ·  ")));
-    p.appendChild(mk("div", "spdim", "Chấm bằng nhận diện giọng nói của máy: khớp từ, độ rõ, tốc độ. Ngữ điệu và nhấn âm chỉ là gợi ý, chưa chấm chính xác được."));
+    p.appendChild(mk("div", "spdim", "Máy chủ nhận diện giọng nói rồi chấm: khớp từ, độ rõ, tốc độ. Ngữ điệu và nhấn âm chỉ là gợi ý, chưa chấm chính xác được."));
     if (ui.heard.nextSibling) host.insertBefore(p, ui.heard.nextSibling); else host.appendChild(p);
   };
   /* ================================================================
@@ -10595,7 +10606,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       if (!cloudOn()) { rej(new Error("off")); return; }
       var pr = prepCloud(pcm); if (!pr) { res(""); return; }
       var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
-      fetch("/api/transcribe", { method: "POST", headers: { "content-type": "audio/wav" }, body: toWav(pr, 16000, true), signal: ctl ? ctl.signal : undefined })
+      var hdr = { "content-type": "audio/wav" }, hint = window.__asrHint || ""; window.__asrHint = "";
+      if (hint) hdr["x-hint"] = encodeURIComponent(hint.slice(0, 80));
+      fetch("/api/transcribe", { method: "POST", headers: hdr, body: toWav(pr, 16000, true), signal: ctl ? ctl.signal : undefined })
         .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }, function () { return { st: r.status, j: null }; }); })
         .then(function (o) {
           clearTimeout(to);
