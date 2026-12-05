@@ -3103,7 +3103,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   var NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
     "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
   function words(s) {
-    s = String(s || "").toLowerCase()
+    s = String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")   /* café -> cafe (giọng nói trả "cafe", tra lx/pr cũng theo "cafe") */
       .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
       .replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
     return s.split(/\s+/).filter(Boolean).map(function (t) { return /^\d+$/.test(t) && +t <= 20 ? NUM[+t] : t; });
@@ -3377,6 +3377,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var p = v.split(" "), i = g === "noun" ? p.length - 1 : 0, l = p[i];
     if (/^(child|man|woman|person|foot|tooth|mouse|goose|sheep|fish|deer|life|knife|wife|leaf|half|wolf|shelf|thief|hero|potato|tomato|have|be)$/i.test(l)) return null;
     if (g === "noun" && /(f|fe|o)$/i.test(l)) return null;
+    if (g === "noun" && /[^s]s$/i.test(l)) return null;   // đã là dạng số nhiều (tights, clothes...): không thêm -s/-es nữa
     p[i] = /(s|x|z|ch|sh|o)$/i.test(l) ? l + "es" : /[^aeiou]y$/i.test(l) ? l.slice(0, -1) + "ies" : l + "s";
     return p.join(" ");
   }
