@@ -1686,6 +1686,40 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
   .bubble2 .sentence .w{margin-right:0;padding:0 1px}
   .sentence .w{margin-right:0!important;padding:0 1px!important}
   .vgrid.vgrid2{grid-template-columns:1fr 1fr}
+  /* ===== Mời nâng cấp ===== */
+  .upbox{text-align:center;padding-top:4px}
+  .upic{width:84px;height:84px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center}
+  .upic img{width:84px!important;height:84px!important}
+  .upbox .vsheet-h{margin:4px 0 6px}
+  .upl{list-style:none;padding:0;margin:14px 0 10px;text-align:left;display:grid;gap:8px}
+  .upl li{display:flex;flex-direction:column;gap:1px;padding:10px 12px 10px 38px;border-radius:14px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.28);position:relative}
+  .upl li::before{content:"✓";position:absolute;left:13px;top:10px;font-weight:800;color:#a78bfa}
+  .upl li b{font-size:.98rem;color:#fff}
+  .upl li span{font-size:.86rem;color:#c3c9e8}
+  .upprice{font-size:.9rem;color:#c3c9e8;margin:6px 0 12px}
+  .upprice b{color:#fbbf24;font-size:1.05rem}
+  .upgo{width:100%;background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important}
+  .upbox .lnk{display:block;margin:10px auto 0}
+  body.light .upl li b{color:#1e1b4b} body.light .upl li span,body.light .upprice{color:#4b5170}
+  /* ===== Thẻ kiểm tra đầu vào ở trang đầu ===== */
+  #entryCta{margin:4px 0 12px}
+  .entrycta{position:relative;display:grid;grid-template-columns:64px 1fr;gap:4px 12px;align-items:center;padding:16px;border-radius:22px;
+    background:linear-gradient(135deg,#7c3aed 0%,#4f46e5 55%,#2563eb 100%);box-shadow:0 10px 28px rgba(99,70,240,.45),inset 0 1px 0 rgba(255,255,255,.25);overflow:hidden}
+  .entrycta::after{content:"";position:absolute;inset:-40% -20% auto auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+  .ecic{width:64px;height:64px;display:flex;align-items:center;justify-content:center;animation:ecbob 2.6s ease-in-out infinite}
+  .ecic img{width:64px!important;height:64px!important}
+  @keyframes ecbob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+  .ectx b{display:block;font-size:1.12rem;color:#fff;line-height:1.25}
+  .ectx p{margin:3px 0 0;font-size:.86rem;color:rgba(255,255,255,.85);line-height:1.35}
+  .ectag{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.6px;padding:2px 8px;border-radius:99px;background:#fbbf24;color:#3b2300;margin-bottom:4px}
+  .ecact{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:10px;position:relative;z-index:1}
+  .ecact .btn-primary{flex:1;margin:0;background:#fff!important;color:#4338ca!important;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .ecact .lnk{color:rgba(255,255,255,.85);margin:0;padding:8px 6px}
+  /* ===== Hàng Gói đăng ký nổi bật trong cài đặt ===== */
+  .setrow.setrow-pro{background:linear-gradient(90deg,rgba(167,139,250,.22),rgba(251,191,36,.12));border-radius:14px;padding-left:10px;padding-right:10px;margin-bottom:4px}
+  .setrow.setrow-pro .sv{color:#fbbf24;font-weight:700}
+  .ecact .lnk,.upbox .lnk{background:transparent!important;box-shadow:none!important;border:0!important;text-decoration:underline;text-underline-offset:3px}
+  .upbox .lnk{color:#aab3d9}
 
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -1974,6 +2008,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
     <!-- ---------- Tab Học ---------- -->
     <div class="pane active" id="pane-learn">
+      <div id="entryCta"></div>
       <div id="heroLearn"></div>
       <div id="starterBox"></div>
       <div class="week" id="weekRow"></div>
@@ -2972,6 +3007,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       else if (name === "result") localStorage.removeItem("ielts_resume");
     } catch (e) {}
     document.body.setAttribute("data-scr", name);
+    try { upsellOnShow(name); } catch (e) {}
     if (window.__fabClose) window.__fabClose();
     document.body.classList.toggle("scr-bandres", name === "bandres");
     if (name !== "quiz") hideSheet();
@@ -3486,7 +3522,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
 
   function renderLearn() {
-    renderWeek(); heroLearn();
+    renderWeek(); renderEntryCta(); heroLearn();
     try { renderStarter($("starterBox")); } catch (e) { console.error(e); }
     var tp = clear($("todayPlan")); todayPlan(tp);
     var lm = state.learnMode || "vocab";
@@ -3958,8 +3994,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     else if (which === "ach") renderProfAch(body);
     else renderProfProg(body);
   }
-  function setRow(label, value, onClick) {
-    var b = mk("button", "setrow"); b.type = "button";
+  function setRow(label, value, onClick, cls) {
+    var b = mk("button", "setrow" + (cls ? " " + cls : "")); b.type = "button";
     b.appendChild(mk("span", "sl", label));
     if (value != null) b.appendChild(mk("span", "sv", value));
     b.appendChild(mk("span", "rc-go", "›"));
@@ -4022,6 +4058,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     body.appendChild(nbc);
     var set = mk("div", "card"); set.style.marginTop = "12px";
     set.appendChild(mk("h2", "", "Cài đặt"));
+    set.appendChild(setRow("💎 Gói đăng ký", "Xem gói Pro", function () { plansSheet(); }, "setrow-pro"));
     set.appendChild(setRow("🗣️ Giọng đọc", voiceLabel(), function () { openSettings("tutor"); }));
     set.appendChild(setRow("🎚️ Tốc độ đọc", (vPrefs.rate || .95).toFixed(2) + "×", function () { openSettings("voice"); }));
     set.appendChild(setRow(LANG === "en" ? "🌐 Language" : "🌐 Ngôn ngữ / Language", LANG === "en" ? "English" : "Tiếng Việt", function () { langSheet(); }));
@@ -4032,18 +4069,21 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     set.appendChild(setRow("🔔 Hiệu ứng âm thanh", soundOn ? "Bật" : "Tắt", function () {
       soundOn = !soundOn; write("ielts_sound", soundOn); updateSoundBtn(); renderProfile();
     }));
-    set.appendChild(setRow("⚡ Chấm giọng bằng máy chủ (chính xác hơn, cần mạng)", read("ielts_cloudasr", true) !== false ? "Bật" : "Tắt", function () {
-      write("ielts_cloudasr", read("ielts_cloudasr", true) === false); renderProfile();
-    }));
     set.appendChild(setRow("🎯 Band mục tiêu", p.goalBand || "5.0", function () { openSettings("goal"); }));
     set.appendChild(setRow("⏱️ Mục tiêu mỗi ngày", (p.goalMin || 10) + " phút", function () { openSettings("goal"); }));
     set.appendChild(setRow("✏️ Đổi tên hiển thị", p.name || "Bạn", function () { openSettings("name"); }));
     set.appendChild(setRow("📚 Tài liệu học thêm miễn phí", "", function () { studyLinksSheet(); }));
-    set.appendChild(setRow("✨ Thêm bài từ Gemini", "", function () { show("import"); importStat(); }));
-    set.appendChild(setRow("⭐ Gói đăng ký", "Miễn phí", function () { plansSheet(); }));
-    set.appendChild(setRow("🔑 Mã sao lưu (đổi máy vẫn giữ tiến độ)", "", function () { backupCodeSheet(); }));
-    set.appendChild(setRow("💾 Sao lưu & khôi phục", "", function () { backupScreen(); }));
-    set.appendChild(setRow("🧭 Kiểm tra đầu vào", (read("ielts_level", null) || {}).k || "Chưa làm", function () { chooseEntry(); }));
+    set.appendChild(setRow("💾 Sao lưu & đổi máy", "", function () {
+      openSheet(function (box) {
+        box.appendChild(mk("h3", "vsheet-h", "Sao lưu tiến độ"));
+        box.appendChild(mk("p", "muted", "Đổi điện thoại hay xoá dữ liệu trình duyệt vẫn giữ được tiến độ học."));
+        var a = mk("button", "btn-primary", "🔑 Lấy / nhập mã sao lưu"); a.type = "button";
+        a.addEventListener("click", function () { closeSheet(); setTimeout(backupCodeSheet, 260); });
+        var b2 = mk("button", "btn-line", "📂 Sao lưu bằng file"); b2.type = "button"; b2.style.marginTop = "10px";
+        b2.addEventListener("click", function () { closeSheet(); backupScreen(); });
+        box.appendChild(a); box.appendChild(b2);
+      });
+    }));
     set.appendChild(setRow("📤 Chia sẻ tiến độ", "", function () { shareProgress(); }));
     set.appendChild(setRow("🔗 Chia sẻ app với bạn bè", "", function () { shareApp(); }));
     if (!isStandalone()) set.appendChild(setRow("📲 Tải app về máy", "", function () { doInstall(); }));
@@ -12051,6 +12091,87 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       box.appendChild(mk("p", "muted plnote", "Giá đã gồm VAT, là giá dự kiến và có thể thay đổi khi mở bán."));
     });
   }
+  /* ============ Mời nâng cấp gói (hiện vừa phải, không làm phiền) ============
+     - Học xong 1 bài, quay về màn chính: hiện 1 lần (tối đa 1 lần/ngày).
+     - Đang lướt app (không trong bài học): sau 60–100 giây ngẫu nhiên thì hiện 1 lần mỗi phiên.
+     - Hai lần hiện cách nhau ít nhất 10 phút; không hiện khi đang mở bảng/hộp thoại khác. */
+  var UP_KEY = "ielts_upsell", upShownSession = false, upLastAt = 0;
+  var upBrowseNeed = 60 + Math.floor(Math.random() * 41), upBrowse = 0, upPrevScr = "main";
+  function upState() { return read(UP_KEY, {}) || {}; }
+  function upCanShow() {
+    if (!getProfile()) return false;                        // chưa xong phần giới thiệu
+    if (navigator.webdriver && !window.__upTest) return false;   // không chen vào bài kiểm thử tự động
+    if (sheetOpen) return false;
+    var dlg = $("uiDialog"); if (dlg && dlg.classList.contains("on")) return false;
+    if (document.body.classList.contains("in-lesson")) return false;
+    if (Date.now() - upLastAt < 600000) return false;
+    return true;
+  }
+  function upsellSheet(why) {
+    upShownSession = true; upLastAt = Date.now();
+    var st = upState(); st.n = (st.n || 0) + 1; st.last = today(); if (why === "lesson") st.lessonDay = today(); write(UP_KEY, st);
+    var pro = PLANS.filter(function (p) { return p.id === "pro"; })[0];
+    openSheet(function (box) {
+      var root = mk("div", "upbox"); box.appendChild(root);
+      var ic = mk("div", "upic"); ic.appendChild(i3img("gem", "in")); root.appendChild(ic);
+      root.appendChild(mk("h3", "vsheet-h", why === "lesson" ? "Học tốt lắm! Muốn tiến nhanh hơn?" : "Học nhanh hơn với eIELTS Pro"));
+      root.appendChild(mk("p", "muted", "Gói Pro mở hết giới hạn luyện thi, để bạn luyện mỗi ngày mà không phải chờ lượt."));
+      var ul = mk("ul", "upl");
+      [["Thi thử 4 kỹ năng", "không giới hạn"], ["AI chấm Writing", "sửa từng lỗi + bài mẫu band cao"], ["AI chấm Speaking", "theo 4 tiêu chí IELTS"], ["Lộ trình riêng", "theo band mục tiêu của bạn"]].forEach(function (r) {
+        var li = mk("li"); li.appendChild(mk("b", "", r[0])); li.appendChild(mk("span", "", r[1])); ul.appendChild(li);
+      });
+      root.appendChild(ul);
+      var pr = mk("div", "upprice"); pr.innerHTML = "Chỉ từ <b>" + vnd(Math.floor(pro.y / 12000) * 1000) + "</b>/tháng khi mua theo năm · gói Plus từ " + vnd(PLANS[1].m) + "/tháng";
+      root.appendChild(pr);
+      var go = mk("button", "btn-primary upgo", "Xem các gói"); go.type = "button";
+      go.addEventListener("click", function () { sfx.tap(); closeSheet(); setTimeout(plansSheet, 260); });
+      root.appendChild(go);
+      var later = mk("button", "lnk", "Để sau, tiếp tục học miễn phí"); later.type = "button";
+      later.addEventListener("click", function () { sfx.tap(); closeSheet(); });
+      root.appendChild(later);
+    });
+  }
+  // gọi từ show(): học xong (rời màn kết quả về màn chính) thì mời 1 lần
+  function upsellOnShow(name) {
+    var prev = upPrevScr; upPrevScr = name;
+    if (name !== "main" && sheetOpen && document.querySelector("#uiSheet .upbox")) closeSheet();
+    if (name !== "main" || prev !== "result") return;
+    if (upState().lessonDay === today()) return;
+    setTimeout(function () { if (upCanShow()) upsellSheet("lesson"); }, 900);
+  }
+  // đếm thời gian lướt app (chỉ khi app đang mở trên màn hình và không trong bài học)
+  setInterval(function () {
+    if (upShownSession || document.hidden) return;
+    if (document.body.getAttribute("data-scr") && document.body.getAttribute("data-scr") !== "main") return;
+    if (document.body.classList.contains("in-lesson")) return;
+    upBrowse++;
+    if (upBrowse >= upBrowseNeed && upCanShow()) upsellSheet("browse");
+  }, 1000);
+
+  /* ============ Thẻ "Kiểm tra đầu vào" nổi bật ở trang đầu (chỉ khi chưa làm) ============ */
+  function renderEntryCta() {
+    var box = $("entryCta"); if (!box) return;
+    clear(box);
+    if (read("ielts_level", null)) { box.style.display = "none"; return; }
+    if (read("ielts_entry_later", "") === today()) { box.style.display = "none"; return; }
+    box.style.display = "";
+    var c = mk("div", "entrycta");
+    var ic = mk("div", "ecic"); ic.appendChild(i3img("compass", "in")); c.appendChild(ic);
+    var tx = mk("div", "ectx");
+    tx.appendChild(mk("span", "ectag", "NÊN LÀM TRƯỚC"));
+    tx.appendChild(mk("b", "", "Kiểm tra trình độ đầu vào"));
+    tx.appendChild(mk("p", "", "8 phút · biết bạn đang ở band nào và nên học từ unit nào, không phải học lại từ đầu."));
+    c.appendChild(tx);
+    var act = mk("div", "ecact");
+    var go = mk("button", "btn-primary", "Làm ngay"); go.type = "button";
+    go.addEventListener("click", function () { sfx.tap(); chooseEntry(); });
+    var lt = mk("button", "lnk", "Để sau"); lt.type = "button";
+    lt.addEventListener("click", function () { sfx.tap(); write("ielts_entry_later", today()); renderEntryCta(); });
+    act.appendChild(go); act.appendChild(lt);
+    c.appendChild(act);
+    box.appendChild(c);
+  }
+  window.__upsell = { sheet: upsellSheet, onShow: upsellOnShow };
 
   function renderQuestion() {
     var q = state.list[state.index];
@@ -12642,6 +12763,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     $("tabPanes").style.display = "block";
     if (!$("fab")) { initFab(); initVoiceBtn(); }
     // Chỉ giọng AI (thu sẵn + máy chủ đọc trực tiếp). Không còn giọng của máy.
+    if (read("ielts_cloudasr", true) === false) write("ielts_cloudasr", true);   // chấm giọng luôn qua máy chủ (đã bỏ khỏi cài đặt)
     if (vPrefs.engine !== "ai" || (vPrefs.ai !== "af_heart" && vPrefs.ai !== "am_michael")) { vPrefs.engine = "ai"; if (vPrefs.ai !== "am_michael") vPrefs.ai = "af_heart"; write("ielts_voice", vPrefs); }
     if (!vPrefs.ai || !aiVoiceInfo(vPrefs.ai)) vPrefs.ai = "af_heart";
     var rs = RESUME0;
