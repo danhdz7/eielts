@@ -1764,6 +1764,8 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
   .spsvi{margin:0 0 8px;line-height:1.5;font-size:.86rem;color:var(--mut)}
   .spsdet .kph{margin:6px 0}
   .spsdet .info{margin:8px 0}
+  .options.optletters{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .options.optletters .opt{justify-content:center;padding:12px 0;min-height:0;font-weight:800;font-size:1.05rem;text-align:center}
 
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -3780,7 +3782,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function levelOf(n) { return n <= 6 ? ["Dễ", ""] : n <= 10 ? ["Vừa", "m"] : ["Khó", "h"]; }
 
-  var SC_IMGS = { s1: 1, s2: 1, s3: 1, s4: 1, s5: 1, s6: 1, d1: 1, d2: 1, d3: 1, d4: 1, d5: 1, d6: 1, d7: 1, d8: 1, d9: 1, d10: 1, sb1: 1, d11: 1, d12: 1, d13: 1, d14: 1, d15: 1, d16: 1, d17: 1, d18: 1 };
+  var SC_IMGS = { s1: 1, s2: 1, s3: 1, s4: 1, s5: 1, s6: 1, d1: 1, d2: 1, d3: 1, d4: 1, d5: 1, d6: 1, d7: 1, d8: 1, d9: 1, d10: 1, sb1: 1, d11: 1, d12: 1, d13: 1, d14: 1, d15: 1, d16: 1, d17: 1, d18: 1, s7: 1, s8: 1, s9: 1, s10: 1, s11: 1, s12: 1, s13: 1, s18: 1, s19: 1, s22: 1, s25: 1, s32: 1, s33: 1, s39: 1 };
   var SC_ALIAS = {};
   function sceneKey(id) { return SC_ALIAS[id] || id; }
   function sceneImg(id, fb) {
@@ -4679,11 +4681,13 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       var c = mk("div", "gapq"); c.style.setProperty("--i", i);
       c.appendChild(mk("div", "gq", (i + 1) + ". " + q.q));
       if (q.type === "mcq") {
-        var opts = mk("div", "options");
+        // đáp án chỉ là chữ cái đoạn văn (A–F): xếp gọn một hàng
+        var letterOnly = (q.options || []).every(function (o) { return /^[A-H]$/.test(String(o).trim()); });
+        var opts = mk("div", letterOnly ? "options optletters" : "options");
         (q.options || []).forEach(function (o, j) {
           var b = mk("button", "opt"); b.type = "button"; b.style.animation = "none";
-          b.appendChild(mk("span", "letter", LETTERS[j]));
-          b.appendChild(mk("span", "", o));
+          if (letterOnly) b.appendChild(mk("span", "", o));
+          else { b.appendChild(mk("span", "letter", LETTERS[j])); b.appendChild(mk("span", "", o)); }
           b.addEventListener("click", function () {
             if (store.locked) return;
             sfx.tap(); store.ans[i] = j;
@@ -4803,7 +4807,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   var rd = null;
   function startRead(pick) {
     var list = state.exam.reading, r = pick && pick.text ? pick : list[Math.floor(Math.random() * list.length)];
-    rd = { r: r, ans: {}, locked: false, t0: Date.now(), left: 15 * 60 };
+    rd = { r: r, ans: {}, locked: false, t0: Date.now(), left: (r.level === "academic" ? 20 : 15) * 60 };
     $("readTitle").textContent = "Đọc";
     $("readTag").textContent = r.topic || "Reading";
     var box = clear($("readText"));
@@ -12297,12 +12301,12 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     "Government spending": "Chi tiêu chính phủ", Food: "Ẩm thực", Nature: "Thiên nhiên", Animals: "Động vật" };
   function tvi(t) { return TOPIC_VI[t] || t || "Khác"; }
   var LIB_META = {
-    read: { title: "Đọc · Reading", sub: "Mỗi đề 1 bài đọc + 10 câu: True/False/Not Given, trắc nghiệm, điền từ, chọn tiêu đề", ico: "📖" },
-    listen: { title: "Nghe · Listening", sub: "Mỗi đề 1 đoạn hội thoại hoặc bài nói + 8 câu hỏi", ico: "🎧" },
+    read: { title: "Đọc · Reading", sub: "Academic đầy đủ: bài 800 từ, 13 câu như đề thật (chọn tiêu đề, True/False/Not Given, tìm đoạn chứa thông tin, điền từ). Bài ngắn: 10 câu để luyện nhanh", ico: "📖" },
+    listen: { title: "Nghe · Listening", sub: "Đủ 4 Part như đề thật: Part 1 hội thoại đời thường, Part 2 bài nói, Part 3 thảo luận học thuật, Part 4 bài giảng. Mỗi đề 8–10 câu", ico: "🎧" },
     write: { title: "Viết · Writing", sub: "Task 1 mô tả biểu đồ · Task 2 bài luận. Nộp bài xong có bài mẫu để so sánh", ico: "✍️" },
     speak: { title: "Nói · Speaking", sub: "Part 1 hỏi nhanh · Part 2 nói 2 phút · Part 3 thảo luận. Mỗi câu có câu trả lời mẫu", ico: "🗣️" }
   };
-  var libSeg = { write: "t2", speak: "p1" }, libTopic = {};
+  var libSeg = { write: "t2", speak: "p1", read: "all" }, libTopic = {};
   function examLib(k) {
     openSheet(function (box) { drawLib(box, k); });
   }
@@ -12326,6 +12330,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var items = [], seg = null;
     if (k === "write") seg = [["t2", "Task 2 · Bài luận"], ["t1", "Task 1 · Biểu đồ"]];
     if (k === "speak") seg = [["p1", "Part 1"], ["p2", "Part 2 + 3"]];
+    if (k === "read") seg = [["all", "Tất cả"], ["acad", "Academic đầy đủ"], ["short", "Bài ngắn"]];
     if (seg) {
       var sg = mk("div", "seg libseg");
       seg.forEach(function (x) {
@@ -12335,8 +12340,11 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       });
       box.appendChild(sg);
     }
-    if (k === "read") items = state.exam.reading.map(function (r) { return { id: r.id, t: r.title, topic: r.topic, sub: r.questions.length + " câu", go: function () { startRead(r); } }; });
-    else if (k === "listen") items = state.exam.listening.map(function (r) { return { id: r.id, t: r.title, topic: r.topic, sub: (r.part ? "Part " + r.part + " · " : "") + r.questions.length + " câu", go: function () { startListen(r); } }; });
+    if (k === "read") items = state.exam.reading.filter(function (r) {
+      var ac = r.level === "academic";
+      return libSeg.read === "all" || (libSeg.read === "acad" ? ac : !ac);
+    }).map(function (r) { return { id: r.id, t: r.title, topic: r.topic, sub: (r.level === "academic" ? "Academic · " + r.questions.length + " câu · 20 phút" : r.questions.length + " câu · 15 phút"), go: function () { startRead(r); } }; });
+    else if (k === "listen") items = state.exam.listening.slice().sort(function (a, b) { return (a.part || 0) - (b.part || 0); }).map(function (r) { return { id: r.id, t: r.title, topic: r.topic, sub: (r.part ? "Part " + r.part + " · " : "") + r.questions.length + " câu", go: function () { startListen(r); } }; });
     else if (k === "write" && libSeg.write === "t1") items = (state.task1 || []).map(function (w) {
       var ct = { line: "Biểu đồ đường", bar: "Biểu đồ cột", pie: "Biểu đồ tròn", table: "Bảng số liệu" }[w.chart] || "Biểu đồ";
       return { id: "w:" + String(w.id || w.prompt).slice(0, 60), t: w.title || w.prompt.slice(0, 60), topic: ct, sub: ct + (w.sample ? " · có bài mẫu" : ""), go: function () { startWrite(1, { prompt: w.prompt }); }, sample: w.sample };
