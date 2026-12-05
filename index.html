@@ -7930,7 +7930,13 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       .replace(/[.,!?;:"]+/g, " ").replace(/\s+/g, " ").trim();
   }
   function typedFull(q) {
-    if (q.type === "fill") return q.question.replace("____", (q.answer || [""])[0]);
+    /* Chỉ để hiển thị / đọc / luyện nói / tra pr/ (chấm điểm so với q.answer, không qua đây):
+       bỏ gợi ý trong ngoặc ngay sau chỗ trống, vd "She ____ (cut) her hand." -> "She cut her hand."
+       Đáp án "no article" (không mạo từ) thì bỏ trống. Khóa pr/ của câu sạch do them_pr_grammar.py thêm. */
+    if (q.type === "fill") {
+      var fa = (q.answer || [""])[0]; if (/^no article$/i.test(fa)) fa = "";
+      return q.question.replace(/____(?:\s*\([^)]*\))?/, function () { return fa; }).replace(/\s{2,}/g, " ").trim();
+    }
     if (q.type === "reorder") return (q.answer || [""])[0];
     if (q.type === "dict") return q.say || (q.answer || [""])[0];
     if (q.type === "error") return q.fix ? (/^\(/.test(q.fix) ? q.question.replace(q.options[q.answer] + " ", "") : q.question.replace(q.options[q.answer], q.fix)) : q.question;
