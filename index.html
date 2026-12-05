@@ -1742,6 +1742,28 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
   .fabit .fl{top:50%!important;margin:0!important;transform:translateY(-50%);right:calc(100% + 8px);left:auto;font-size:.78rem!important;padding:4px 10px!important}
   .fab.l .fabit .fl{left:calc(100% + 8px);right:auto}
   .fabit{width:48px!important;height:48px!important;left:3px!important;top:3px!important}
+  /* ===== Ngân hàng đề ===== */
+  .libseg{margin-top:14px}
+  .libchips{margin-top:10px}
+  .libcount{font-size:.8rem;color:var(--mut);margin:8px 2px 6px;font-weight:700}
+  .liblist{display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
+  .librow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surf);color:inherit;text-align:left;font:inherit;cursor:pointer}
+  .libn{flex:0 0 28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;background:rgba(94,162,255,.16);color:#8fc4ff}
+  .libtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .libtx b{font-size:.94rem;line-height:1.3}
+  .librow.long .libtx b{font-weight:600;font-size:.88rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .libtx small{font-size:.76rem;color:var(--mut)}
+  .libsc{flex:0 0 auto;font-size:.8rem;font-weight:800;color:var(--mut)}
+  .libsc.on{color:#4ade80}
+  /* ===== Câu trả lời mẫu Speaking ===== */
+  .spsample{margin:10px 0 4px}
+  .spsdet{border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.07);border-radius:14px;padding:10px 12px}
+  .spsdet summary{cursor:pointer;font-weight:800;font-size:.9rem;color:#fbbf24;list-style:none}
+  .spsdet summary::-webkit-details-marker{display:none}
+  .spsen{margin:10px 0 6px;line-height:1.6;font-size:.95rem}
+  .spsvi{margin:0 0 8px;line-height:1.5;font-size:.86rem;color:var(--mut)}
+  .spsdet .kph{margin:6px 0}
+  .spsdet .info{margin:8px 0}
 
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -3781,12 +3803,13 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }
     var box = clear($("talkDaily")), shown = 0;
     (state.scenarios || []).forEach(function (s, i) {
-      if (!keep(s.turns.length)) return;
+      var lvk = s.level === "A2" || s.level === "A1" ? "easy" : s.level === "B1" ? "mid" : "hard";
+      if (state.talkLv !== "all" && state.talkLv !== lvk) return;
       shown++;
       var c = mk("button", "dcard"); c.type = "button"; c.style.setProperty("--i", i);
       c.insertAdjacentHTML("afterbegin", sceneImg(String(s.id || ("s" + (i + 1))), i + 3));
       c.appendChild(mk("span", "shade"));
-      var lv = levelOf(s.turns.length);
+      var lv = lvk === "easy" ? ["Dễ", ""] : lvk === "mid" ? ["Vừa", "m"] : ["Khó", "h"];
       c.appendChild(el("span", "lv " + lv[1], "<i></i>" + lv[0] + " · chọn câu trả lời"));
       c.appendChild(mk("b", "", vt(s)));
       c.appendChild(mk("small", "", "Nói · " + (s.minutes || 5) + " phút · " + (s.level || "A2")));
@@ -3812,7 +3835,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     sp.appendChild(rowCard("🎤", "Đọc to câu ngẫu nhiên", "10 câu từ mọi chủ đề", "", function () {
       startLesson({ kind: "speak", topic: "all", size: 10, name: "Đọc to", key: "p:speak" });
     }));
-    sp.appendChild(rowCard("🗣️", "Luyện trả lời Speaking", "Câu hỏi Part 1 và Part 2 như trong phòng thi", "", function () { startSpeakTest(); }));
+    sp.appendChild(rowCard("🗣️", "Luyện trả lời Speaking", "Ngân hàng đề Part 1 · 2 · 3, có câu trả lời mẫu", "", function () { examLib("speak"); }));
     stagger(sp);
   }
 
@@ -4150,7 +4173,6 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     body.appendChild(danger);
     var pol = el("p", "dim", '<a href="privacy.html" target="_blank" rel="noopener">Chính sách quyền riêng tư</a>');
     body.appendChild(pol);
-    body.appendChild(el("p", "dim", "eIELTS · lưu trên máy này. Nội dung: " + state.words.length + " từ · " + (state.all.length + state.genFill.length) + " câu · " + (state.scenarios || []).length + " tình huống."));
   }
 
   function shareApp() {
@@ -4485,12 +4507,12 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       ]
     }],
     writing: [
-      { task: 2, title: "Chọn ngành theo sở thích hay theo việc làm", prompt: "Some people think that students should study subjects they enjoy. Others believe students should study subjects that will help them find a job. Discuss both views and give your own opinion.", hint: "Viết ít nhất 250 từ. Mở bài, một đoạn cho mỗi quan điểm, rồi kết bài nêu ý kiến của bạn.", sample: {"text": "People disagree about how students should choose what to study. Some argue that young people should follow their interests, while others believe the main aim should be employment. I think both matter, but employability should carry more weight at the start of a career.\n\nThose who support studying for enjoyment make a reasonable point. Students who like their subject tend to work harder and give up less easily, and this shows in their results. A student who loves history will read far more than one who is forced to study accounting. In addition, people who enjoy their field often become the specialists that employers later compete for.\n\nOn the other hand, the cost of education has risen sharply, and many families borrow money to pay for it. If a graduate cannot find work, that debt becomes a serious problem. Courses in fields such as nursing, software or electrical engineering lead to clear job openings, and this security allows people to support their parents and plan their own lives.\n\nIn my view, the two aims are not completely opposite. Most subjects contain areas that are useful in the job market, and a student who dislikes a field entirely will probably not succeed in it anyway. The sensible approach is to choose a subject with reasonable job prospects and then find the part of it that is genuinely interesting.\n\nTo conclude, while interest keeps students motivated, the practical value of a qualification cannot be ignored. I believe students should start from the careers available to them and choose the subject within that group that they find most enjoyable.", "notes": ["Mở bài: một câu viết lại đề, một câu nêu rõ quan điểm. Không viết In this essay I will.", "Mỗi đoạn thân bài đi theo thứ tự: câu chủ đề, lí do, ví dụ cụ thể. Ví dụ ở đây là điều dưỡng, phần mềm, kỹ thuật điện.", "Đoạn bốn không thêm ý mới mà dung hoà hai phía, cách này an toàn và tránh lạc đề.", "Kết bài nhắc lại quan điểm bằng từ khác, không chép lại câu mở bài."]} },
-      { task: 2, title: "Giao thông ùn tắc: nguyên nhân và giải pháp", prompt: "In many cities, traffic is getting worse every year. What are the main causes of this problem, and what can governments do to solve it?", hint: "Viết ít nhất 250 từ. Một đoạn nói nguyên nhân, một đoạn nói giải pháp.", sample: {"text": "Traffic congestion has become worse in most large cities over the past decade. The main causes are rising car ownership and poor public transport, and governments can respond by investing in buses and trains and by making driving less attractive in the centre.\n\nThe first cause is simply the number of cars. As incomes rise, families who once used motorbikes or buses buy a car, and a car carrying one person takes up far more road space than a bus carrying forty. At the same time, cities have spread outwards, so journeys that used to take ten minutes on foot now require a vehicle. The second cause is the quality of public transport. Where buses are slow, crowded and unreliable, even people who would prefer not to drive feel they have no choice.\n\nGovernments have several options. The most effective is to build a metro or a network of bus lanes that are physically separated from other traffic, because a bus that is stuck in the same jam attracts nobody. Singapore shows what else is possible: drivers pay a charge to enter the centre at busy times, and that money funds the rail system. Cities can also stagger working hours so that everyone does not travel at eight in the morning.\n\nIn conclusion, congestion is caused mainly by too many private cars and by public transport that is not good enough to replace them. Building fast, separate routes for buses and trains, and charging drivers for using the busiest roads, would address both causes together.", "notes": ["Đề hỏi nguyên nhân và giải pháp thì bố cục bốn đoạn là đủ: mở bài, đoạn nguyên nhân, đoạn giải pháp, kết bài.", "Mở bài đã trả lời luôn cả hai vế, nên người chấm biết ngay bài đi đúng hướng.", "Giải pháp phải nối lại với nguyên nhân đã nêu, không liệt kê giải pháp chung chung.", "Một ví dụ có thật như Singapore đáng giá hơn ba câu nói chung chung."]} },
-      { task: 2, title: "Mạng xã hội có phải là phí thời gian", prompt: "Some people believe that spending time on social media is a waste of time. To what extent do you agree or disagree?", hint: "Viết ít nhất 250 từ. Nêu rõ bạn đồng ý hay không ngay từ mở bài.", sample: {"text": "Social media now occupies several hours of the average person's day, and some people regard this as time thrown away. I disagree with this view in general, although I accept that a large part of the time spent on these platforms brings little benefit.\n\nThere are good reasons why people call social media a waste of time. The applications are designed to keep users scrolling, and an hour can pass with nothing to show for it. Studies also link heavy use to poorer sleep and to anxiety among teenagers, who compare their ordinary lives with the edited lives of others. Time spent this way is time not spent studying, exercising or talking to the people in the same room.\n\nHowever, the same platforms do real work. Small businesses reach customers without paying for advertising; people who have moved abroad stay close to their families; and learners join groups where they practise languages for free. In my own country, during floods, local groups on social media passed on information faster than official channels did.\n\nThe difference lies in how the platforms are used rather than in the platforms themselves. Twenty minutes answering messages from relatives is not the same activity as two hours scrolling through videos chosen by an algorithm.\n\nIn conclusion, I do not believe that social media is a waste of time in itself. It becomes one when people use it without purpose, and the solution is to set limits on passive scrolling rather than to abandon these services altogether.", "notes": ["Đề dạng agree or disagree thì phải nêu rõ lập trường ngay mở bài và giữ nguyên tới cuối.", "Đoạn hai trình bày phía đối lập một cách công bằng, rồi đoạn ba mới phản biện. Cách này cho thấy khả năng lập luận.", "Chữ however đầu đoạn ba đánh dấu chỗ chuyển ý, người chấm nhìn là thấy ngay.", "Ví dụ lấy từ chính đất nước mình luôn dễ viết và dễ thuyết phục hơn ví dụ bịa."]} },
-      { task: 2, prompt: "Many young people today move away from their home town to find work. What are the advantages and disadvantages of this trend?", hint: "Viết ít nhất 250 từ. Một đoạn lợi ích, một đoạn bất lợi." },
-      { task: 2, prompt: "Health problems caused by poor diet are increasing. Should governments control what food companies can sell, or is it the responsibility of each person?", hint: "Viết ít nhất 250 từ. Bàn cả hai phía rồi chốt ý kiến." },
-      { task: 2, prompt: "Some people prefer to travel to other countries for their holidays, while others prefer to stay in their own country. Discuss both views and give your opinion.", hint: "Viết ít nhất 250 từ. So sánh hai lựa chọn." }
+      { task: 2, topic: "Education", title: "Chọn ngành theo sở thích hay theo việc làm", prompt: "Some people think that students should study subjects they enjoy. Others believe students should study subjects that will help them find a job. Discuss both views and give your own opinion.", hint: "Viết ít nhất 250 từ. Mở bài, một đoạn cho mỗi quan điểm, rồi kết bài nêu ý kiến của bạn.", sample: {"text": "People disagree about how students should choose what to study. Some argue that young people should follow their interests, while others believe the main aim should be employment. I think both matter, but employability should carry more weight at the start of a career.\n\nThose who support studying for enjoyment make a reasonable point. Students who like their subject tend to work harder and give up less easily, and this shows in their results. A student who loves history will read far more than one who is forced to study accounting. In addition, people who enjoy their field often become the specialists that employers later compete for.\n\nOn the other hand, the cost of education has risen sharply, and many families borrow money to pay for it. If a graduate cannot find work, that debt becomes a serious problem. Courses in fields such as nursing, software or electrical engineering lead to clear job openings, and this security allows people to support their parents and plan their own lives.\n\nIn my view, the two aims are not completely opposite. Most subjects contain areas that are useful in the job market, and a student who dislikes a field entirely will probably not succeed in it anyway. The sensible approach is to choose a subject with reasonable job prospects and then find the part of it that is genuinely interesting.\n\nTo conclude, while interest keeps students motivated, the practical value of a qualification cannot be ignored. I believe students should start from the careers available to them and choose the subject within that group that they find most enjoyable.", "notes": ["Mở bài: một câu viết lại đề, một câu nêu rõ quan điểm. Không viết In this essay I will.", "Mỗi đoạn thân bài đi theo thứ tự: câu chủ đề, lí do, ví dụ cụ thể. Ví dụ ở đây là điều dưỡng, phần mềm, kỹ thuật điện.", "Đoạn bốn không thêm ý mới mà dung hoà hai phía, cách này an toàn và tránh lạc đề.", "Kết bài nhắc lại quan điểm bằng từ khác, không chép lại câu mở bài."]} },
+      { task: 2, topic: "Transport", title: "Giao thông ùn tắc: nguyên nhân và giải pháp", prompt: "In many cities, traffic is getting worse every year. What are the main causes of this problem, and what can governments do to solve it?", hint: "Viết ít nhất 250 từ. Một đoạn nói nguyên nhân, một đoạn nói giải pháp.", sample: {"text": "Traffic congestion has become worse in most large cities over the past decade. The main causes are rising car ownership and poor public transport, and governments can respond by investing in buses and trains and by making driving less attractive in the centre.\n\nThe first cause is simply the number of cars. As incomes rise, families who once used motorbikes or buses buy a car, and a car carrying one person takes up far more road space than a bus carrying forty. At the same time, cities have spread outwards, so journeys that used to take ten minutes on foot now require a vehicle. The second cause is the quality of public transport. Where buses are slow, crowded and unreliable, even people who would prefer not to drive feel they have no choice.\n\nGovernments have several options. The most effective is to build a metro or a network of bus lanes that are physically separated from other traffic, because a bus that is stuck in the same jam attracts nobody. Singapore shows what else is possible: drivers pay a charge to enter the centre at busy times, and that money funds the rail system. Cities can also stagger working hours so that everyone does not travel at eight in the morning.\n\nIn conclusion, congestion is caused mainly by too many private cars and by public transport that is not good enough to replace them. Building fast, separate routes for buses and trains, and charging drivers for using the busiest roads, would address both causes together.", "notes": ["Đề hỏi nguyên nhân và giải pháp thì bố cục bốn đoạn là đủ: mở bài, đoạn nguyên nhân, đoạn giải pháp, kết bài.", "Mở bài đã trả lời luôn cả hai vế, nên người chấm biết ngay bài đi đúng hướng.", "Giải pháp phải nối lại với nguyên nhân đã nêu, không liệt kê giải pháp chung chung.", "Một ví dụ có thật như Singapore đáng giá hơn ba câu nói chung chung."]} },
+      { task: 2, topic: "Media", title: "Mạng xã hội có phải là phí thời gian", prompt: "Some people believe that spending time on social media is a waste of time. To what extent do you agree or disagree?", hint: "Viết ít nhất 250 từ. Nêu rõ bạn đồng ý hay không ngay từ mở bài.", sample: {"text": "Social media now occupies several hours of the average person's day, and some people regard this as time thrown away. I disagree with this view in general, although I accept that a large part of the time spent on these platforms brings little benefit.\n\nThere are good reasons why people call social media a waste of time. The applications are designed to keep users scrolling, and an hour can pass with nothing to show for it. Studies also link heavy use to poorer sleep and to anxiety among teenagers, who compare their ordinary lives with the edited lives of others. Time spent this way is time not spent studying, exercising or talking to the people in the same room.\n\nHowever, the same platforms do real work. Small businesses reach customers without paying for advertising; people who have moved abroad stay close to their families; and learners join groups where they practise languages for free. In my own country, during floods, local groups on social media passed on information faster than official channels did.\n\nThe difference lies in how the platforms are used rather than in the platforms themselves. Twenty minutes answering messages from relatives is not the same activity as two hours scrolling through videos chosen by an algorithm.\n\nIn conclusion, I do not believe that social media is a waste of time in itself. It becomes one when people use it without purpose, and the solution is to set limits on passive scrolling rather than to abandon these services altogether.", "notes": ["Đề dạng agree or disagree thì phải nêu rõ lập trường ngay mở bài và giữ nguyên tới cuối.", "Đoạn hai trình bày phía đối lập một cách công bằng, rồi đoạn ba mới phản biện. Cách này cho thấy khả năng lập luận.", "Chữ however đầu đoạn ba đánh dấu chỗ chuyển ý, người chấm nhìn là thấy ngay.", "Ví dụ lấy từ chính đất nước mình luôn dễ viết và dễ thuyết phục hơn ví dụ bịa."]} },
+      { task: 2, topic: "Work", prompt: "Many young people today move away from their home town to find work. What are the advantages and disadvantages of this trend?", hint: "Viết ít nhất 250 từ. Một đoạn lợi ích, một đoạn bất lợi." },
+      { task: 2, topic: "Health", prompt: "Health problems caused by poor diet are increasing. Should governments control what food companies can sell, or is it the responsibility of each person?", hint: "Viết ít nhất 250 từ. Bàn cả hai phía rồi chốt ý kiến." },
+      { task: 2, topic: "Tourism", prompt: "Some people prefer to travel to other countries for their holidays, while others prefer to stay in their own country. Discuss both views and give your opinion.", hint: "Viết ít nhất 250 từ. So sánh hai lựa chọn." }
     ],
     speaking: {
       p1: [
@@ -4517,6 +4539,12 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       if (Array.isArray(g.reading)) ex.reading = ex.reading.concat(g.reading.filter(function (r) { return r && r.text && Array.isArray(r.questions) && r.questions.length; }));
       if (Array.isArray(g.listening)) ex.listening = ex.listening.concat(g.listening.filter(function (r) { return r && Array.isArray(r.script) && r.script.length && Array.isArray(r.questions) && r.questions.length; }));
       if (Array.isArray(g.writing) && g.writing.length) ex.writing = ex.writing.concat(g.writing);
+      if (g.speaking && typeof g.speaking === "object") {
+        ex.speaking = {
+          p1: (BUILTIN.speaking.p1 || []).concat((g.speaking.p1 || []).filter(function (q) { return q && q.q; })),
+          p2: (BUILTIN.speaking.p2 || []).concat((g.speaking.p2 || []).filter(function (q) { return q && q.q && Array.isArray(q.cue); }))
+        };
+      }
     }
     return ex;
   }
@@ -4535,10 +4563,10 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
   /* ============ Màn thi thử ============ */
   var SKILLS = [
-    { k: "listen", n: "Nghe", s: "6 câu · 10 phút", i: "🎧", pal: ["#8fc4ff", "#163a86", "#5ea2ff"] },
-    { k: "read", n: "Đọc", s: "8 câu · 15 phút", i: "📖", pal: ["#8ef0b8", "#12603f", "#45d495"] },
+    { k: "listen", n: "Nghe", s: "Chọn đề · 8 câu", i: "🎧", pal: ["#8fc4ff", "#163a86", "#5ea2ff"] },
+    { k: "read", n: "Đọc", s: "Chọn đề · 10 câu", i: "📖", pal: ["#8ef0b8", "#12603f", "#45d495"] },
     { k: "write", n: "Viết", s: "Task 1 và Task 2", i: "✍️", pal: ["#ffd98f", "#7d5310", "#ffc247"] },
-    { k: "speak", n: "Nói", s: "Part 1 + 2 · 10 phút", i: "🗣️", pal: ["#c2adff", "#36207e", "#9273ff"] }
+    { k: "speak", n: "Nói", s: "Part 1 · 2 · 3", i: "🗣️", pal: ["#c2adff", "#36207e", "#9273ff"] }
   ];
   /* ---- Thi thử IELTS đủ 4 kỹ năng ---- */
   var FULL = ["listen", "read", "write", "speak"], FULLN = { listen: "Nghe", read: "Đọc", write: "Viết", speak: "Nói" };
@@ -4551,7 +4579,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function runFullStep() {
     var k = FULL[fullT.i];
     if (k === "write") showLoading("Đang mở đề Viết…", function () { startWrite(2); });
-    else startSkill(k);
+    else if (k === "read") startRead();
+    else if (k === "listen") startListen();
+    else startSpeakTest();
   }
   function fullHook(o) {
     if (!fullT || !o.band) return false;
@@ -4630,12 +4660,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     });
     show("band");
   }
-  function startSkill(k) {
-    if (k === "read") startRead();
-    else if (k === "listen") startListen();
-    else if (k === "write") chooseWriteTask();
-    else startSpeakTest();
-  }
+  function startSkill(k) { examLib(k); }
 
   /* ============ Câu hỏi dùng chung (đọc + nghe) ============ */
   function romanOf(h) { return String(h).split(/[.\s]/)[0].toLowerCase(); }
@@ -4776,8 +4801,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     return hits;
   }
   var rd = null;
-  function startRead() {
-    var list = state.exam.reading, r = list[Math.floor(Math.random() * list.length)];
+  function startRead(pick) {
+    var list = state.exam.reading, r = pick && pick.text ? pick : list[Math.floor(Math.random() * list.length)];
     rd = { r: r, ans: {}, locked: false, t0: Date.now(), left: 15 * 60 };
     $("readTitle").textContent = "Đọc";
     $("readTag").textContent = r.topic || "Reading";
@@ -4799,12 +4824,13 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     $("readSubmit").style.display = "none";
     addProgress(right * 5);
     saveBand({ date: today(), kind: "read", kindName: "Đọc", overall: band, detail: { right: right, total: total } });
+    exDone(rd.r.id, right + "/" + total);
     bandResult({
       title: "Kỹ năng Đọc", band: band, score: right + "/" + total,
       rows: [["Số câu đúng", right + "/" + total], ["Tỉ lệ", pct + "%"], ["Band ước lượng", band.toFixed(1)]],
       tips: smallSetNote(total).concat(readTips(pct)),
       review: "read",
-      again: startRead
+      again: function () { startRead(); }
     });
   }
   function smallSetNote(total) {
@@ -4820,8 +4846,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 
   /* ============ Nghe ============ */
   var ls = null;
-  function startListen() {
-    var list = state.exam.listening, r = list[Math.floor(Math.random() * list.length)];
+  function startListen(pick) {
+    var list = state.exam.listening, r = pick && pick.script ? pick : list[Math.floor(Math.random() * list.length)];
     ls = { r: r, ans: {}, locked: false, plays: 0, idx: 0, playing: false };
     $("lisTitle").textContent = "Nghe";
     $("lisTag").textContent = r.topic || "Listening";
@@ -4885,6 +4911,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     $("lisSubmit").style.display = "none"; $("lisScript").style.display = "";
     addProgress(right * 5);
     saveBand({ date: today(), kind: "listen", kindName: "Nghe", overall: band, detail: { right: right, total: total } });
+    exDone(ls.r.id, right + "/" + total);
     bandResult({
       title: "Kỹ năng Nghe", band: band, score: right + "/" + total,
       rows: [["Số câu đúng", right + "/" + total], ["Số lần nghe", ls.plays], ["Band ước lượng", band.toFixed(1)]],
@@ -5033,16 +5060,23 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       ai: { task: (wr && wr.task) || 2, prompt: (wr && wr.w && wr.w.prompt) || "", text: t },
       again: function () { startWrite((wr && wr.task) || 2); }
     });
+    if (wr && wr.w) exDone("w:" + String(wr.w.id || wr.w.prompt).slice(0, 60), a.band.toFixed(1));
     var nErr = lintReport(t);
     saveLastWrite(t, (wr && wr.task) || 2, wr && wr.w, nErr);
   }
 
   /* ============ Nói ============ */
   var st2 = null;
-  function startSpeakTest() {
-    var p1 = shuffle(state.exam.speaking.p1).slice(0, 4);
-    var p2 = state.exam.speaking.p2[Math.floor(Math.random() * state.exam.speaking.p2.length)];
-    st2 = { list: p1.map(function (q) { return { part: 1, q: q }; }).concat([{ part: 2, q: p2 }]), i: 0, res: [] };
+  function startSpeakTest(custom) {
+    var list;
+    if (Array.isArray(custom) && custom.length) list = custom;
+    else {
+      var p1 = shuffle(state.exam.speaking.p1).slice(0, 4);
+      var p2 = state.exam.speaking.p2[Math.floor(Math.random() * state.exam.speaking.p2.length)];
+      list = p1.map(function (q) { return { part: 1, q: q }; }).concat([{ part: 2, q: p2 }]);
+      (p2.p3 || []).slice(0, 2).forEach(function (q) { list.push({ part: 3, q: q }); });
+    }
+    st2 = { list: list, i: 0, res: [], custom: Array.isArray(custom) && custom.length > 0 };
     show("sptest"); startTimer();
     try { if (window.__recUnlock) window.__recUnlock(); } catch (e) {}
     renderSpeakTest();
@@ -5084,7 +5118,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     $("spPart").textContent = "Part " + it.part;
     $("spProg").textContent = (st2.i + 1) + "/" + st2.list.length;
     $("spBar2").style.width = (st2.i / st2.list.length * 100) + "%";
-    $("spTag2").textContent = it.part === 1 ? "Trả lời 2–3 câu" : "Nói liên tục 1–2 phút";
+    $("spTag2").textContent = it.part === 1 ? "Trả lời 2–3 câu" : it.part === 3 ? "Trả lời 3–4 câu: ý kiến + lý do + ví dụ" : "Nói liên tục 1–2 phút";
     $("spQ").textContent = it.q.q;
     $("spVi").textContent = it.q.vi || "";
     var cue = $("spCue");
@@ -5097,11 +5131,29 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       c.appendChild(ul);
       cue.appendChild(c);
     } else cue.style.display = "none";
+    // câu trả lời mẫu (bấm mới hiện, để người học tự nói trước)
+    var smp = $("spSample");
+    if (!smp) { smp = mk("div", "spsample"); smp.id = "spSample"; cue.parentNode.insertBefore(smp, cue.nextSibling); }
+    clear(smp);
+    if (it.q.a) {
+      var det = document.createElement("details"); det.className = "spsdet";
+      det.appendChild(el("summary", "", "💡 Xem câu trả lời mẫu (band 6.5–7)"));
+      var en = mk("p", "spsen", it.q.a); det.appendChild(en);
+      if (it.q.a_vi) det.appendChild(mk("p", "spsvi", it.q.a_vi));
+      if (it.q.keys && it.q.keys.length) {
+        var kp = mk("div", "kph"); it.q.keys.forEach(function (k) { kp.appendChild(mk("span", "", k)); }); det.appendChild(kp);
+      }
+      if (it.q.tip) det.appendChild(el("div", "info", "Mẹo: " + esc(it.q.tip)));
+      var ply = mk("button", "chip-btn", "🔊 Nghe bài mẫu"); ply.type = "button";
+      ply.addEventListener("click", function (e) { e.preventDefault(); sfx.tap(); speak(it.q.a, { el: ply, force: true }); });
+      det.appendChild(ply);
+      smp.appendChild(det);
+    }
     $("spRes2").className = "spk-result";
     $("spHeard2").textContent = "";
     $("spNext2").style.display = "none";
     setupMic($("spMic2"), $("spHint2"));
-    $("spHint2").textContent = it.part === 1 ? "Bấm micro rồi trả lời 2–3 câu" : "Bấm micro rồi nói liên tục, càng dài càng tốt";
+    $("spHint2").textContent = it.part === 2 ? "Bấm micro rồi nói liên tục, càng dài càng tốt" : "Bấm micro rồi trả lời " + (it.part === 3 ? "3–4 câu" : "2–3 câu");
     if (it.part === 2) {
       var q2 = st2.i;
       startPrep(60, function () {
@@ -5119,7 +5171,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var uniq = {}; ws.forEach(function (w) { uniq[w] = 1; });
     var u = Object.keys(uniq).length;
     var sec = Math.max(1, ms / 1000), wpm = n / sec * 60;
-    var targ = part === 1 ? 28 : 110;
+    var targ = part === 1 ? 28 : part === 3 ? 45 : 110;
     var lenS = Math.min(9, n / targ * 6.5 + (n >= targ ? 1.5 : 0));
     var varS = n ? Math.min(9, (u / n) * 11) : 0;
     var flu = wpm >= 95 && wpm <= 170 ? 7 : wpm >= 70 ? 5.5 : wpm > 0 ? 4 : 0;
@@ -5168,7 +5220,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         function (txt) { segsTxt.push(txt); $("spHeard2").textContent = "“" + segsTxt.join(" ").slice(-220) + "”"; },
         function (err) { finishAns(err); },
         function () { if (!segsTxt.length) $("spHint2").textContent = "Chưa nghe thấy tiếng nói. Nói to, rõ hơn… (bấm micro để dừng)"; },
-        { tail: it.part === 1 ? 1500 : 4000 }
+        { tail: it.part === 1 ? 1500 : it.part === 3 ? 2500 : 4000 }
       );
       if (it.part !== 2) $("spHint2").textContent = "Đang nghe… nói xong thì dừng lại, máy tự chấm";
       ctl = { stop: function () { if (lc) lc.stop(); if (lc && lc.async) { $("spHint2").textContent = "Đang chấm…"; return; } finishAns(); }, abort: function () { doneOnce = true; if (lc) lc.stop(); } };
@@ -5204,7 +5256,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       $("spHint2").textContent = "Bấm micro và nói liên tục 1–2 phút.";
     });
   }
+  var st2Last = null;
   function finishSpeakTest() {
+    st2Last = st2 && st2.custom ? st2.list : null;
     var valid = st2.res.filter(function (r) { return !r.skip; });
     if (!valid.length) { toast("Chưa ghi được câu nào nên không chấm được."); backToMain(); return; }
     var band = roundBand(valid.reduce(function (s, r) { return s + r.band; }, 0) / valid.length);
@@ -5222,7 +5276,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       rows: [["Số câu trả lời", valid.length], ["Tổng số từ nói ra", totW], ["Tốc độ trung bình", avgW + " từ/phút"], ["Band ước lượng", band.toFixed(1)]],
       tips: tips,
       note: "Điểm dựa trên lời mà máy nghe được. Nếu micro bắt kém thì điểm sẽ thấp hơn thực tế.",
-      again: startSpeakTest
+      again: function () { startSpeakTest(st2Last); }
     });
   }
 
@@ -6979,25 +7033,44 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     }
 
     if (kind === "pie") {
-      var vals = series[0].values || [], tot = 0;
-      vals.forEach(function (v) { tot += +v; });
-      tot = tot || 1;
-      var cx = 92, cy = 100, r = 72, a0 = -Math.PI / 2, o2 = [];
-      vals.forEach(function (v, k) {
-        var a1 = a0 + (+v / tot) * Math.PI * 2;
-        var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
-        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
-        var big = (a1 - a0) > Math.PI ? 1 : 0;
-        o2.push('<path d="M' + cx + ' ' + cy + ' L' + x0.toFixed(1) + ' ' + y0.toFixed(1) +
-          ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Z" fill="' + T1_COLORS[k % 6] + '" opacity=".92"/>');
-        a0 = a1;
+      // nhiều nhóm (ví dụ 2000 và 2020): vẽ mỗi nhóm một biểu đồ tròn, chú thích chung bên dưới
+      var np = Math.min(series.length, 3), o2 = [];
+      var pr = np === 1 ? 72 : np === 2 ? 56 : 42, colW = np === 1 ? 184 : W / np;
+      series.slice(0, np).forEach(function (sr, si) {
+        var vals = sr.values || [], tot = 0;
+        vals.forEach(function (v) { tot += +v; });
+        tot = tot || 1;
+        var cx = np === 1 ? 92 : colW * si + colW / 2, cy = np === 1 ? 100 : 18 + pr, a0 = -Math.PI / 2;
+        vals.forEach(function (v, k) {
+          var a1 = a0 + (+v / tot) * Math.PI * 2;
+          var x0 = cx + pr * Math.cos(a0), y0 = cy + pr * Math.sin(a0);
+          var x1 = cx + pr * Math.cos(a1), y1 = cy + pr * Math.sin(a1);
+          var big = (a1 - a0) > Math.PI ? 1 : 0;
+          o2.push('<path d="M' + cx + ' ' + cy + ' L' + x0.toFixed(1) + ' ' + y0.toFixed(1) +
+            ' A' + pr + ' ' + pr + ' 0 ' + big + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Z" fill="' + T1_COLORS[k % 6] + '" opacity=".92"/>');
+          var am = (a0 + a1) / 2;
+          if (np > 1 && +v / tot >= .07) o2.push('<text x="' + (cx + pr * .62 * Math.cos(am)).toFixed(1) + '" y="' + (cy + pr * .62 * Math.sin(am) + 3).toFixed(1) + '" class="clab" text-anchor="middle" style="fill:#0b1026;font-weight:700">' + v + '</text>');
+          a0 = a1;
+        });
+        if (np > 1) o2.push('<text x="' + cx + '" y="12" class="clab" text-anchor="middle" style="font-weight:700">' + esc2(sr.name || "") + '</text>');
       });
-      var ly = 32;
-      labels.forEach(function (lb, k) {
-        o2.push('<rect x="186" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + T1_COLORS[k % 6] + '"/>');
-        o2.push('<text x="201" y="' + ly + '" class="clab">' + esc2(String(lb).slice(0, 14)) + ' · ' + (vals[k] != null ? vals[k] : "") + '</text>');
-        ly += 18;
-      });
+      if (np === 1) {
+        var vals1 = series[0].values || [], ly = 32;
+        labels.forEach(function (lb, k) {
+          o2.push('<rect x="186" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + T1_COLORS[k % 6] + '"/>');
+          o2.push('<text x="201" y="' + ly + '" class="clab">' + esc2(String(lb).slice(0, 14)) + ' · ' + (vals1[k] != null ? vals1[k] : "") + '</text>');
+          ly += 18;
+        });
+      } else {
+        var lx = 6, lyy = 18 + pr * 2 + 20;
+        labels.forEach(function (lb, k) {
+          var tw = 16 + String(lb).slice(0, 16).length * 5.6;
+          if (lx + tw > W) { lx = 6; lyy += 15; }
+          o2.push('<rect x="' + lx + '" y="' + (lyy - 8) + '" width="9" height="9" rx="2" fill="' + T1_COLORS[k % 6] + '"/>');
+          o2.push('<text x="' + (lx + 13) + '" y="' + lyy + '" class="clab">' + esc2(String(lb).slice(0, 16)) + '</text>');
+          lx += tw + 8;
+        });
+      }
       g.push(o2.join(""));
     } else if (kind === "line") {
       g.push(axes(d.unit));
@@ -8537,6 +8610,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function ideaIndexFor(prompt) {
     var p = String(prompt || "").toLowerCase(), best = -1, bs = 0;
+    for (var k = 0; k < IDEAS.length; k++) if (String(IDEAS[k].question || "").toLowerCase().trim() === p.trim()) return k;
     IDEAS.forEach(function (x, i) {
       var t = String(x.topic || "").toLowerCase(), s = 0;
       if (t && p.indexOf(t.split(" ")[0]) >= 0) s += 3;
@@ -12210,6 +12284,114 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     box.appendChild(c);
   }
   window.__upsell = { sheet: upsellSheet, onShow: upsellOnShow };
+  /* ============ Ngân hàng đề 4 kỹ năng: chọn đề theo chủ đề, xem đã làm ============ */
+  var EX_KEY = "ielts_exdone";
+  function exDone(id, score) {
+    if (!id) return;
+    var d = read(EX_KEY, {}) || {}; d[id] = score; write(EX_KEY, d);
+  }
+  function exScore(id) { var d = read(EX_KEY, {}) || {}; return d[id]; }
+  var TOPIC_VI = { Education: "Giáo dục", Environment: "Môi trường", Technology: "Công nghệ", Health: "Sức khỏe", Travel: "Du lịch", Work: "Công việc",
+    Science: "Khoa học", History: "Lịch sử", Society: "Xã hội", Business: "Kinh doanh", Culture: "Văn hóa", Media: "Truyền thông", Transport: "Giao thông",
+    Crime: "Tội phạm", Family: "Gia đình", Tourism: "Du lịch", Sport: "Thể thao", Housing: "Nhà ở", Language: "Ngôn ngữ", "City life": "Đời sống đô thị",
+    "Government spending": "Chi tiêu chính phủ", Food: "Ẩm thực", Nature: "Thiên nhiên", Animals: "Động vật" };
+  function tvi(t) { return TOPIC_VI[t] || t || "Khác"; }
+  var LIB_META = {
+    read: { title: "Đọc · Reading", sub: "Mỗi đề 1 bài đọc + 10 câu: True/False/Not Given, trắc nghiệm, điền từ, chọn tiêu đề", ico: "📖" },
+    listen: { title: "Nghe · Listening", sub: "Mỗi đề 1 đoạn hội thoại hoặc bài nói + 8 câu hỏi", ico: "🎧" },
+    write: { title: "Viết · Writing", sub: "Task 1 mô tả biểu đồ · Task 2 bài luận. Nộp bài xong có bài mẫu để so sánh", ico: "✍️" },
+    speak: { title: "Nói · Speaking", sub: "Part 1 hỏi nhanh · Part 2 nói 2 phút · Part 3 thảo luận. Mỗi câu có câu trả lời mẫu", ico: "🗣️" }
+  };
+  var libSeg = { write: "t2", speak: "p1" }, libTopic = {};
+  function examLib(k) {
+    openSheet(function (box) { drawLib(box, k); });
+  }
+  function drawLib(box, k) {
+    clear(box);
+    var m = LIB_META[k];
+    box.appendChild(mk("div", "cap", "Ngân hàng đề"));
+    box.appendChild(mk("h3", "vsheet-h", m.ico + " " + m.title));
+    box.appendChild(mk("p", "muted", m.sub));
+    var rnd = mk("button", "btn-primary", "🎲 Làm một đề ngẫu nhiên"); rnd.type = "button";
+    rnd.addEventListener("click", function () {
+      sfx.tap(); closeSheet();
+      setTimeout(function () {
+        if (k === "read") startRead(); else if (k === "listen") startListen();
+        else if (k === "write") startWrite(libSeg.write === "t1" ? 1 : 2);
+        else startSpeakTest();
+      }, 240);
+    });
+    box.appendChild(rnd);
+    // phân đoạn (Viết: Task 1/2 · Nói: Part 1/2)
+    var items = [], seg = null;
+    if (k === "write") seg = [["t2", "Task 2 · Bài luận"], ["t1", "Task 1 · Biểu đồ"]];
+    if (k === "speak") seg = [["p1", "Part 1"], ["p2", "Part 2 + 3"]];
+    if (seg) {
+      var sg = mk("div", "seg libseg");
+      seg.forEach(function (x) {
+        var b = mk("button", libSeg[k] === x[0] ? "on" : "", x[1]); b.type = "button";
+        b.addEventListener("click", function () { sfx.tap(); libSeg[k] = x[0]; libTopic[k] = "all"; drawLib(box, k); });
+        sg.appendChild(b);
+      });
+      box.appendChild(sg);
+    }
+    if (k === "read") items = state.exam.reading.map(function (r) { return { id: r.id, t: r.title, topic: r.topic, sub: r.questions.length + " câu", go: function () { startRead(r); } }; });
+    else if (k === "listen") items = state.exam.listening.map(function (r) { return { id: r.id, t: r.title, topic: r.topic, sub: (r.part ? "Part " + r.part + " · " : "") + r.questions.length + " câu", go: function () { startListen(r); } }; });
+    else if (k === "write" && libSeg.write === "t1") items = (state.task1 || []).map(function (w) {
+      var ct = { line: "Biểu đồ đường", bar: "Biểu đồ cột", pie: "Biểu đồ tròn", table: "Bảng số liệu" }[w.chart] || "Biểu đồ";
+      return { id: "w:" + String(w.id || w.prompt).slice(0, 60), t: w.title || w.prompt.slice(0, 60), topic: ct, sub: ct + (w.sample ? " · có bài mẫu" : ""), go: function () { startWrite(1, { prompt: w.prompt }); }, sample: w.sample };
+    });
+    else if (k === "write") items = state.exam.writing.map(function (w) {
+      return { id: "w:" + String(w.id || w.prompt).slice(0, 60), t: w.prompt, topic: w.topic || "Khác", sub: (w.sample ? "có bài mẫu" : "250 từ · 40 phút"), go: function () { startWrite(2, { prompt: w.prompt }); }, sample: w.sample, long: true };
+    });
+    else if (k === "speak" && libSeg.speak === "p1") {
+      var groups = {}, order = [];
+      state.exam.speaking.p1.forEach(function (q) {
+        var tp = q.topic || "General";
+        if (!groups[tp]) { groups[tp] = []; order.push(tp); }
+        groups[tp].push(q);
+      });
+      items = order.map(function (tp) {
+        var qs = groups[tp];
+        return { id: "sp1:" + tp, t: (qs[0].topic_vi || (tp === "General" ? "Câu hỏi chung" : tp)) + (qs[0].topic_vi ? " · " + tp : ""), topic: null, sub: qs.length + " câu hỏi" + (qs[0].a ? " · có trả lời mẫu" : ""),
+          go: function () { startSpeakTest(qs.map(function (q) { return { part: 1, q: q }; })); } };
+      });
+    } else if (k === "speak") items = state.exam.speaking.p2.map(function (q, i) {
+      return { id: "sp2:" + (q.id || i), t: q.q, topic: null, sub: (q.p3 && q.p3.length ? "Part 2 + " + q.p3.length + " câu Part 3" : "Part 2") + (q.a ? " · có bài mẫu" : ""), long: true,
+        go: function () { startSpeakTest([{ part: 2, q: q }].concat((q.p3 || []).map(function (x) { return { part: 3, q: x }; }))); } };
+    });
+    // lọc chủ đề
+    var tops = [], seen = {};
+    items.forEach(function (it) { if (it.topic && !seen[it.topic]) { seen[it.topic] = 1; tops.push(it.topic); } });
+    var cur = libTopic[k] || "all";
+    if (tops.length > 1) {
+      var fb = mk("div", "chips libchips");
+      [["all", "Tất cả (" + items.length + ")"]].concat(tops.map(function (t) { return [t, tvi(t)]; })).forEach(function (x) {
+        var c = mk("button", "chip" + (cur === x[0] ? " on" : ""), x[1]); c.type = "button";
+        c.addEventListener("click", function () { sfx.tap(); libTopic[k] = x[0]; drawLib(box, k); });
+        fb.appendChild(c);
+      });
+      box.appendChild(fb);
+    }
+    var done = 0;
+    items.forEach(function (it) { if (exScore(it.id)) done++; });
+    box.appendChild(mk("div", "libcount", items.length + " đề · đã làm " + done));
+    var list = mk("div", "liblist");
+    items.forEach(function (it, i) {
+      if (cur !== "all" && it.topic !== cur) return;
+      var b = mk("button", "librow" + (it.long ? " long" : "")); b.type = "button";
+      var sc = exScore(it.id);
+      b.appendChild(mk("span", "libn", String(i + 1)));
+      var tx = mk("span", "libtx");
+      tx.appendChild(mk("b", "", it.t));
+      tx.appendChild(mk("small", "", (it.topic && k !== "write" ? tvi(it.topic) + " · " : "") + it.sub));
+      b.appendChild(tx);
+      b.appendChild(mk("span", "libsc" + (sc ? " on" : ""), sc ? "✓ " + sc : "›"));
+      b.addEventListener("click", function () { sfx.tap(); closeSheet(); setTimeout(function () { showLoading("Đang mở đề…", it.go); }, 240); });
+      list.appendChild(b);
+    });
+    box.appendChild(list);
+  }
 
   function renderQuestion() {
     var q = state.list[state.index];
