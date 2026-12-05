@@ -12803,7 +12803,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     host.appendChild(card);
     return true;
   }
-  if (navigator.webdriver) window.__pronTest = { score: scoreSpeech, note: pronNote, result: function (o) { showResult(o); } };
+  if (navigator.webdriver) window.__pronTest = { score: scoreSpeech, note: pronNote, result: function (o) { showResult(o); },
+    units: function () { return state.units.map(function (u) { return { n: u.n, title: u.title, topic: u.topic, desc: unitDesc(u), lessons: u.lessons, words: wordsOf(u.topic), items: itemsOf(u.topic) }; }); } };
 
   function renderQuestion() {
     var q = state.list[state.index];
