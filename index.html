@@ -3782,7 +3782,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function levelOf(n) { return n <= 6 ? ["Dễ", ""] : n <= 10 ? ["Vừa", "m"] : ["Khó", "h"]; }
 
-  var SC_IMGS = { s1: 1, s2: 1, s3: 1, s4: 1, s5: 1, s6: 1, d1: 1, d2: 1, d3: 1, d4: 1, d5: 1, d6: 1, d7: 1, d8: 1, d9: 1, d10: 1, sb1: 1, d11: 1, d12: 1, d13: 1, d14: 1, d15: 1, d16: 1, d17: 1, d18: 1, s7: 1, s8: 1, s9: 1, s10: 1, s11: 1, s12: 1, s13: 1, s18: 1, s19: 1, s22: 1, s25: 1, s32: 1, s33: 1, s39: 1 };
+  var SC_IMGS = { s1: 1, s2: 1, s3: 1, s4: 1, s5: 1, s6: 1, d1: 1, d2: 1, d3: 1, d4: 1, d5: 1, d6: 1, d7: 1, d8: 1, d9: 1, d10: 1, sb1: 1, d11: 1, d12: 1, d13: 1, d14: 1, d15: 1, d16: 1, d17: 1, d18: 1, s7: 1, s8: 1, s9: 1, s10: 1, s11: 1, s12: 1, s13: 1, s18: 1, s19: 1, s22: 1, s25: 1, s32: 1, s33: 1, s39: 1, s14: 1 };
   var SC_ALIAS = {};
   function sceneKey(id) { return SC_ALIAS[id] || id; }
   function sceneImg(id, fb) {
@@ -4733,8 +4733,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       else if (q.type === "heading") ok = !!got && romanOf(got) === romanOf(q.answer);
       else if (q.type === "tfng") ok = normAns(got) === normAns(q.answer);
       else {
-        var a = normAns(q.answer), g = normAns(got);
-        ok = !!g && (g === a || (a.length > 4 && lev(g, a) <= 1));
+        // cho phép nhiều đáp án đúng, ngăn bằng " / " (ví dụ "8 / eight")
+        var g = normAns(got);
+        ok = !!g && String(q.answer).split(/\s*\/\s*/).some(function (one) { var a = normAns(one); return g === a || (a.length > 4 && lev(g, a) <= 1); });
       }
       if (ok) right++;
       c.classList.add(ok ? "right" : "wrongg");
