@@ -1720,6 +1720,28 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
   .setrow.setrow-pro .sv{color:#fbbf24;font-weight:700}
   .ecact .lnk,.upbox .lnk{background:transparent!important;box-shadow:none!important;border:0!important;text-decoration:underline;text-underline-offset:3px}
   .upbox .lnk{color:#aab3d9}
+  /* ===== Giá ưu đãi ===== */
+  .ploff{display:inline-block;font-size:.72rem;font-weight:800;padding:2px 7px;border-radius:8px;background:#ef4444;color:#fff;vertical-align:middle;margin-left:6px;line-height:1.3}
+  .plorig{margin-top:6px;font-size:.9rem;color:var(--mut)}
+  .plorig s{opacity:.8}
+  .plpromo{display:inline-block;margin:2px 0 8px;padding:5px 12px;border-radius:999px;font-weight:800;font-size:.86rem;color:#3b1d00;background:linear-gradient(90deg,#fbbf24,#fb923c)}
+  .upprice s{opacity:.7;margin-left:4px}
+  .upprice .ploff{margin:0 4px 0 0}
+  /* ===== Thanh gói gọn ở trang Học ===== */
+  #proBar{margin:10px 0 2px}
+  .probar{width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:18px;border:1px solid rgba(251,191,36,.35);
+    background:linear-gradient(90deg,rgba(139,92,246,.28),rgba(251,191,36,.14));color:#fff;text-align:left;cursor:pointer;font:inherit}
+  .pbic{width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center}
+  .pbic img{width:40px!important;height:40px!important}
+  .pbtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .pbtx b{font-size:.98rem}
+  .pbtx>span{font-size:.8rem;color:#c3c9e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pbgo{font-weight:800;color:#fbbf24;font-size:.9rem;white-space:nowrap}
+  html[data-theme="light"] .probar{color:#1a2250} html[data-theme="light"] .pbtx>span{color:#4b5170}
+  /* ===== Bong bóng: nhãn nằm cạnh nút, cột dọc ===== */
+  .fabit .fl{top:50%!important;margin:0!important;transform:translateY(-50%);right:calc(100% + 8px);left:auto;font-size:.78rem!important;padding:4px 10px!important}
+  .fab.l .fabit .fl{left:calc(100% + 8px);right:auto}
+  .fabit{width:48px!important;height:48px!important;left:3px!important;top:3px!important}
 
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -2010,6 +2032,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     <div class="pane active" id="pane-learn">
       <div id="entryCta"></div>
       <div id="heroLearn"></div>
+      <div id="proBar"></div>
       <div id="starterBox"></div>
       <div class="week" id="weekRow"></div>
       <div id="todayPlan"></div>
@@ -3522,7 +3545,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
 
   function renderLearn() {
-    renderWeek(); renderEntryCta(); heroLearn();
+    renderWeek(); renderEntryCta(); heroLearn(); renderProBar();
     try { renderStarter($("starterBox")); } catch (e) { console.error(e); }
     var tp = clear($("todayPlan")); todayPlan(tp);
     var lm = state.learnMode || "vocab";
@@ -4058,7 +4081,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     body.appendChild(nbc);
     var set = mk("div", "card"); set.style.marginTop = "12px";
     set.appendChild(mk("h2", "", "Cài đặt"));
-    set.appendChild(setRow("💎 Gói đăng ký", "Xem gói Pro", function () { plansSheet(); }, "setrow-pro"));
+    set.appendChild(setRow("💎 Gói đăng ký", "Giảm đến 40%", function () { plansSheet(); }, "setrow-pro"));
     set.appendChild(setRow("🗣️ Giọng đọc", voiceLabel(), function () { openSettings("tutor"); }));
     set.appendChild(setRow("🎚️ Tốc độ đọc", (vPrefs.rate || .95).toFixed(2) + "×", function () { openSettings("voice"); }));
     set.appendChild(setRow(LANG === "en" ? "🌐 Language" : "🌐 Ngôn ngữ / Language", LANG === "en" ? "English" : "Tiếng Việt", function () { langSheet(); }));
@@ -9866,16 +9889,11 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     function layout() {
       // xoè các nút thành hình quạt hướng vào giữa màn hình
       var b = bounds(), cx = parseFloat(fab.style.left) + SZ / 2, cy = parseFloat(fab.style.top) + SZ / 2;
-      var R = 104, n = FAB_ITEMS.length;
-      var base = pos.side === "l" ? 0 : 180;                 // độ, 0 = sang phải
-      if (cy < 190) base += (pos.side === "l" ? -35 : 35);   // sát đỉnh: nghiêng xuống dưới
-      if (cy > b.h - 260) base += (pos.side === "l" ? 35 : -35);
-      var spread = 150;
+      // xếp thành cột dọc phía trên (hoặc dưới nếu bong bóng ở nửa trên), nhãn nằm bên cạnh: không bao giờ đè nhau
+      var n = FAB_ITEMS.length, up = cy > b.h / 2;
+      var room = up ? cy - 80 : b.h - 86 - cy, step = Math.max(46, Math.min(58, room / n));
       Array.prototype.forEach.call(items.children, function (it, i) {
-        var a = (base - spread / 2 + spread * i / (n - 1)) * Math.PI / 180;
-        var dx = Math.cos(a) * R, dy = -Math.sin(a) * R;
-        dx = Math.min(b.w - 31 - cx, Math.max(31 - cx, dx));
-        dy = Math.min(b.h - 96 - cy, Math.max(31 - cy, dy));
+        var dx = 0, dy = (up ? -1 : 1) * step * (i + 1);
         it.style.setProperty("--dx", dx.toFixed(1) + "px"); it.style.setProperty("--dy", dy.toFixed(1) + "px");
         it.style.transitionDelay = (i * 28) + "ms";
       });
@@ -11957,11 +11975,11 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   var PLANS = [
     { id: "free", name: "Miễn phí", m: 0, y: 0, color: "#94a3b8", tag: "Đang dùng",
       pitch: "Đủ để học mỗi ngày, không giới hạn thời gian." },
-    { id: "plus", name: "Plus", m: 29000, y: 249000, color: "#38bdf8", tag: "",
+    { id: "plus", name: "Plus", m: 29000, y: 249000, om: 49000, color: "#38bdf8", tag: "",
       pitch: "Học đều đặn, giữ chuỗi ngày không lo bị đứt." },
-    { id: "pro", name: "Pro", m: 59000, y: 499000, color: "#a78bfa", tag: "Phổ biến",
+    { id: "pro", name: "Pro", m: 59000, y: 499000, om: 99000, color: "#a78bfa", tag: "Phổ biến",
       pitch: "Luyện thi IELTS nghiêm túc với AI chấm chi tiết." },
-    { id: "ultra", name: "Ultra", m: 129000, y: 990000, color: "#fbbf24", tag: "Đầy đủ nhất",
+    { id: "ultra", name: "Ultra", m: 129000, y: 990000, om: 199000, color: "#fbbf24", tag: "Đầy đủ nhất",
       pitch: "Mọi tính năng, có gia sư AI và hỗ trợ riêng." }
   ];
   // [tên quyền lợi, free, plus, pro, ultra] — true/false hoặc chữ
@@ -11997,6 +12015,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     ["📜", "Thử thách 30 ngày", "Học đủ 30 ngày liên tiếp nhận chứng nhận hoàn thành có tên bạn.", ["pro", "ultra"], ""],
     ["🎟️", "Quà sự kiện mùa", "Tết, hè, khai giảng: mở sớm bài mới và quà riêng.", ["ultra"], ""]
   ];
+  // % giảm so với giá gốc (năm: so với 12 tháng giá gốc)
+  function planOff(p, yearly) { return p.om ? Math.round((1 - (yearly ? p.y : p.m) / (p.om * (yearly ? 12 : 1))) * 100) : 0; }
+  var PLAN_MAXOFF = 40;   // nhãn "Giảm đến 40%" (theo tháng)
   function vnd(n) { return n ? n.toLocaleString("vi-VN").replace(/,/g, ".") + "đ" : "0đ"; }
   function plansSheet() {
     var yearly = read("ielts_plan_yearly", false);
@@ -12005,10 +12026,11 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       var hd = mk("div", "plhead");
       hd.appendChild(mk("div", "plstar", "⭐"));
       hd.appendChild(mk("h3", "vsheet-h", "Gói đăng ký eIELTS"));
-      hd.appendChild(mk("p", "muted", "Hiện tại mọi tính năng đang mở miễn phí trong giai đoạn thử nghiệm. Các gói trả phí sẽ mở bán sau, giá dưới đây là dự kiến."));
+      hd.appendChild(el("div", "plpromo", "🔥 Ưu đãi ra mắt · giảm đến " + PLAN_MAXOFF + "%"));
+      hd.appendChild(mk("p", "muted", "Hiện mọi tính năng đang mở miễn phí trong giai đoạn thử nghiệm. Các gói trả phí sẽ mở bán sau với giá ưu đãi dưới đây."));
       box.appendChild(hd);
       var tg = mk("div", "pltoggle");
-      var bm = mk("button", "", "Theo tháng"), by = mk("button", "", "Theo năm · tiết kiệm đến 36%");
+      var bm = mk("button", "", "Theo tháng"), by = mk("button", "", "Theo năm · rẻ hơn đến 36%");
       bm.type = by.type = "button";
       tg.appendChild(bm); tg.appendChild(by); box.appendChild(tg);
       var cards = mk("div", "plcards"); box.appendChild(cards);
@@ -12023,8 +12045,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
           if (p.tag) top.appendChild(mk("span", "pltag", p.tag));
           c.appendChild(top);
           var price = p.m ? (yearly ? vnd(p.y) + "<small> / năm</small>" : vnd(p.m) + "<small> / tháng</small>") : "0đ<small> · mãi mãi</small>";
+          if (p.om) c.appendChild(el("div", "plorig", "<s>" + vnd(yearly ? p.om * 12 : p.om) + "</s><span class=\"ploff\">-" + planOff(p, yearly) + "%</span>"));
           var pr = mk("div", "plprice"); pr.innerHTML = price; c.appendChild(pr);
-          if (p.m && yearly) c.appendChild(mk("div", "plsave", "≈ " + vnd(Math.round(p.y / 12 / 1000) * 1000) + " / tháng · tiết kiệm " + Math.round((1 - p.y / (p.m * 12)) * 100) + "%"));
+          if (p.m && yearly) c.appendChild(mk("div", "plsave", "≈ " + vnd(Math.round(p.y / 12 / 1000) * 1000) + " / tháng · rẻ hơn " + Math.round((1 - p.y / (p.m * 12)) * 100) + "% so với trả tháng"));
           c.appendChild(mk("p", "plpitch", p.pitch));
           var ul = mk("ul", "plfeat");
           var col = PLANS.indexOf(p) + 1, shown = 0;
@@ -12121,7 +12144,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         var li = mk("li"); li.appendChild(mk("b", "", r[0])); li.appendChild(mk("span", "", r[1])); ul.appendChild(li);
       });
       root.appendChild(ul);
-      var pr = mk("div", "upprice"); pr.innerHTML = "Chỉ từ <b>" + vnd(Math.floor(pro.y / 12000) * 1000) + "</b>/tháng khi mua theo năm · gói Plus từ " + vnd(PLANS[1].m) + "/tháng";
+      var pr = mk("div", "upprice"); pr.innerHTML = "<span class=\"ploff\">-" + planOff(pro, false) + "%</span> Pro chỉ <b>" + vnd(pro.m) + "</b>/tháng <s>" + vnd(pro.om) + "</s><br>Gói Plus từ " + vnd(PLANS[1].m) + "/tháng · ưu đãi ra mắt";
       root.appendChild(pr);
       var go = mk("button", "btn-primary upgo", "Xem các gói"); go.type = "button";
       go.addEventListener("click", function () { sfx.tap(); closeSheet(); setTimeout(plansSheet, 260); });
@@ -12147,6 +12170,21 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     upBrowse++;
     if (upBrowse >= upBrowseNeed && upCanShow()) upsellSheet("browse");
   }, 1000);
+
+  /* ============ Thanh gói đăng ký gọn ở trang Học ============ */
+  function renderProBar() {
+    var box = $("proBar"); if (!box) return;
+    clear(box);
+    var b = mk("button", "probar"); b.type = "button";
+    var ic = mk("span", "pbic"); ic.appendChild(i3img("gem", "in")); b.appendChild(ic);
+    var tx = mk("span", "pbtx");
+    tx.appendChild(el("b", "", "eIELTS Pro <span class=\"ploff\">-" + PLAN_MAXOFF + "%</span>"));
+    tx.appendChild(mk("span", "", "Ưu đãi ra mắt · chỉ từ " + vnd(PLANS[1].m) + "/tháng"));
+    b.appendChild(tx);
+    b.appendChild(mk("span", "pbgo", "Xem ›"));
+    b.addEventListener("click", function () { sfx.tap(); plansSheet(); });
+    box.appendChild(b);
+  }
 
   /* ============ Thẻ "Kiểm tra đầu vào" nổi bật ở trang đầu (chỉ khi chưa làm) ============ */
   function renderEntryCta() {
