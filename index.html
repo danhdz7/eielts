@@ -982,6 +982,11 @@
   html[data-theme="light"] .hero3{border-color:rgba(60,70,160,.25)}
   .orb>.i3host{display:grid;place-items:center;width:100%;height:100%}
 
+  /* nút chỉ có icon 3D: căn giữa tuyệt đối, cỡ ảnh do JS đặt bằng px */
+  .i3btn{display:inline-flex;align-items:center!important;justify-content:center!important;line-height:0!important;-webkit-appearance:none;appearance:none}
+  .i3btn>img.i3{display:block!important;flex:0 0 auto!important;margin:0!important;max-width:none!important;vertical-align:middle!important;position:static!important}
+  .emobtn{display:inline-flex;align-items:center!important;justify-content:center!important;line-height:1!important;padding:0!important;text-align:center;-webkit-appearance:none;appearance:none;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",var(--sans)}
+
   /* ===== cây XP trong thẻ chào ===== */
   .tree{display:flex;align-items:center;gap:10px;margin-top:12px;max-width:62%;cursor:pointer;background:rgba(255,255,255,.07);
     border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:6px 10px 6px 6px}
@@ -1809,7 +1814,7 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
     transition:background-color .55s ease,color .55s ease,border-color .55s ease,box-shadow .55s ease!important}
 
   /* ===================== Màn chọn giao diện ===================== */
-  .thgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .thgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
   .thtile{border:2px solid transparent;border-radius:18px;padding:6px 6px 10px;background:rgba(255,255,255,.06);
     color:inherit;font:inherit;cursor:pointer;transition:transform .2s ease,border-color .25s ease,background .25s ease;text-align:center}
   .thtile:active{transform:scale(.96)}
@@ -1916,6 +1921,30 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
 .discsec{margin:18px 2px 2px}
 .discsec:first-child{margin-top:4px}
 .discsub{margin:0 2px 8px;font-size:.8rem}
+
+  /* ===================== Dịu mắt (cho người cận): nền trơn, màu dịu, chữ to hơn, không ảnh động ===================== */
+  html.soft{font-size:112%;background:#151b2e!important;
+    --bg0:#151b2e;--ink:#e3e6ef;--mut:#b3b9cc;--dim:#8a91a8;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.2);
+    --surf:rgba(255,255,255,.05);--surf2:rgba(255,255,255,.09);--blue:#5b8bd6;--blue2:#7ea6e6;--blue3:#3f6cb8;
+    --ok:#7cc9a3;--ok2:#9ad7b7;--bad:#e3909b;--bad2:#ecaab2;--gold:#dcc07e;--violet:#a89dd8}
+  html.soft body{background:#151b2e!important;color:var(--ink)}
+  html.soft #bgfx{display:none!important}
+  html.soft .hero3,html.soft .entrycta,html.soft .probar,html.soft .bandcard,html.soft .upbox .upl li,html.soft .plcard,html.soft .card,html.soft .rowcard,html.soft .tile,html.soft .librow{
+    background:#1d2440!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.09)!important}
+  html.soft .hero3 .orbits{display:none}
+  html.soft .btn-primary,html.soft .hh-btn,html.soft .upgo{background:#3f6cb8!important;box-shadow:none!important;color:#fff!important}
+  html.soft .ecact .btn-primary{background:#e3e6ef!important;color:#1d2440!important}
+  html.soft .tabbar,html.soft .tabs{background:#121829!important;backdrop-filter:none!important}
+  html.soft .drvi,html.soft .meaning-chip,html.soft .note,html.soft .xpgain{color:#dcc07e!important}
+  html.soft .drpres.good{color:#7cc9a3}.soft .drpres.mid{color:#dcc07e}html.soft .drpres.bad{color:#e3909b}
+  html.soft img.i3,html.soft .scimg,html.soft .hero3 img{filter:saturate(.75) brightness(.95)}
+  html.soft .ploff{background:#b9636e}
+  html.soft .plpromo,html.soft .ectag{background:#d8be82!important;color:#2a2210!important}
+  html.soft .fl,html.soft .fl2,html.soft .hh-st,html.soft .ecic{animation:none!important}
+  html.soft .pv.sf{background:#151b2e}
+  .pv.sf .sfa,.pv.sf .sfb,.pv.sf .sfc{position:absolute;left:12%;right:12%;height:14%;border-radius:6px;background:#1d2440;border:1px solid rgba(255,255,255,.12)}
+  .pv.sf .sfa{top:18%}.pv.sf .sfb{top:42%}.pv.sf .sfc{top:66%;right:40%}
+  .pv.sf{background:#151b2e!important}
   /* Luyện viết từng bước, Vinglish, Mini Reading/Listening */
   .stcnt{font-size:.8rem;color:var(--mut);margin:4px 0 6px}
   .stbar{height:6px;border-radius:99px;background:var(--surf2);overflow:hidden;margin-bottom:12px}
@@ -4121,7 +4150,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     set.appendChild(setRow("🗣️ Giọng đọc", voiceLabel(), function () { openSettings("tutor"); }));
     set.appendChild(setRow("🎚️ Tốc độ đọc", (vPrefs.rate || .95).toFixed(2) + "×", function () { openSettings("voice"); }));
     set.appendChild(setRow(LANG === "en" ? "🌐 Language" : "🌐 Ngôn ngữ / Language", LANG === "en" ? "English" : "Tiếng Việt", function () { langSheet(); }));
-    set.appendChild(setRow("🌓 Giao diện", themeMode() === "light" ? "Sáng" : themeMode() === "system" ? "Theo máy" : "Tối", function () { openSettings("theme"); }));
+    set.appendChild(setRow("🌓 Giao diện", themeMode() === "light" ? "Sáng" : themeMode() === "system" ? "Theo máy" : themeMode() === "soft" ? "Dịu mắt" : "Tối", function () { openSettings("theme"); }));
     set.appendChild(setRow("文A Hiện tiếng Việt", trOn() ? "Bật" : "Tắt", function () {
       write("ielts_tr", !trOn()); applyTr(); renderProfile();
     }));
@@ -5458,10 +5487,11 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var root = document.documentElement;
     var real = m === "system"
       ? ((window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark")
-      : m;
+      : m === "soft" ? "dark" : m;
     root.setAttribute("data-theme", real);
+    root.classList.toggle("soft", m === "soft");   // Dịu mắt: nền trơn, màu dịu, chữ to hơn (cho người cận)
     var mt = document.querySelector('meta[name="theme-color"]');
-    if (mt) mt.setAttribute("content", real === "light" ? "#f4f7ff" : "#0b0f2b");
+    if (mt) mt.setAttribute("content", real === "light" ? "#f4f7ff" : m === "soft" ? "#151b2e" : "#0b0f2b");
     write("ielts_theme", m);
   }
   function themeMode() { return read("ielts_theme", "dark"); }
@@ -7601,13 +7631,40 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     if (!any) return;
     if (only) {
       p.classList.add("i3host");
+      if (p.nodeName === "BUTTON" || p.getAttribute("role") === "button") { p.classList.add("i3btn"); i3fitLater(p); }
       var gp = p.parentNode;
       if (gp && gp.classList && gp.childNodes.length === 1 && gp.classList.contains("orb")) gp.classList.add("i3host");
     }
     p.replaceChild(frag, tn);
   }
+  // Ảnh icon nằm một mình trong nút: đặt cỡ bằng px theo kích thước nút, luôn căn giữa
+  var i3ro = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { i3fit(e.target); }); }) : null;
+  function i3fit(btn) {
+    var im = btn.querySelector(":scope > img.i3"); if (!im) return;
+    var cs = getComputedStyle(btn);
+    var w = btn.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    var h = btn.clientHeight - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
+    if (!w || !h) return;
+    var round = parseFloat(cs.borderTopLeftRadius || 0) >= Math.min(btn.clientWidth, btn.clientHeight) / 2 - 1;
+    var s = Math.max(14, Math.round(Math.min(w, h) * (round ? 0.68 : 0.82)));
+    im.style.width = s + "px"; im.style.height = s + "px";
+  }
+  function i3fitLater(btn) {
+    requestAnimationFrame(function () { i3fit(btn); });
+    if (i3ro) try { i3ro.observe(btn); } catch (e) {}
+  }
+  // nút chỉ chứa emoji/ký hiệu (🔊 🐢 ✕ ‹ …): căn giữa bằng flex, bỏ khoảng đệm mặc định của Safari
+  var EMO_RX = /^[^A-Za-z0-9\u00C0-\u024F\u1E00-\u1EFF\s]{1,4}$/;
+  function emoMark(root) {
+    if (!root || root.nodeType !== 1) return;
+    var bs = root.nodeName === "BUTTON" ? [root] : root.querySelectorAll ? root.querySelectorAll("button") : [];
+    Array.prototype.forEach.call(bs, function (b) {
+      if (!b.children.length && EMO_RX.test((b.textContent || "").trim())) b.classList.add("emobtn");
+    });
+  }
   function i3scan(root) {
     if (!root) return;
+    emoMark(root.nodeType === 1 ? root : root.parentNode);
     if (root.nodeType === 3) { i3node(root); return; }
     if (root.nodeType !== 1 || I3_SKIP[root.nodeName]) return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [], n;
@@ -10800,6 +10857,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       for (i = 0; i < 5; i++) {
         x = mk("i", "b"); x.style.left = (12 + i * 19) + "%"; x.style.animationDelay = (-i * .8) + "s"; pv.appendChild(x);
       }
+    } else if (kind === "sf") {
+      pv.appendChild(mk("i", "sfa")); pv.appendChild(mk("i", "sfb")); pv.appendChild(mk("i", "sfc"));
     } else {
       var a = themePreview("dk"), b = themePreview("lt");
       a.className = "half a pv dk"; b.className = "half b pv lt";
@@ -10811,7 +10870,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var card = mk("div", "card");
     card.appendChild(el("label", "", "Chọn nền"));
     var grid = mk("div", "thgrid");
-    var opts = [["dark", "dk", "Tối", "Vũ trụ đêm"], ["light", "lt", "Sáng", "Trời ban ngày"], ["system", "sy", "Theo máy", "Tự đổi"]];
+    var opts = [["dark", "dk", "Tối", "Vũ trụ đêm"], ["soft", "sf", "Dịu mắt", "Cho người cận, đỡ chói"], ["light", "lt", "Sáng", "Trời ban ngày"], ["system", "sy", "Theo máy", "Tự đổi"]];
     var tiles = [];
     opts.forEach(function (o) {
       var t = mk("button", "thtile" + (themeMode() === o[0] ? " on" : "")); t.type = "button";
