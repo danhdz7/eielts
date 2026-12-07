@@ -1882,6 +1882,16 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
   .catstage .catbox{width:136px;height:136px;flex:none}
   .catchip{position:absolute;right:2px;top:6px;padding:7px 13px;border-radius:999px;font-size:.82rem;font-weight:700;background:rgba(255,255,255,.1);border:1px solid var(--line);color:#e9e6ff;white-space:nowrap}
   .catstage[data-for="talk"] .catbox,.catstage[data-for="branch"] .catbox{width:112px;height:112px}
+  /* gợi ý câu + bàn phím trong Tình huống */
+  .mic-kb{display:flex;align-items:center;justify-content:center;gap:14px}
+  .kbbtn{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#e9e6ff;font-size:1.25rem;cursor:pointer}
+  .kbbtn.on{background:rgba(139,92,246,.35)}
+  .kbrow{display:flex;gap:8px;margin-top:10px}
+  .kbin{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:1rem}
+  .kbgo{padding:0 16px;border-radius:12px;border:0;background:linear-gradient(180deg,#8b5cf6,#6d3fe0);color:#fff;font-weight:700}
+  .suggs{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .sugg{text-align:left;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:rgba(255,255,255,.05);color:#e9e6ff;font:inherit;font-size:.95rem;cursor:pointer}
+  .sugg.on{border-style:solid;border-color:#8b5cf6;background:rgba(139,92,246,.22)}
 
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -6280,6 +6290,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     });
   }
 
+  window.__brTest = function (i, m) { startBranch(BUILTIN_SCEN[i || 0], m || "guided"); };
   function startBranch(s, mode) {
     bs = { s: s, i: 0, score: 0, answered: 0, max: scenMax(s), review: [], t0: Date.now(), locked: false,
       mode: mode === "guided" ? "guided" : "choice" };
@@ -6367,17 +6378,41 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function brGuided(t, box) {
     var best = t.choices.filter(function (x) { return x.score === 3; })[0] || t.choices[0];
+    var cur = best;
     box.appendChild(el("div", "cap", "Đọc to câu này"));
     var card = mk("div", "saycard");
     var sayEn = mk("div", "sayen", best.en); card.appendChild(sayEn);
-    if (best.vi) card.appendChild(mk("div", "vi vi-line", best.vi));
-    card.appendChild(audioRow(function () { return best.en; }, { label: "Nghe mẫu câu này", sub: false }));
+    var sayVi = mk("div", "vi vi-line", best.vi || ""); card.appendChild(sayVi);
+    card.appendChild(audioRow(function () { return cur.en; }, { label: "Nghe mẫu câu này", sub: false }));
     var mw = mk("div", "mic-wrap");
     var mic = mk("button", "mic", "🎤"); mic.type = "button";
-    mw.appendChild(mic);
-    var hint = mk("div", "mic-hint"); mw.appendChild(hint);
+    var kb = mk("button", "kbbtn", "⌨"); kb.type = "button"; kb.setAttribute("aria-label", "Gõ câu thay vì nói");
+    var mrow = mk("div", "mic-kb"); mrow.appendChild(mic); mrow.appendChild(kb); mw.appendChild(mrow);
+    var hint = mk("div", "mic-hint", "Bấm micro và đọc câu trên, hoặc chọn một câu gợi ý bên dưới. Không nói được thì bấm ⌨ để gõ."); mw.appendChild(hint);
     var heard = mk("div", "heard"); mw.appendChild(heard);
     card.appendChild(mw);
+    var typed = mk("div", "kbrow"); typed.style.display = "none";
+    var inp = mk("input", "kbin"); inp.type = "text"; inp.autocomplete = "off"; inp.autocapitalize = "none"; inp.placeholder = "Gõ câu tiếng Anh của bạn…";
+    var go = mk("button", "kbgo", "Chấm"); go.type = "button";
+    typed.appendChild(inp); typed.appendChild(go); card.appendChild(typed);
+    var chips = null;
+    if (t.choices.length > 1) {
+      card.appendChild(mk("div", "cap", "Câu gợi ý khác (chạm để chọn)"));
+      chips = mk("div", "suggs");
+      t.choices.forEach(function (c) {
+        var b = mk("button", "sugg" + (c === cur ? " on" : ""), c.en); b.type = "button";
+        b.addEventListener("click", function () {
+          if (bs.locked) return;
+          sfx.tap(); cur = c; tried = null;
+          clear(sayEn); sayEn.textContent = c.en; sayVi.textContent = c.vi || "";
+          Array.prototype.forEach.call(chips.children, function (x) { x.classList.toggle("on", x === b); });
+          heard.textContent = ""; hint.textContent = "Đọc to câu này, hoặc bấm ⌨ để gõ.";
+          skip.textContent = "Bỏ qua câu này"; skip.className = "btn-ghost";
+        });
+        chips.appendChild(b);
+      });
+      card.appendChild(chips);
+    }
     var skip = mk("button", "btn-ghost", "Bỏ qua câu này"); skip.type = "button";
     skip.style.marginTop = "10px";
     card.appendChild(skip);
@@ -6387,40 +6422,58 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     function done(sc, note) {
       if (!bs || bs.locked) return;
       bs.locked = true;
-      mic.disabled = true; skip.disabled = true;
+      mic.disabled = true; skip.disabled = true; kb.disabled = true;
       bs.score += sc; bs.answered++;
       brHearts();
-      if (sc < 3) bs.review.push({ q: best.en, a: note, extras: [best.vi || ""] });
-      brMsg("b", best.en, best.vi);
+      if (sc < 3) bs.review.push({ q: cur.en, a: note, extras: [cur.vi || ""] });
+      brMsg("b", cur.en, cur.vi);
       bs.locked = false; bs.i++; clear($("brChoices")); brStep();
+    }
+    function onResult(r) {
+      if (!bs || bs.s.turns[bs.i] !== t) return;
+      if (r.manual) { done(Math.max(1, Math.min(3, cur.score || 3)), ""); return; }
+      if (!r.typed) noteSkill("pron", r.score);
+      if (r.marks && r.marks.grades) {
+        clear(sayEn);
+        cur.en.split(/\s+/).forEach(function (w, i) {
+          var g = r.marks.grades[i];
+          sayEn.appendChild(mk("span", "pw " + (g === 2 ? "ok" : g === 1 ? "near" : "bad"), w));
+          sayEn.appendChild(document.createTextNode(" "));
+        });
+      }
+      var sc = r.score >= 75 ? 3 : r.score >= 55 ? 2 : 1;
+      sc = Math.min(sc, Math.max(1, cur.score || 3));
+      if (!tried || r.score > tried.score) tried = { score: r.score, sc: sc, heard: r.heard };
+      if (sc >= 3) { sfx.ok(); buzz(15); } else { sfx.bad(); }
+      hint.textContent = r.score + "% " + (sc === 3 ? (r.typed ? "khớp rồi!" : "nghe rõ rồi!") : sc === 2 ? "tạm được" : (r.typed ? "chưa khớp" : "chưa rõ")) +
+        (sc === 3 ? " Bấm Tiếp tục khi bạn xem xong." : " · Mục tiêu 75%. " + (r.typed ? "Sửa lại rồi bấm Chấm" : "Nghe mẫu rồi bấm micro đọc lại") + ", hoặc bấm Tiếp tục.");
+      skip.textContent = "Tiếp tục ›";
+      skip.className = "btn-primary";
     }
     mic.addEventListener("click", function () {
       if (bs.locked) return;
-      attempt(best.en, { mic: mic, hint: hint, heard: heard }, function (r) {
-        if (!bs || bs.s.turns[bs.i] !== t) return;
-        if (r.manual) { done(3, ""); return; }
-        noteSkill("pron", r.score);
-        if (r.marks && r.marks.grades) {
-          clear(sayEn);
-          best.en.split(/\s+/).forEach(function (w, i) {
-            var g = r.marks.grades[i];
-            sayEn.appendChild(mk("span", "pw " + (g === 2 ? "ok" : g === 1 ? "near" : "bad"), w));
-            sayEn.appendChild(document.createTextNode(" "));
-          });
-        }
-        var sc = r.score >= 75 ? 3 : r.score >= 55 ? 2 : 1;
-        if (!tried || r.score > tried.score) tried = { score: r.score, sc: sc, heard: r.heard };
-        if (sc >= 3) { sfx.ok(); buzz(15); } else { sfx.bad(); }
-        hint.textContent = r.score + "% " + (sc === 3 ? "nghe rõ rồi!" : sc === 2 ? "tạm được" : "chưa rõ") +
-          (sc === 3 ? " Bấm Tiếp tục khi bạn xem xong." : " · Mục tiêu 75%. Nghe mẫu rồi bấm micro đọc lại, hoặc bấm Tiếp tục.");
-        skip.textContent = "Tiếp tục ›";
-        skip.className = "btn-primary";
-      });
+      attempt(cur.en, { mic: mic, hint: hint, heard: heard }, onResult);
     });
+    kb.addEventListener("click", function () {
+      if (bs.locked) return;
+      var on = typed.style.display === "none";
+      typed.style.display = on ? "" : "none";
+      kb.classList.toggle("on", on);
+      if (on) { try { inp.focus(); } catch (e) {} }
+    });
+    function submitTyped() {
+      if (bs.locked) return;
+      var v = inp.value.trim(); if (!v) return;
+      var best2 = scoreSpeech(cur.en, v);
+      heard.textContent = "Bạn gõ: \u201C" + v + "\u201D";
+      onResult({ score: best2.pct, marks: best2.marks, heard: v, typed: true });
+    }
+    go.addEventListener("click", submitTyped);
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitTyped(); } });
     skip.addEventListener("click", function () {
       if (bs.locked) return;
       sfx.tap();
-      if (tried) done(tried.sc, "Tôi chỉ nghe được " + tried.score + "%" + (tried.heard ? ", nghe thành: " + tried.heard : ""));
+      if (tried) done(tried.sc, (tried.heard && inp.value && tried.heard === inp.value.trim() ? "Bạn gõ: " : "Tôi nghe thành: ") + (tried.heard || "") + " (" + tried.score + "%)");
       else done(1, "Bỏ qua, chưa đọc câu này");
     });
   }
