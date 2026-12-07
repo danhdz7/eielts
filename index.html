@@ -316,7 +316,7 @@
   .sentence .w{display:inline-block;margin-right:6px;padding:0 3px;border-radius:8px;cursor:pointer;transition:background .25s,color .25s}
   .sentence .w.hl{border-bottom:3px dotted var(--blue2)}
   .sentence .w.ok{color:var(--ok2);background:var(--okbg)}
-  .sentence .w.miss{color:var(--bad2);background:var(--badbg);text-decoration:underline wavy var(--bad)}
+  .sentence .w.miss{color:var(--bad2);background:var(--badbg);text-decoration:underline solid var(--bad);text-decoration-thickness:2.5px;text-underline-offset:3px}
   .meaning-chip{display:inline-block;background:rgba(251,191,36,.15);color:#ffd36b;border-radius:999px;padding:4px 12px;font-size:.84rem;font-weight:700}
   .audio-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
   .mic-wrap{text-align:center;margin:16px 0 4px}
@@ -1227,7 +1227,7 @@
   .shen{font-size:1.12rem;font-weight:700;line-height:1.7}
   .shw{cursor:pointer;border-radius:6px;padding:1px 2px}
   .shw.key{border:1.5px solid rgba(255,216,74,.7)}
-  .shw.ok{color:#7ee2a8} .shw.bad{color:#ff9aa8;text-decoration:underline wavy rgba(255,107,129,.7)}
+  .shw.ok{color:#7ee2a8} .shw.bad{color:#ff9aa8;text-decoration:underline solid #ff6b81;text-decoration-thickness:2.5px;text-underline-offset:3px}
   .shipa{font-family:ui-monospace,monospace;font-size:.8rem;color:#c9d3ff;margin-top:8px;line-height:1.5}
   .shvi{font-size:.86rem;color:#d7dcff;margin-top:8px}
   .shcard.novi .shvi{display:none}
@@ -1603,7 +1603,8 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
   .pw{padding:1px 5px;border-radius:7px;font-weight:600}
   .pw.ok{color:#34d399;background:rgba(52,211,153,.13)}
   .pw.near{color:#fbbf24;background:rgba(251,191,36,.16);cursor:pointer}
-  .pw.bad{color:#fb7185;background:rgba(251,113,133,.15);text-decoration:underline wavy rgba(251,113,133,.7);cursor:pointer}
+  .pw.bad{color:#fb7185;background:rgba(251,113,133,.15);text-decoration:underline solid #fb7185;text-decoration-thickness:2.5px;text-underline-offset:3px;cursor:pointer}
+  .sptip{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(251,113,133,.14);font-size:.84rem;line-height:1.4}
   .splegend{margin-top:6px;font-size:.78rem;opacity:.8;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
   .splegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   .splegend i.ok{background:#34d399} .splegend i.near{background:#fbbf24} .splegend i.bad{background:#fb7185}
@@ -3050,7 +3051,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     ui.mic.classList.add("rec");
     ui.hint.textContent = "Đang nghe… nói xong thì dừng 1 giây, hoặc bấm micro lần nữa";
     ui.heard.textContent = "";
-    ctl = listenOnce(function (t) { ui.heard.textContent = "\u201C" + t + "\u201D"; }, function (err, alts, meta) {
+    ctl = listenOnce(function (t) { ui.heard.textContent = "Tôi đang nghe: \u201C" + t + "\u201D"; }, function (err, alts, meta) {
       ui.mic.classList.remove("rec"); ctl = null;
       try { if (window.__myVoice) window.__myVoice(ui.hint); } catch (e) {}
       if ((err && (!alts || !alts.length)) || !alts || !alts.length) {
@@ -3063,7 +3064,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         if (!best || r.pct > best.pct) { best = r; best.text = a; }
       });
       if (!best) { ui.hint.textContent = errMsg("no-speech"); return; }
-      ui.heard.textContent = "\u201C" + best.text + "\u201D";
+      ui.heard.textContent = "Tôi nghe thành: \u201C" + best.text + "\u201D";
       var rep = speechReport(target, best, meta);
       ui.hint.textContent = "";
       try { if (window.__speechPanel) window.__speechPanel(ui, rep); } catch (e) {}
@@ -5487,7 +5488,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       title: "Kỹ năng Nói", band: band, score: valid.length + " câu",
       rows: [["Số câu trả lời", valid.length], ["Tổng số từ nói ra", totW], ["Tốc độ trung bình", avgW + " từ/phút"], ["Band ước lượng", band.toFixed(1)]],
       tips: tips,
-      note: "Điểm dựa trên lời mà máy nghe được. Nếu micro bắt kém thì điểm sẽ thấp hơn thực tế.",
+      note: "Điểm dựa trên lời mà tôi nghe được. Nếu micro bắt kém thì điểm sẽ thấp hơn thực tế.",
       again: function () { startSpeakTest(st2Last); }
     });
   }
@@ -6338,7 +6339,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var card = mk("div", "saycard");
     var sayEn = mk("div", "sayen", best.en); card.appendChild(sayEn);
     if (best.vi) card.appendChild(mk("div", "vi vi-line", best.vi));
-    card.appendChild(audioRow(function () { return best.en; }, { label: false }));
+    card.appendChild(audioRow(function () { return best.en; }, { label: "Nghe mẫu câu này", sub: false }));
     var mw = mk("div", "mic-wrap");
     var mic = mk("button", "mic", "🎤"); mic.type = "button";
     mw.appendChild(mic);
@@ -6387,7 +6388,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     skip.addEventListener("click", function () {
       if (bs.locked) return;
       sfx.tap();
-      if (tried) done(tried.sc, "Máy chỉ nghe được " + tried.score + "%" + (tried.heard ? ", nghe thành: " + tried.heard : ""));
+      if (tried) done(tried.sc, "Tôi chỉ nghe được " + tried.score + "%" + (tried.heard ? ", nghe thành: " + tried.heard : ""));
       else done(1, "Bỏ qua, chưa đọc câu này");
     });
   }
@@ -7157,7 +7158,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
           pr2.locked = true;
           var good = r.manual || r.score >= 70;
           if (good) { pr2.score++; pr2.xp += 10; sfx.ok(); buzz(15); }
-          else { sfx.bad(); pr2.review.push({ q: w + " /" + ipa + "/", a: r.heard ? "Máy nghe thành: " + r.heard : "Chưa nghe rõ", extras: [vi], focus: w }); }
+          else { sfx.bad(); pr2.review.push({ q: w + " /" + ipa + "/", a: r.heard ? "Tôi nghe thành: " + r.heard : "Chưa nghe rõ", extras: [vi], focus: w }); }
           if (!r.manual) { noteSkill("pron", r.score); if (!good) noteWeakWord(w, r.score); }
           fb.className = "spk-result show " + (good ? "good" : "low");
           fb.innerHTML = "<span class='pct'>" + (r.manual ? "" : r.score + "%") + "</span><b>" +
@@ -7534,7 +7535,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
           if (good) { sts.score++; sts.xp += 10; sfx.ok(); buzz(15); }
           else {
             sfx.bad();
-            sts.review.push({ q: x[0] + " /" + x[3] + "/", a: r.heard ? "Máy nghe thành: " + r.heard : "Chưa nghe rõ", extras: [x[5]], focus: x[0] });
+            sts.review.push({ q: x[0] + " /" + x[3] + "/", a: r.heard ? "Tôi nghe thành: " + r.heard : "Chưa nghe rõ", extras: [x[5]], focus: x[0] });
           }
           if (!r.manual) { noteSkill("pron", r.score); if (!good) noteWeakWord(x[0], r.score); }
           fb.className = "spk-result show " + (good ? "good" : "low");
@@ -7636,7 +7637,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         });
         box.appendChild(rb);
       }
-      box.appendChild(el("p", "muted", "Gõ một từ tiếng Anh bất kỳ rồi bấm Tra. App sẽ đọc mẫu để bạn nghe, và bạn đọc lại để máy chấm. Từ nào có trong kho sẽ kèm nghĩa và câu ví dụ."));
+      box.appendChild(el("p", "muted", "Gõ một từ tiếng Anh bất kỳ rồi bấm Tra. App sẽ đọc mẫu để bạn nghe, và bạn đọc lại để tôi chấm. Từ nào có trong kho sẽ kèm nghĩa và câu ví dụ."));
       return;
     }
     var w = lk.hit, word = lk.word;
@@ -9850,7 +9851,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
           var best = null;
           (alts || []).forEach(function (a) { var r = scoreSpeech(target, a); if (!best || r.pct > best.pct) { best = r; best.said = a; } });
           if (!best) { res.textContent = "Chưa nghe rõ, thử lại nhé."; return; }
-          res.textContent = best.pct >= 80 ? "✅ Tốt lắm!" : "🔁 Máy nghe thành “" + best.said + "”. Nghe mẫu rồi thử lại.";
+          res.textContent = best.pct >= 80 ? "✅ Tốt lắm!" : "🔁 Tôi nghe thành “" + best.said + "”. Nghe mẫu rồi thử lại.";
           (best.pct >= 80 ? sfx.ok : sfx.bad)();
         });
       });
@@ -9904,16 +9905,22 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       if (note) r.title = note;
       p.appendChild(r);
     }
-    bar("Đúng từ", rep.acc, "Số từ máy nghe khớp với câu mẫu");
-    bar("Phát âm rõ", rep.clar, "Độ chắc chắn của máy khi nhận ra giọng bạn");
+    bar("Đúng từ", rep.acc, "Số từ tôi nghe khớp với câu mẫu");
+    bar("Phát âm rõ", rep.clar, "Độ chắc chắn của tôi khi nhận ra giọng bạn");
     bar("Trôi chảy", rep.flu, rep.wpm ? rep.wpm + " từ/phút" : "");
     if (rep.marks && rep.marks.grades && rep.target) {
       var wl = mk("div", "spwords");
       String(rep.target).split(/\s+/).filter(Boolean).forEach(function (w, i) {
         var g = rep.marks.grades[i], sp = mk("span", "pw " + (g === 2 ? "ok" : g === 1 ? "near" : "bad"), w);
         if (g < 2) {
-          sp.title = rep.marks.heard && rep.marks.heard[i] ? "Máy nghe thành: " + rep.marks.heard[i] : "Máy chưa nghe được từ này";
-          sp.addEventListener("click", function () { speak(w.replace(/[^A-Za-z0-9'-]/g, ""), { force: true, rate: .8 }); });
+          var said = rep.marks.heard && rep.marks.heard[i] ? "Tôi nghe thành “" + rep.marks.heard[i] + "”" : "Tôi chưa nghe được từ này";
+          sp.title = said;
+          sp.addEventListener("click", function () {
+            var tp = p.querySelector(".sptip");
+            if (!tp) { tp = mk("div", "sptip"); wl.parentNode.insertBefore(tp, wl.nextSibling); }
+            tp.textContent = w.replace(/[^A-Za-z0-9'-]/g, "") + ": " + said + ". Nghe mẫu rồi đọc lại nhé.";
+            speak(w.replace(/[^A-Za-z0-9'-]/g, ""), { force: true, rate: .8 });
+          });
         }
         wl.appendChild(sp); wl.appendChild(document.createTextNode(" "));
       });
@@ -9924,7 +9931,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       p.appendChild(lg);
     } else if (rep.missed.length) p.appendChild(mk("div", "spnote", "Từ cần đọc lại: " + rep.missed.join(", ")));
     if (rep.links.length) p.appendChild(mk("div", "spnote", "Nối âm cho tự nhiên: " + rep.links.join("  ·  ")));
-    p.appendChild(mk("div", "spdim", "Máy chủ nhận diện giọng nói rồi chấm: khớp từ, độ rõ, tốc độ. Ngữ điệu và nhấn âm chỉ là gợi ý, chưa chấm chính xác được."));
+    p.appendChild(mk("div", "spdim", "Tôi nghe giọng bạn rồi chấm khớp từ, độ rõ và tốc độ. Ngữ điệu, nhấn âm chỉ là gợi ý."));
     if (ui.heard.nextSibling) host.insertBefore(p, ui.heard.nextSibling); else host.appendChild(p);
   };
   /* ================================================================
@@ -12780,7 +12787,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         r2.lastChild.appendChild(document.createTextNode(" "));
         r2.lastChild.appendChild(sayBtn(ex));
       }
-      line("Máy nghe", x.heard ? "thành “" + esc(x.heard) + "”. Nghe mẫu rồi đọc rõ lại." : "chưa nghe được từ này. Nghe mẫu, đọc chậm và rõ hơn.");
+      line("Tôi nghe", x.heard ? "thành “" + esc(x.heard) + "”. Nghe mẫu rồi đọc rõ lại." : "chưa nghe được từ này. Nghe mẫu, đọc chậm và rõ hơn.");
     });
     return c;
   }
