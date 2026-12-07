@@ -1855,26 +1855,33 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
   html[data-theme="light"] .pritem.near .prw,html[data-theme="light"] .pritem.near .prl b{color:#b45309}
   html[data-theme="light"] .prtag{color:#be123c} html[data-theme="light"] .pritem.near .prtag{color:#b45309}
   /* ===== Linh vật mèo Tôm ===== */
-  #catMascot{position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:54px;height:54px;z-index:30;pointer-events:none;display:none;opacity:.96}
-  body.in-lesson:not([data-scr="result"]):not([data-scr="analyzer"]):not([data-scr="band"]):not([data-scr="bandres"]) #catMascot{display:block}
-  body[data-scr="result"] #catMascot{display:block;width:84px;height:84px;left:50%;margin-left:-42px;bottom:auto;top:72px;opacity:1}
-  body.cat-off #catMascot{display:none!important}
-  #catMascot .ct{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
-  #catMascot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .16s linear;user-select:none;-webkit-user-drag:none}
-  #catMascot img.on{opacity:1}
-  #catMascot[data-s="idle"] .ct,#catMascot[data-s="saved"] .ct{animation:catBreath 3.6s ease-in-out infinite}
-  #catMascot[data-s="listening"] .ct{animation:catBreath 1.6s ease-in-out infinite}
-  #catMascot[data-s="speaking"] .ct{animation:catBob .5s ease-in-out infinite}
-  #catMascot[data-s="correct"] .ct,#catMascot[data-s="celebrate"] .ct{animation:catHop .55s ease-out 3}
-  #catMascot[data-s="wrong"] .ct{animation:catShake .5s ease-in-out 1}
-  #catMascot[data-s="greet"] .ct{animation:catBreath 2s ease-in-out infinite}
-  #catMascot.paused .ct{animation-play-state:paused}
+  .catbox{position:relative;width:100%;height:100%}
+  .catbox .ct{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
+  .catbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .16s linear;user-select:none;-webkit-user-drag:none}
+  .catbox img.on{opacity:1}
+  .catbox[data-s="idle"] .ct,.catbox[data-s="saved"] .ct,.catbox[data-s="greet"] .ct{animation:catBreath 3.6s ease-in-out infinite}
+  .catbox[data-s="listening"] .ct{animation:catBreath 1.6s ease-in-out infinite}
+  .catbox[data-s="speaking"] .ct{animation:catBob .5s ease-in-out infinite}
+  .catbox[data-s="correct"] .ct,.catbox[data-s="celebrate"] .ct{animation:catHop .55s ease-out 3}
+  .catbox[data-s="wrong"] .ct{animation:catShake .5s ease-in-out 1}
+  .catbox[data-rm="1"] .ct{animation:none!important}
+  .catbox[data-rm="1"] img{transition:none}
+  body.cat-paused .catbox .ct{animation-play-state:paused}
   @keyframes catBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.03)}}
-  @keyframes catBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-  @keyframes catHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}}
-  @keyframes catShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-  #catMascot[data-rm="1"] .ct{animation:none!important}
-  #catMascot[data-rm="1"] img{transition:none}
+  @keyframes catBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes catHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+  @keyframes catShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  /* mèo nhỏ ở góc: chỉ các bài không có sân khấu mèo */
+  #catMascot{position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:54px;height:54px;z-index:30;pointer-events:none;display:none;opacity:.96}
+  body.in-lesson:not([data-scr="result"]):not([data-scr="analyzer"]):not([data-scr="band"]):not([data-scr="bandres"]):not([data-scr="speak"]):not([data-scr="talk"]):not([data-scr="branch"]) #catMascot{display:block}
+  body[data-scr="result"] #catMascot{display:block;width:84px;height:84px;left:50%;margin-left:-42px;bottom:auto;top:72px;opacity:1}
+  body.cat-off #catMascot,body.cat-off .catstage{display:none!important}
+  /* sân khấu mèo lớn: màn Nói, Hội thoại, Tình huống */
+  .catstage{position:relative;display:flex;justify-content:center;margin:0 0 6px;pointer-events:none}
+  .catstage::before{content:"";position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.30),rgba(139,92,246,.06) 70%,transparent 72%)}
+  .catstage .catbox{width:136px;height:136px;flex:none}
+  .catchip{position:absolute;right:2px;top:6px;padding:7px 13px;border-radius:999px;font-size:.82rem;font-weight:700;background:rgba(255,255,255,.1);border:1px solid var(--line);color:#e9e6ff;white-space:nowrap}
+  .catstage[data-for="talk"] .catbox,.catstage[data-for="branch"] .catbox{width:112px;height:112px}
 
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -2901,6 +2908,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   function stopSpeaking() {
     speakToken++;
+    try { window.__catTalk && window.__catTalk(false); } catch (e) {}
     if (window.__aiPrime) window.__aiPrime();
     if (window.__clipStop) window.__clipStop();
     if (window.__aiStop) window.__aiStop();
@@ -2911,7 +2919,9 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   function speak(text, o, cb) {
     o = o || {};
     var myToken = ++speakToken;
+    try { window.__catTalk && window.__catTalk(true); } catch (e) {}
     function end() {
+      if (myToken === speakToken) { try { window.__catTalk && window.__catTalk(false); } catch (e) {} }
       if (o.el) o.el.classList.remove("playing");
       if (cb && myToken === speakToken) cb();
     }
@@ -3090,6 +3100,7 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
       ui.hint.textContent = "";
       try { if (window.__speechPanel) window.__speechPanel(ui, rep); } catch (e) {}
       try { pronNote(target, best); } catch (e) {}
+      try { if (window.__cat) { if (rep.total >= 70) window.__cat("correct"); else if (rep.total < 45) window.__cat("wrong"); } } catch (e) {}
       cb({ score: rep.total, raw: best.pct, marks: best.marks, heard: best.text, manual: false, toks: best.marks, report: rep });
     });
   }
@@ -12844,38 +12855,84 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   (function () {
     var NAMES = ["idle", "listening", "speaking", "correct", "saved", "wrong", "celebrate", "greet"];
     var HOLD = { correct: 1800, saved: 1500, wrong: 2300, celebrate: 3000, greet: 2500 };
-    var root, imgs = {}, cur = "", react = null, rtm = 0, base = "idle";
+    var LABEL = { idle: "Sẵn sàng", listening: "Đang nghe bạn", speaking: "Đang nói", correct: "Chính xác!", saved: "Đã lưu", wrong: "Thử lại nhé", celebrate: "Tuyệt vời!", greet: "Xin chào!" };
+    var STAGES = { speak: "#screen-speak .card", talk: "#screen-talk .card", branch: "#screen-branch .card" };
+    var inst = [], react = null, rtm = 0, base = "idle", talking = false, ttm = 0, loaded = false, cur = "";
     var rm = reduced;
     try { if (localStorage.getItem("cat_off") === "1") document.body.classList.add("cat-off"); } catch (e) {}
-    function mount() {
-      if (root) return;
-      root = document.createElement("div"); root.id = "catMascot"; root.setAttribute("aria-hidden", "true");
+
+    function build(host, stage) {
+      var root = document.createElement("div"); root.className = "catbox"; root.setAttribute("aria-hidden", "true");
       var ct = document.createElement("div"); ct.className = "ct"; root.appendChild(ct);
+      var imgs = {};
       NAMES.forEach(function (n) {
         var im = document.createElement("img"); im.alt = ""; im.decoding = "async"; im.draggable = false;
+        if (loaded || n === "idle") im.src = "mascot-" + n + ".webp";
         imgs[n] = im; ct.appendChild(im);
       });
       root.setAttribute("data-rm", rm ? "1" : "0");
-      document.body.appendChild(root);
-      imgs.idle.src = "mascot-idle.webp";
-      imgs.idle.onload = function () {
-        paint("idle");
-        var rest = NAMES.slice(1), i = 0;
-        (function next() { if (i >= rest.length) return; imgs[rest[i]].src = "mascot-" + rest[i] + ".webp"; i++; setTimeout(next, 250); })();
-      };
+      var o = { root: root, imgs: imgs, chip: null };
+      if (stage) { var chip = document.createElement("span"); chip.className = "catchip"; host.appendChild(root); host.appendChild(chip); o.chip = chip; }
+      else host.appendChild(root);
+      inst.push(o); return o;
     }
-    function paint(s) {
-      if (!root) return;
-      var im = imgs[s]; if (!im || !im.complete || !im.naturalWidth) s = "idle";
-      if (s === cur) return; cur = s;
-      NAMES.forEach(function (n) { imgs[n].classList.toggle("on", n === s); });
-      root.setAttribute("data-s", s);
+    function loadRest() {
+      if (loaded) return; loaded = true;
+      var rest = NAMES.slice(1), i = 0;
+      (function next() {
+        if (i >= rest.length) return;
+        var n = rest[i++];
+        inst.forEach(function (o) { if (!o.imgs[n].src) o.imgs[n].src = "mascot-" + n + ".webp"; });
+        setTimeout(next, 250);
+      })();
     }
-    function refresh() { paint(react || base); }
+    function paintOne(o, s) {
+      var im = o.imgs[s]; if (!im || !im.complete || !im.naturalWidth) s = "idle";
+      NAMES.forEach(function (n) { o.imgs[n].classList.toggle("on", n === s); });
+      o.root.setAttribute("data-s", s);
+      if (o.chip) o.chip.textContent = LABEL[s] || "";
+    }
+    function paint(force) {
+      var s = react || base;
+      if (s === cur && !force) return; cur = s;
+      inst.forEach(function (o) { paintOne(o, s); });
+    }
+    function mount() {
+      if (inst.length) return;
+      var corner = document.createElement("div"); corner.id = "catMascot";
+      document.body.appendChild(corner);
+      var c = build(corner, false);
+      c.imgs.idle.onload = function () { paint(true); loadRest(); };
+      Object.keys(STAGES).forEach(function (k) {
+        var card = document.querySelector(STAGES[k]); if (!card) return;
+        var st = document.createElement("div"); st.className = "catstage"; st.setAttribute("data-for", k);
+        card.insertBefore(st, card.firstChild);
+        build(st, true);
+      });
+      paint(true);
+    }
+    function calc() {
+      var b = "idle";
+      if (document.querySelector(".mic.rec,.rec")) b = "listening";
+      else if (talking || document.querySelector(".playing")) b = "speaking";
+      if (b !== base) { base = b; paint(); }
+    }
+    function emit(name) {
+      mount(); if (!HOLD[name]) return;
+      react = name; paint();
+      clearTimeout(rtm); rtm = setTimeout(function () { react = null; paint(); }, HOLD[name]);
+    }
+    window.__cat = emit;
+    window.__catTalk = function (on) {
+      clearTimeout(ttm); talking = !!on;
+      if (on) ttm = setTimeout(function () { talking = false; calc(); }, 20000);
+      calc();
+    };
+    /* khi bảng đáp án mở, mèo góc ngồi lên mép bảng */
     var ptm = 0;
     function place() {
       clearTimeout(ptm);
-      if (!root) return;
+      var root = document.getElementById("catMascot"); if (!root) return;
       if (!document.body.classList.contains("sheet-open")) { root.style.cssText = ""; return; }
       ptm = setTimeout(function () {
         var sh = document.getElementById("sheet"); if (!sh || !document.body.classList.contains("sheet-open")) return;
@@ -12883,30 +12940,15 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
         root.style.cssText = "left:auto;right:14px;margin:0;top:auto;bottom:" + Math.max(8, Math.round(window.innerHeight - top - 4)) + "px;z-index:60";
       }, 470);
     }
-    function calc() {
-      place();
-      var b = "idle";
-      if (document.querySelector(".mic.rec,.rec")) b = "listening";
-      else if (document.querySelector(".playing")) b = "speaking";
-      if (b !== base) { base = b; refresh(); }
-    }
-    function emit(name) {
-      mount(); if (!HOLD[name]) return;
-      react = name; refresh();
-      clearTimeout(rtm); rtm = setTimeout(function () { react = null; refresh(); }, HOLD[name]);
-    }
-    window.__cat = emit;
-    var mo = null, pend = 0;
+    var pend = 0;
     function watch() {
-      if (mo || !window.MutationObserver) return;
-      mo = new MutationObserver(function () { if (pend) return; pend = setTimeout(function () { pend = 0; calc(); }, 120); });
-      mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
-      new MutationObserver(function () {
-        var s = document.body.getAttribute("data-scr");
-        if (s === "result") emit("celebrate");
-      }).observe(document.body, { attributes: true, attributeFilter: ["data-scr"] });
+      if (!window.MutationObserver) return;
+      new MutationObserver(function () { if (pend) return; pend = setTimeout(function () { pend = 0; place(); calc(); }, 120); })
+        .observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      new MutationObserver(function () { if (document.body.getAttribute("data-scr") === "result") emit("celebrate"); })
+        .observe(document.body, { attributes: true, attributeFilter: ["data-scr"] });
     }
-    document.addEventListener("visibilitychange", function () { if (root) root.classList.toggle("paused", document.hidden); });
+    document.addEventListener("visibilitychange", function () { document.body.classList.toggle("cat-paused", document.hidden); });
     function init() { mount(); watch(); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else setTimeout(init, 0);
   })();
