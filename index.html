@@ -1854,6 +1854,27 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
   html[data-theme="light"] .pritem.bad .prw,html[data-theme="light"] .pritem.bad .prl b{color:#be123c}
   html[data-theme="light"] .pritem.near .prw,html[data-theme="light"] .pritem.near .prl b{color:#b45309}
   html[data-theme="light"] .prtag{color:#be123c} html[data-theme="light"] .pritem.near .prtag{color:#b45309}
+  /* ===== Linh vật mèo Tôm ===== */
+  #catMascot{position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:54px;height:54px;z-index:30;pointer-events:none;display:none;opacity:.96}
+  body.in-lesson:not([data-scr="result"]):not([data-scr="analyzer"]):not([data-scr="band"]):not([data-scr="bandres"]) #catMascot{display:block}
+  body[data-scr="result"] #catMascot{display:block;width:84px;height:84px;left:50%;margin-left:-42px;bottom:auto;top:72px;opacity:1}
+  body.cat-off #catMascot{display:none!important}
+  #catMascot .ct{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
+  #catMascot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .16s linear;user-select:none;-webkit-user-drag:none}
+  #catMascot img.on{opacity:1}
+  #catMascot[data-s="idle"] .ct,#catMascot[data-s="saved"] .ct{animation:catBreath 3.6s ease-in-out infinite}
+  #catMascot[data-s="listening"] .ct{animation:catBreath 1.6s ease-in-out infinite}
+  #catMascot[data-s="speaking"] .ct{animation:catBob .5s ease-in-out infinite}
+  #catMascot[data-s="correct"] .ct,#catMascot[data-s="celebrate"] .ct{animation:catHop .55s ease-out 3}
+  #catMascot[data-s="wrong"] .ct{animation:catShake .5s ease-in-out 1}
+  #catMascot[data-s="greet"] .ct{animation:catBreath 2s ease-in-out infinite}
+  #catMascot.paused .ct{animation-play-state:paused}
+  @keyframes catBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.03)}}
+  @keyframes catBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes catHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}}
+  @keyframes catShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+  #catMascot[data-rm="1"] .ct{animation:none!important}
+  #catMascot[data-rm="1"] img{transition:none}
 
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -2826,10 +2847,10 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     } catch (e) {}
   }
   var sfx = {
-    ok: function () { tone(660, 0, .12, "triangle"); tone(880, .1, .22, "triangle"); },
-    bad: function () { tone(220, 0, .18, "sawtooth", .11); tone(165, .14, .28, "sawtooth", .11); },
+    ok: function () { tone(660, 0, .12, "triangle"); tone(880, .1, .22, "triangle"); try { window.__cat && window.__cat("correct"); } catch (e) {} },
+    bad: function () { tone(220, 0, .18, "sawtooth", .11); tone(165, .14, .28, "sawtooth", .11); try { window.__cat && window.__cat("wrong"); } catch (e) {} },
     tap: function () { tone(520, 0, .06, "sine", .07); },
-    win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * .12, .3, "triangle"); }); },
+    win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * .12, .3, "triangle"); }); try { window.__cat && window.__cat("celebrate"); } catch (e) {} },
     combo: function () { tone(784, 0, .1, "square", .07); tone(988, .08, .16, "square", .07); }
   };
   function buzz(p) { try { if (soundOn && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
@@ -12819,6 +12840,76 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
   }
   if (navigator.webdriver) window.__pronTest = { score: scoreSpeech, note: pronNote, result: function (o) { showResult(o); },
     units: function () { return state.units.map(function (u) { return { n: u.n, title: u.title, topic: u.topic, desc: unitDesc(u), lessons: u.lessons, words: wordsOf(u.topic), items: itemsOf(u.topic) }; }); } };
+  /* ============ Linh vật mèo Tôm: 8 pose ảnh, đổi theo trạng thái học ============ */
+  (function () {
+    var NAMES = ["idle", "listening", "speaking", "correct", "saved", "wrong", "celebrate", "greet"];
+    var HOLD = { correct: 1800, saved: 1500, wrong: 2300, celebrate: 3000, greet: 2500 };
+    var root, imgs = {}, cur = "", react = null, rtm = 0, base = "idle";
+    var rm = reduced;
+    try { if (localStorage.getItem("cat_off") === "1") document.body.classList.add("cat-off"); } catch (e) {}
+    function mount() {
+      if (root) return;
+      root = document.createElement("div"); root.id = "catMascot"; root.setAttribute("aria-hidden", "true");
+      var ct = document.createElement("div"); ct.className = "ct"; root.appendChild(ct);
+      NAMES.forEach(function (n) {
+        var im = document.createElement("img"); im.alt = ""; im.decoding = "async"; im.draggable = false;
+        imgs[n] = im; ct.appendChild(im);
+      });
+      root.setAttribute("data-rm", rm ? "1" : "0");
+      document.body.appendChild(root);
+      imgs.idle.src = "mascot-idle.webp";
+      imgs.idle.onload = function () {
+        paint("idle");
+        var rest = NAMES.slice(1), i = 0;
+        (function next() { if (i >= rest.length) return; imgs[rest[i]].src = "mascot-" + rest[i] + ".webp"; i++; setTimeout(next, 250); })();
+      };
+    }
+    function paint(s) {
+      if (!root) return;
+      var im = imgs[s]; if (!im || !im.complete || !im.naturalWidth) s = "idle";
+      if (s === cur) return; cur = s;
+      NAMES.forEach(function (n) { imgs[n].classList.toggle("on", n === s); });
+      root.setAttribute("data-s", s);
+    }
+    function refresh() { paint(react || base); }
+    var ptm = 0;
+    function place() {
+      clearTimeout(ptm);
+      if (!root) return;
+      if (!document.body.classList.contains("sheet-open")) { root.style.cssText = ""; return; }
+      ptm = setTimeout(function () {
+        var sh = document.getElementById("sheet"); if (!sh || !document.body.classList.contains("sheet-open")) return;
+        var top = sh.getBoundingClientRect().top;
+        root.style.cssText = "left:auto;right:14px;margin:0;top:auto;bottom:" + Math.max(8, Math.round(window.innerHeight - top - 4)) + "px;z-index:60";
+      }, 470);
+    }
+    function calc() {
+      place();
+      var b = "idle";
+      if (document.querySelector(".mic.rec,.rec")) b = "listening";
+      else if (document.querySelector(".playing")) b = "speaking";
+      if (b !== base) { base = b; refresh(); }
+    }
+    function emit(name) {
+      mount(); if (!HOLD[name]) return;
+      react = name; refresh();
+      clearTimeout(rtm); rtm = setTimeout(function () { react = null; refresh(); }, HOLD[name]);
+    }
+    window.__cat = emit;
+    var mo = null, pend = 0;
+    function watch() {
+      if (mo || !window.MutationObserver) return;
+      mo = new MutationObserver(function () { if (pend) return; pend = setTimeout(function () { pend = 0; calc(); }, 120); });
+      mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      new MutationObserver(function () {
+        var s = document.body.getAttribute("data-scr");
+        if (s === "result") emit("celebrate");
+      }).observe(document.body, { attributes: true, attributeFilter: ["data-scr"] });
+    }
+    document.addEventListener("visibilitychange", function () { if (root) root.classList.toggle("paused", document.hidden); });
+    function init() { mount(); watch(); }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else setTimeout(init, 0);
+  })();
 
   function renderQuestion() {
     var q = state.list[state.index];
