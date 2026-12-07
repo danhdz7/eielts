@@ -1464,7 +1464,7 @@
   .vrow .rc-txt small{display:block;opacity:.72;font-size:.74rem;line-height:1.25;margin-top:2px}
   .vsheet-h{margin:0 0 10px;font-size:1.08rem}
   /* nút Giọng khi đang học (nằm cạnh nút âm thanh) */
-  .vbtn{position:fixed;top:calc(12px + env(safe-area-inset-top));right:58px;z-index:60;height:40px;padding:0 12px;border-radius:999px;
+  .vbtn{position:absolute;top:calc(12px + env(safe-area-inset-top));right:58px;z-index:60;height:40px;padding:0 12px;border-radius:999px;
     background:rgba(255,255,255,.1);border:1px solid var(--line);backdrop-filter:blur(8px);color:inherit;font-weight:800;font-size:.78rem;display:none}
   body.in-lesson .vbtn{display:block}
   body[data-scr="result"] .vbtn,body[data-scr="bandres"] .vbtn{display:none}
@@ -1892,6 +1892,24 @@ html[data-theme="light"] .exline .extx{color:#2b3a66}html[data-theme="light"] .e
   .suggs{display:flex;flex-direction:column;gap:8px;margin-top:6px}
   .sugg{text-align:left;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:rgba(255,255,255,.05);color:#e9e6ff;font:inherit;font-size:.95rem;cursor:pointer}
   .sugg.on{border-style:solid;border-color:#8b5cf6;background:rgba(139,92,246,.22)}
+  /* gọn lại phần đọc theo (Tình huống) */
+  .saycard .arow{margin:8px 0;gap:8px;flex-wrap:nowrap}
+  .saycard .arow .abig{width:40px;height:40px;font-size:1.05rem;flex:none}
+  .saycard .arow .spd{margin-left:auto;width:auto}
+  .saycard .arow .spd button{padding:6px 9px;font-size:.76rem}
+  .saycard .mic-wrap{margin-top:2px}
+  .saycard .mic{transform:scale(.88);margin:-6px 0}
+  .gsteps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px}
+  .gs{padding:5px 10px;border-radius:999px;font-size:.78rem;font-weight:700;color:var(--mut);border:1px solid var(--line);background:rgba(255,255,255,.04)}
+  .gs.on{color:#fff;background:rgba(139,92,246,.4);border-color:#8b5cf6}
+  .gs.done{color:#7be0a8;border-color:rgba(123,224,168,.4)}
+  .mic.ready{animation:micPulse 1.8s ease-out infinite}
+  @keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(139,92,246,.55)}100%{box-shadow:0 0 0 16px rgba(139,92,246,0)}}
+  .mic.rec{animation:none}
+  @media (prefers-reduced-motion:reduce){.mic.ready{animation:none}}
+  .suggs{gap:6px}
+  .sugg{padding:8px 12px;font-size:.9rem;opacity:.78}
+  .sugg.on{opacity:1}
 
   /* ===================== Nền ban ngày (nền sáng) ===================== */
   .dayL{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -6383,12 +6401,18 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
     var card = mk("div", "saycard");
     var sayEn = mk("div", "sayen", best.en); card.appendChild(sayEn);
     var sayVi = mk("div", "vi vi-line", best.vi || ""); card.appendChild(sayVi);
-    card.appendChild(audioRow(function () { return cur.en; }, { label: "Nghe mẫu câu này", sub: false }));
+    card.appendChild(audioRow(function () { return cur.en; }, { label: "Nghe", sub: false }));
     var mw = mk("div", "mic-wrap");
     var mic = mk("button", "mic", "🎤"); mic.type = "button";
     var kb = mk("button", "kbbtn", "⌨"); kb.type = "button"; kb.setAttribute("aria-label", "Gõ câu thay vì nói");
     var mrow = mk("div", "mic-kb"); mrow.appendChild(mic); mrow.appendChild(kb); mw.appendChild(mrow);
-    var hint = mk("div", "mic-hint", "Bấm micro và đọc câu trên, hoặc chọn một câu gợi ý bên dưới. Không nói được thì bấm ⌨ để gõ."); mw.appendChild(hint);
+    var steps = mk("div", "gsteps");
+    var st2 = mk("span", "gs on", "② Bấm 🎤 đọc, hoặc ⌨ gõ"), st3 = mk("span", "gs", "③ Xem điểm, Tiếp tục");
+    steps.appendChild(st2); steps.appendChild(st3);
+    function stage(n) { st2.className = "gs" + (n === 2 ? " on" : " done"); st3.className = "gs" + (n === 3 ? " on" : ""); mic.classList.toggle("ready", n === 2); }
+    mw.insertBefore(steps, mrow);
+    var hint = mk("div", "mic-hint", ""); mw.appendChild(hint);
+    mic.classList.add("ready");
     var heard = mk("div", "heard"); mw.appendChild(heard);
     card.appendChild(mw);
     var typed = mk("div", "kbrow"); typed.style.display = "none";
@@ -6406,7 +6430,8 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
           sfx.tap(); cur = c; tried = null;
           clear(sayEn); sayEn.textContent = c.en; sayVi.textContent = c.vi || "";
           Array.prototype.forEach.call(chips.children, function (x) { x.classList.toggle("on", x === b); });
-          heard.textContent = ""; hint.textContent = "Đọc to câu này, hoặc bấm ⌨ để gõ.";
+          heard.textContent = ""; hint.textContent = "Đã chọn. Bấm 🎤 đọc câu trên, hoặc gõ rồi bấm Chấm."; stage(2);
+          try { mrow.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
           skip.textContent = "Bỏ qua câu này"; skip.className = "btn-ghost";
         });
         chips.appendChild(b);
@@ -6441,14 +6466,20 @@ body.scrolling .fab:not(.open){opacity:.22;pointer-events:none}
           sayEn.appendChild(document.createTextNode(" "));
         });
       }
-      var sc = r.score >= 75 ? 3 : r.score >= 55 ? 2 : 1;
-      sc = Math.min(sc, Math.max(1, cur.score || 3));
+      var psc = r.score >= 75 ? 3 : r.score >= 55 ? 2 : 1;
+      var sc = Math.min(psc, Math.max(1, cur.score || 3));
       if (!tried || r.score > tried.score) tried = { score: r.score, sc: sc, heard: r.heard };
       if (sc >= 3) { sfx.ok(); buzz(15); } else { sfx.bad(); }
-      hint.textContent = r.score + "% " + (sc === 3 ? (r.typed ? "khớp rồi!" : "nghe rõ rồi!") : sc === 2 ? "tạm được" : (r.typed ? "chưa khớp" : "chưa rõ")) +
-        (sc === 3 ? " Bấm Tiếp tục khi bạn xem xong." : " · Mục tiêu 75%. " + (r.typed ? "Sửa lại rồi bấm Chấm" : "Nghe mẫu rồi bấm micro đọc lại") + ", hoặc bấm Tiếp tục.");
+      if (psc > sc) {
+        hint.textContent = r.score + "% đúng rồi! Nhưng câu này hơi sơ sài nên chỉ được " + sc + "/3 điểm. Chọn câu đầy đủ hơn để lấy điểm cao, hoặc bấm Tiếp tục.";
+      } else {
+        hint.textContent = r.score + "% " + (sc === 3 ? (r.typed ? "khớp rồi!" : "nghe rõ rồi!") : sc === 2 ? "tạm được" : (r.typed ? "chưa khớp" : "chưa rõ")) +
+          (sc === 3 ? " Bấm Tiếp tục khi bạn xem xong." : " · Mục tiêu 75%. " + (r.typed ? "Sửa lại rồi bấm Chấm" : "Nghe mẫu rồi bấm micro đọc lại") + ", hoặc bấm Tiếp tục.");
+      }
       skip.textContent = "Tiếp tục ›";
       skip.className = "btn-primary";
+      stage(3);
+      try { skip.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
     }
     mic.addEventListener("click", function () {
       if (bs.locked) return;
